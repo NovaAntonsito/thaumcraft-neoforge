@@ -331,6 +331,62 @@ es.update({
     "voidexpeditions.ponder.void_expedition.text_5": "Volvé con tesoros y Fragmentos del Vacío. Si morís perdés la expedición y sus dones, pero no lo que llevás encima",
 })
 
+for old in ("terminal.difficulty", "terminal.length", "terminal.runs_left", "shop.title", "shop.priced", "shop.owned"):
+    for lang in (en, es):
+        lang.pop("voidexpeditions." + old)
+en.update({
+    "voidexpeditions.terminal.hint": "Step into the gate's horizon to set out.",
+    "voidexpeditions.terminal.difficulty": "Difficulty",
+    "voidexpeditions.terminal.length": "Encounters",
+    "voidexpeditions.terminal.reward": "Reward",
+    "voidexpeditions.terminal.reward.desc": "Void Shards for finishing the expedition",
+    "voidexpeditions.terminal.runs": "Runs today",
+    "voidexpeditions.terminal.shards": "Your shards",
+    "voidexpeditions.terminal.loadout": "Bought",
+    "voidexpeditions.terminal.shop": "Shop",
+    "voidexpeditions.shop.title": "Shop of the void",
+    "voidexpeditions.shop.back": "Back",
+    "voidexpeditions.shop.have": "You have %s",
+    "voidexpeditions.shop.cost": "%s shards",
+    "voidexpeditions.shop.buy": "Buy",
+    "voidexpeditions.shop.missing": "%s short",
+    "voidexpeditions.shop.owned": "Bought ✔",
+    "voidexpeditions.shop.closed": "Closed",
+    "voidexpeditions.shop.ready": "ready",
+    "voidexpeditions.shop.not_bought": "not bought",
+    "voidexpeditions.shop.focus.short": "Focus",
+    "voidexpeditions.shop.start_perk": "Starting gift",
+    "voidexpeditions.shop.start_perk.short": "Gift",
+    "voidexpeditions.shop.start_perk.change": "Chosen on the gate's ring",
+    "voidexpeditions.perk.held": "You hold",
+})
+es.update({
+    "voidexpeditions.terminal.hint": "Entrá en el horizonte de la puerta para partir.",
+    "voidexpeditions.terminal.difficulty": "Dificultad",
+    "voidexpeditions.terminal.length": "Encuentros",
+    "voidexpeditions.terminal.reward": "Premio",
+    "voidexpeditions.terminal.reward.desc": "Fragmentos del Vacío por completar la expedición",
+    "voidexpeditions.terminal.runs": "Salidas de hoy",
+    "voidexpeditions.terminal.shards": "Tus fragmentos",
+    "voidexpeditions.terminal.loadout": "Llevás comprado",
+    "voidexpeditions.terminal.shop": "Tienda",
+    "voidexpeditions.shop.title": "Tienda del vacío",
+    "voidexpeditions.shop.back": "Volver",
+    "voidexpeditions.shop.have": "Tenés %s",
+    "voidexpeditions.shop.cost": "%s fragmentos",
+    "voidexpeditions.shop.buy": "Comprar",
+    "voidexpeditions.shop.missing": "Te faltan %s",
+    "voidexpeditions.shop.owned": "Comprado ✔",
+    "voidexpeditions.shop.closed": "Cerrada",
+    "voidexpeditions.shop.ready": "listo",
+    "voidexpeditions.shop.not_bought": "sin comprar",
+    "voidexpeditions.shop.focus.short": "Foco",
+    "voidexpeditions.shop.start_perk": "Don inicial",
+    "voidexpeditions.shop.start_perk.short": "Don inicial",
+    "voidexpeditions.shop.start_perk.change": "Se elige en el anillo de la puerta",
+    "voidexpeditions.perk.held": "Ya llevás",
+})
+
 w(A + 'lang/en_us.json', en)
 w(A + 'lang/es_es.json', es)
 print("ok")

@@ -36,7 +36,9 @@ Es opcional: se registra solo si Ponder está cargado (`VoidExpeditionsClient`).
 
 ## Cómo se juega
 
-- **Terminal:** clic derecho. Se elige la dificultad (**Inquieto**, **Abismal** o **Primordial**) y el largo (**3, 5 o 7** encuentros). También tiene la tienda.
+- **Terminal:** clic derecho. Se elige la dificultad (**Inquieto**, **Abismal** o **Primordial**) y el largo (**3, 5 o 7** encuentros). La pantalla es la Puerta vista de frente:
+  - Cada uno de los 16 segmentos del anillo es un perk inicial; el centro muestra el que está encendido y lo vende.
+  - A la izquierda van la dificultad, el largo, el premio y las salidas que quedan hoy. A la derecha, tus fragmentos, lo ya comprado y el botón de la **tienda**, que tiene su propia vista.
 - **Horizonte:** al entrar, empieza una corrida con la configuración de su Terminal.
 - **Límite:** **2 corridas por día de Minecraft** (`Expeditions.RUNS_PER_DAY`).
 - **Cada encuentro** es un laberinto del Outer Lands en la dimensión `voidexpeditions:expedition`.
@@ -88,6 +90,13 @@ Los numéricos se acumulan si salen de nuevo. Los que hacen algo especial no se 
 - **`thaumcraft.api.events.WarpEventCheck`:** un evento cancelable antes de cada chequeo de eventos de warp.
 - **Investigaciones de otros mods:** `ResearchManager` ahora encuentra los archivos de investigación de otros mods (antes solo veía los de Thaumcraft).
 - **Arreglo:** `PacketWarpMessage` impedía arrancar un servidor dedicado (nombraba al jugador del cliente).
+
+## Pantallas
+
+- **`GateScreen`:** la base de las tres (`TerminalScreen`, `ShopScreen` y `PerkChoiceScreen`). Dibujan sobre un lienzo de 480×270 que se achica si la ventana es más chica.
+- **Texturas:** `tools/gen_gate_gui.py` las arma con el obsidiantile, el metal del vacío y el cielo de investigación de Thaumcraft.
+- **Íconos de los perks:** cada `Perk` tiene un aspecto, y se dibuja su símbolo.
+- **Límite:** el anillo tiene 16 lugares. Con más de 16 perks no malditos, los que sobran no se ofrecen como inicial.
 
 ## Lo que falta
 
