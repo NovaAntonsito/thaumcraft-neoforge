@@ -3,13 +3,13 @@ package thaumcraft.client.gui;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import javax.annotation.Nullable;
 
 import org.joml.Matrix4f;
 
-import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.BufferUploader;
@@ -28,14 +28,19 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.network.PacketDistributor;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
 import thaumcraft.api.capabilities.PlayerAspects;
 import thaumcraft.api.capabilities.ThaumcraftCapabilities;
+import thaumcraft.api.research.ResearchCategories;
+import thaumcraft.api.research.ResearchEntry;
 import thaumcraft.client.lib.UtilsFX;
+import thaumcraft.common.config.ConfigItems;
 import thaumcraft.common.container.ContainerResearchTable;
 import thaumcraft.common.lib.SoundsTC;
 import thaumcraft.common.lib.network.misc.PacketAspectCombinationToServer;
@@ -47,28 +52,64 @@ import thaumcraft.common.lib.utils.HexUtils;
 import thaumcraft.common.tiles.crafting.TileResearchTable;
 
 /**
- * The TC4 research table screen, from TC4 Research Port: Reborn. On the left, the player's aspects (five per column,
- * paged) and the two slots to combine them; on the right, the note's hex grid on a parchment.
+ * The TC4 research table screen (the minigame rules are those of TC4 Research Port: Reborn), laid out as an open book
+ * with three bookmarks:
+ * <ul>
+ * <li>Note: the player's aspects and the two slots to combine them on the left page, the note's hex grid on the right.</li>
+ * <li>Shop: a catalogue of the known compounds, and the recipe of the chosen one with a seal to combine it.</li>
+ * <li>Backpack: the player's inventory in place of the aspects, to put the tools and the note on the table.</li>
+ * </ul>
  * Drag an aspect onto an empty cell to write it, click a written one to erase it. The note is solved when every
  * aspect on its rim is linked through a chain of related aspects.
+ * <p>
+ * The book is larger than the smallest GUI sizes, so there it is drawn scaled down: mouse positions are converted to
+ * the book's own scale before use.
  */
 public class GuiResearchTable extends AbstractContainerScreen<ContainerResearchTable> {
+    private enum Tab { NOTE, SHOP, BACKPACK }
+
     private static final ResourceLocation TEX = Thaumcraft.id("textures/gui/guiresearchtable2.png");
-    private static final ResourceLocation PARCHMENT = Thaumcraft.id("textures/misc/parchment3.png");
-    private static final ResourceLocation HEX1 = Thaumcraft.id("textures/gui/hex1.png");
-    private static final ResourceLocation HEX2 = Thaumcraft.id("textures/gui/hex2.png");
+    private static final ResourceLocation BOOK = Thaumcraft.id("textures/gui/gui_researchbook.png");
+    /** Drawn at half size: two texels per GUI pixel, like the aspect icons. */
+    private static final ResourceLocation PARTS = Thaumcraft.id("textures/gui/gui_researchtable_book.png");
     private static final ResourceLocation SCRIPT = Thaumcraft.id("textures/misc/script.png");
     private static final ResourceLocation BACK = Thaumcraft.id("textures/aspects/_back.png");
     private static final ResourceLocation UNKNOWN = Thaumcraft.id("textures/aspects/_unknown.png");
-    private static final int HEX_SIZE = 9;
+
+    private static final int INK = 0x3A2410;
+    private static final int INK_LIGHT = 0x8A6A40;
+    private static final int INK_RED = 0x8A3020;
+    private static final int HEX_SIZE = 10;
+    private static final int BOOK_WIDTH = 428;
+    /** The left page: its margin and the width of its text. */
+    private static final int LEFT = 26;
+    private static final int PAGE_WIDTH = 172;
+    /** The middle of the right page, and of the hex grid on it. */
+    private static final int RIGHT_X = 316;
+    private static final int GRID_Y = 126;
+    private static final int TAB_X = BOOK_WIDTH - 6;
+    private static final int TAB_Y = 28;
+    private static final int COMPOUND_COLUMNS = 9;
+    private static final int COMPOUND_ROWS = 4;
+    private static final int COMBINE_Y = 180;
+    private static final int COMBINE_X1 = LEFT + 20;
+    private static final int COMBINE_X2 = LEFT + 68;
+    private static final int COMBINE_SEAL_X = LEFT + 136;
+    private static final int SHOP_ROWS = 8;
+    private static final int SHOP_SEAL_Y = 205;
 
     private final boolean researchMastery;
     private final boolean researchDupe;
     private final TileResearchTable tileEntity;
     private final Player player;
+    private Tab tab = Tab.NOTE;
+    private float fit = 1.0f;
     private long butcount2;
-    private int page;
-    private int lastPage;
+    /** First row of compounds shown on the note tab. */
+    private int row;
+    private int shopPage;
+    @Nullable
+    private Aspect shopAspect;
     private boolean dragging;
     @Nullable
     private Aspect draggedAspect;
@@ -81,15 +122,38 @@ public class GuiResearchTable extends AbstractContainerScreen<ContainerResearchT
     private final Map<String, HexUtils.Hex[]> lines = new HashMap<>();
     private final List<String> checked = new ArrayList<>();
     private final List<String> highlight = new ArrayList<>();
+    /** Source aspects in all, and in the largest linked group. */
+    private int sources;
+    private int linked;
+
+    /** An aspect of the left page and where its 16px icon is, relative to the book. */
+    private record Spot(Aspect aspect, int x, int y) {
+    }
 
     public GuiResearchTable(ContainerResearchTable menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
         tileEntity = menu.tileEntity;
         player = inventory.player;
-        imageWidth = 256;
-        imageHeight = 256;
+        imageWidth = BOOK_WIDTH + 18;
+        imageHeight = 250;
         researchMastery = ThaumcraftCapabilities.getKnowledge(player).isResearchComplete("RESEARCHMASTERY");
         researchDupe = ThaumcraftCapabilities.getKnowledge(player).isResearchComplete("RESEARCHDUPE");
+        // With nothing to work on yet, start where the tools and the note can be put in.
+        setTab(tileEntity.getItem(0).isEmpty() || tileEntity.getItem(1).isEmpty() ? Tab.BACKPACK : Tab.NOTE);
+    }
+
+    @Override
+    protected void init() {
+        super.init();
+        fit = Math.min(1.0f, Math.min(width / (float) (imageWidth + 4), height / (float) (imageHeight + 4)));
+        leftPos = (int) ((width / fit - imageWidth) / 2);
+        topPos = (int) ((height / fit - imageHeight) / 2);
+    }
+
+    private void setTab(Tab tab) {
+        this.tab = tab;
+        menu.showTable = tab != Tab.SHOP;
+        menu.showInventory = tab == Tab.BACKPACK;
     }
 
     private PlayerAspects aspects() {
@@ -101,45 +165,88 @@ public class GuiResearchTable extends AbstractContainerScreen<ContainerResearchT
         return tileEntity.note;
     }
 
-    @Override
-    public void render(GuiGraphics g, int mx, int my, float partialTicks) {
-        super.render(g, mx, my, partialTicks);
-        int gx = leftPos;
-        int gy = topPos;
-        ResearchNoteData note = note();
-        if (note != null && researchDupe && note.isComplete() && inside(mx, my, gx + 37, gy + 5, 24, 24)) {
-            // The copy cost: one more of each aspect per copy already made.
-            g.pose().pushPose();
-            g.pose().translate(0, 0, 300);
-            UtilsFX.blit(g, TEX, gx + 100, gy + 21, 184, 224, 48, 16);
-            AspectList al = note.aspects.copy();
-            for (Aspect aspect : al.getAspects()) al.add(aspect, note.copies);
-            int count = 0;
-            for (Aspect aspect : al.getAspects()) {
-                UtilsFX.drawTag(g, gx + 100 + 48 + count * 16, gy + 21, aspect, al.getAmount(aspect), 0);
-                ++count;
-            }
-            g.drawString(font, I18n.get("tc.research.copy"), gx + 100, gy + 12, 0xFFFFFF, true);
-            g.pose().popPose();
+    /** Points the player can spend here: their own and those the table gives. */
+    private int available(Aspect aspect) {
+        return aspects().aspectCount(aspect) + tileEntity.bonusAspects.getAmount(aspect);
+    }
+
+    private List<Aspect> compounds() {
+        List<Aspect> out = new ArrayList<>();
+        for (Aspect aspect : Aspect.aspects.values()) {
+            if (!aspect.isPrimal() && aspects().isKnowAspect(aspect)) out.add(aspect);
         }
+        return out;
+    }
+
+    private int lastRow() {
+        return Math.max(0, Mth.positiveCeilDiv(compounds().size(), COMPOUND_COLUMNS) - COMPOUND_ROWS);
+    }
+
+    private int lastShopPage() {
+        return Math.max(0, Mth.positiveCeilDiv(compounds().size(), SHOP_ROWS) - 1);
+    }
+
+    /** The aspects listed on the note tab: the primals on their own row, the compounds under them. */
+    private List<Spot> spots() {
+        List<Spot> out = new ArrayList<>();
+        int i = 0;
+        for (Aspect aspect : PlayerAspects.PRIMAL_ASPECTS) {
+            if (aspects().isKnowAspect(aspect)) out.add(new Spot(aspect, LEFT + 4 + i * 29, 45));
+            ++i;
+        }
+        List<Aspect> compounds = compounds();
+        row = Math.min(row, lastRow());
+        for (i = row * COMPOUND_COLUMNS; i < Math.min(compounds.size(), (row + COMPOUND_ROWS) * COMPOUND_COLUMNS); ++i) {
+            out.add(new Spot(compounds.get(i), LEFT + 2 + i % COMPOUND_COLUMNS * 19, 75 + (i / COMPOUND_COLUMNS - row) * 19));
+        }
+        return out;
+    }
+
+    // --- Drawing ---
+
+    @Override
+    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTicks) {
+        int mx = (int) (mouseX / fit);
+        int my = (int) (mouseY / fit);
+        g.pose().pushPose();
+        g.pose().scale(fit, fit, 1);
+        super.render(g, mx, my, partialTicks);
+        ResearchNoteData note = note();
+        if (note != null && canCopy(note) && overCopy(mx, my)) drawCopyCost(g, note);
         if (dragging && draggedAspect != null) {
             g.pose().pushPose();
             g.pose().translate(0, 0, 300);
             drawOrb(g, mx - 8, my - 8, draggedAspect.getColor());
+            drawIcon(g, draggedAspect, mx - 8, my - 8, 16, 1);
             g.pose().popPose();
         }
-        drawAspectText(g, gx, gy, mx, my);
+        g.pose().popPose();
+        // Tooltips keep their normal size.
+        Aspect hovered = dragging ? null : aspectAt(mx, my);
+        if (hovered != null) drawAspectTooltip(g, hovered, mouseX, mouseY);
         ItemStack tools = tileEntity.getItem(0);
-        if (note != null && (tools.isEmpty() || tools.getDamageValue() >= tools.getMaxDamage())) {
+        if (note != null && tab == Tab.NOTE && (tools.isEmpty() || tools.getDamageValue() >= tools.getMaxDamage())) {
             String l0 = I18n.get("tile.researchtable.noink.0");
             String l1 = I18n.get("tile.researchtable.noink.1");
             int sx = Math.max(font.width(l0), font.width(l1)) / 2;
-            UtilsFX.drawCustomTooltip(g, font, List.of(l0, l1), gx + imageWidth / 2 - sx - 10, gy + 84, 11);
+            UtilsFX.drawCustomTooltip(g, font, List.of(l0, l1), (int) ((leftPos + RIGHT_X) * fit) - sx - 10, (int) ((topPos + GRID_Y) * fit), 11);
         }
-        renderTooltip(g, mx, my);
+        for (Tab t : Tab.values()) {
+            if (overTab(t, mx, my)) g.renderTooltip(font, Component.translatable("tc.researchtable.tab." + t.name().toLowerCase(Locale.ROOT)), mouseX, mouseY);
+        }
+        renderTooltip(g, mouseX, mouseY);
     }
 
-    /** The original drew no titles. */
+    /** The dark veil covers the whole screen, not just the scaled part. */
+    @Override
+    public void renderTransparentBackground(GuiGraphics g) {
+        g.pose().pushPose();
+        g.pose().scale(1 / fit, 1 / fit, 1);
+        super.renderTransparentBackground(g);
+        g.pose().popPose();
+    }
+
+    /** The pages draw their own titles. */
     @Override
     protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
     }
@@ -147,84 +254,314 @@ public class GuiResearchTable extends AbstractContainerScreen<ContainerResearchT
     @Override
     protected void renderBg(GuiGraphics g, float partialTicks, int mx, int my) {
         RenderSystem.enableBlend();
-        UtilsFX.blit(g, TEX, leftPos, topPos, 0, 0, 255, 167);
-        UtilsFX.blit(g, TEX, leftPos + 40, topPos + 167, 0, 166, 184, 90);
-        if (page < lastPage) UtilsFX.blit(g, TEX, leftPos + 51, topPos + 121, 208, 208, 24, 8);
-        if (page > 0) UtilsFX.blit(g, TEX, leftPos + 27, topPos + 121, 184, 208, 24, 8);
-        if (select1 != null && select2 != null) {
-            UtilsFX.blit(g, TEX, leftPos + 35, topPos + 139, 184, 184, 32, 16);
-            if (butcount2 < System.nanoTime()) {
-                drawOrb(g, leftPos + 43, topPos + 139);
+        RenderSystem.defaultBlendFunc();
+        tileEntity.gatherResults();
+        int x = leftPos;
+        int y = topPos;
+        for (Tab t : Tab.values()) {
+            boolean open = t == tab;
+            int ty = y + TAB_Y + t.ordinal() * 26;
+            part(g, x + TAB_X, ty, open ? 24 : 18, 20, open ? 0 : 52, 96);
+            int ix = x + BOOK_WIDTH + (open ? 0 : -4);
+            if (t == Tab.SHOP) {
+                drawIcon(g, Aspect.DESIRE, ix, ty + 2, 16, 1);
             } else {
-                UtilsFX.blit(g, TEX, leftPos + 35, topPos + 139, 184, 168, 32, 16);
+                g.renderItem(new ItemStack(t == Tab.NOTE ? ConfigItems.researchNote.get() : Items.CHEST), ix, ty + 2);
             }
         }
-        ResearchNoteData note = note();
-        if (researchDupe && note != null && note.isComplete()) {
-            UtilsFX.blit(g, TEX, leftPos + 37, topPos + 5, 232, 200, 24, 24);
+        RenderSystem.enableBlend();
+        UtilsFX.quad(g, BOOK, x, y, x + BOOK_WIDTH, y + imageHeight, 10 / 512f, 502 / 512f, 1 / 512f, 356 / 512f);
+        switch (tab) {
+            case NOTE -> drawAspectPage(g, x, y);
+            case SHOP -> drawShop(g, x, y);
+            case BACKPACK -> drawBackpackPage(g, x, y);
         }
-        drawAspects(g, leftPos + 10, topPos + 40);
-        drawSheet(g, leftPos, topPos, mx, my);
+        if (tab != Tab.SHOP) {
+            drawTableSlots(g, x, y);
+            drawSheet(g, x, y, mx, my);
+        }
         RenderSystem.defaultBlendFunc();
         g.setColor(1, 1, 1, 1);
     }
 
-    private void drawAspects(GuiGraphics g, int x, int y) {
-        AspectList pool = aspects().aspectsPool();
-        int count = pool.size();
-        lastPage = Math.max(0, (count - 20) / 5);
-        count = 0;
-        int drawn = 0;
-        for (Aspect aspect : pool.getAspects()) {
-            ++count;
-            if (count - 1 >= page * 5 && drawn < 25) {
-                boolean faded = pool.getAmount(aspect) <= 0 && tileEntity.bonusAspects.getAmount(aspect) <= 0;
-                int xx = drawn / 5 * 16;
-                int yy = drawn % 5 * 16;
-                UtilsFX.drawTag(g, x + xx, y + yy, aspect, pool.getAmount(aspect), tileEntity.bonusAspects.getAmount(aspect), faded ? 0.33f : 1.0f, false);
-                ++drawn;
-            }
-        }
-        if (select1 != null && aspects().aspectCount(select1) <= 0 && tileEntity.bonusAspects.getAmount(select1) <= 0) select1 = null;
-        if (select2 != null && aspects().aspectCount(select2) <= 0 && tileEntity.bonusAspects.getAmount(select2) <= 0) select2 = null;
-        if (select1 != null) UtilsFX.drawTag(g, x + 3, y + 99, select1, 0, 0);
-        if (select2 != null) UtilsFX.drawTag(g, x + 61, y + 99, select2, 0, 0);
+    /** A piece of the book's own texture, at two texels per pixel. */
+    private static void part(GuiGraphics g, float x, float y, float w, float h, int u, int v) {
+        UtilsFX.quad(g, PARTS, x, y, x + w, y + h, u / 256f, (u + w * 2) / 256f, v / 256f, (v + h * 2) / 256f);
     }
 
-    /** Aspect tooltips over the list, the combination slots and the note's cells. */
-    private void drawAspectText(GuiGraphics g, int gx, int gy, int mx, int my) {
-        if (dragging) return;
-        int x = gx + 10;
-        int y = gy + 40;
-        AspectList pool = aspects().aspectsPool();
-        int count = 0;
-        int drawn = 0;
-        for (Aspect aspect : pool.getAspects()) {
-            ++count;
-            if (count - 1 >= page * 5 && drawn < 25) {
-                int xx = drawn / 5 * 16;
-                int yy = drawn % 5 * 16;
-                if (inside(mx, my, x + xx, y + yy, 16, 16)) {
-                    drawAspectTooltip(g, aspect, mx, my);
-                    return;
-                }
-                ++drawn;
+    private static void seal(GuiGraphics g, int cx, int cy, int r, boolean active) {
+        if (!active) g.setColor(0.6f, 0.55f, 0.55f, 0.6f);
+        UtilsFX.quad(g, PARTS, cx - r, cy - r, cx + r, cy + r, 0, 108 / 256f, 140 / 256f, 248 / 256f);
+        g.setColor(1, 1, 1, 1);
+    }
+
+    private static void rule(GuiGraphics g, int x, int y, int w) {
+        g.fill(x, y, x + w, y + 1, 0x806A4A20);
+        part(g, x + w / 2 - 3, y - 2, 6.5f, 5.5f, 96, 98);
+    }
+
+    private void centered(GuiGraphics g, String text, int x, int y, int color) {
+        String cut = font.plainSubstrByWidth(text, PAGE_WIDTH);
+        g.drawString(font, cut, x - font.width(cut) / 2, y, color, false);
+    }
+
+    /** An aspect's icon in its color. Dark aspects are lightened so they show on the dark medallions. */
+    private static void drawIcon(GuiGraphics g, Aspect aspect, float x, float y, float size, float alpha) {
+        int c = aspect.getColor();
+        int red = (c >> 16) & 0xFF;
+        int green = (c >> 8) & 0xFF;
+        int blue = c & 0xFF;
+        int lift = red + green + blue < 270 ? 70 : 0;
+        g.setColor(Math.min(255, red + lift) / 255f, Math.min(255, green + lift) / 255f, Math.min(255, blue + lift) / 255f, alpha);
+        UtilsFX.quad(g, aspect.getImage(), x, y, x + size, y + size, 0, 1, 0, 1);
+        g.setColor(1, 1, 1, 1);
+    }
+
+    /** An aspect of the list: medallion, icon, the points the player has, and the sparkle of the table's bonus. */
+    private void drawListed(GuiGraphics g, Aspect aspect, int x, int y) {
+        int amount = aspects().aspectCount(aspect);
+        int bonus = tileEntity.bonusAspects.getAmount(aspect);
+        part(g, x - 2, y - 2, 20, 20, 0, 0);
+        drawIcon(g, aspect, x, y, 16, amount + bonus > 0 ? 1 : 0.35f);
+        String text = String.valueOf(amount);
+        // Three digits and more would cover the icon.
+        float scale = amount < 100 ? 1 : 0.5f;
+        g.pose().pushPose();
+        g.pose().translate(x + 18 - font.width(text) * scale, y + 18 - 8 * scale, 1);
+        g.pose().scale(scale, scale, 1);
+        for (int i = -1; i <= 1; i += 2) {
+            g.drawString(font, text, i, 0, 0x101010, false);
+            g.drawString(font, text, 0, i, 0x101010, false);
+        }
+        g.drawString(font, text, 0, 0, amount > 0 ? 0xFFFFFF : 0xB08080, false);
+        g.pose().popPose();
+        if (bonus > 0) UtilsFX.drawTag(g, x, y, aspect, 0, bonus, 0, false);
+    }
+
+    /** Note tab, left page: the aspects and the combination. */
+    private void drawAspectPage(GuiGraphics g, int x, int y) {
+        g.drawString(font, I18n.get("tc.researchtable.aspects"), x + LEFT, y + 16, INK, false);
+        int known = 0;
+        for (Aspect aspect : Aspect.aspects.values()) if (aspects().isKnowAspect(aspect)) ++known;
+        String count = known + "/" + Aspect.aspects.size();
+        g.drawString(font, count, x + LEFT + PAGE_WIDTH - font.width(count), y + 16, INK_LIGHT, false);
+        rule(g, x + LEFT, y + 28, PAGE_WIDTH);
+        g.drawString(font, I18n.get("tc.researchtable.primal"), x + LEFT, y + 33, INK_RED, false);
+        g.drawString(font, I18n.get("tc.researchtable.compound"), x + LEFT, y + 64, INK_RED, false);
+        for (Spot spot : spots()) drawListed(g, spot.aspect, x + spot.x, y + spot.y);
+        if (row > 0) part(g, x + LEFT + PAGE_WIDTH - 24, y + 64, 8.5f, 7.5f, 112, 96);
+        if (row < lastRow()) part(g, x + LEFT + PAGE_WIDTH - 10, y + 64, 8.5f, 7.5f, 136, 96);
+
+        rule(g, x + LEFT, y + 153, PAGE_WIDTH);
+        g.drawString(font, I18n.get("tc.researchtable.combine"), x + LEFT, y + 157, INK_RED, false);
+        if (select1 != null && available(select1) <= 0) select1 = null;
+        if (select2 != null && available(select2) <= 0) select2 = null;
+        int cy = y + COMBINE_Y;
+        part(g, x + COMBINE_X1 - 12, cy - 12, 24, 24, 40, 0);
+        part(g, x + COMBINE_X2 - 12, cy - 12, 24, 24, 40, 0);
+        if (select1 != null) drawIcon(g, select1, x + COMBINE_X1 - 8, cy - 8, 16, 1);
+        if (select2 != null) drawIcon(g, select2, x + COMBINE_X2 - 8, cy - 8, 16, 1);
+        centered(g, "+", x + (COMBINE_X1 + COMBINE_X2) / 2 + 1, cy - 4, INK);
+        g.fill(x + COMBINE_X2 + 16, cy, x + COMBINE_SEAL_X - 28, cy + 1, 0xFF6A4A20);
+        part(g, x + COMBINE_SEAL_X - 28, cy - 2.5f, 5.5f, 6.5f, 160, 96);
+        boolean ready = select1 != null && select2 != null;
+        seal(g, x + COMBINE_SEAL_X, cy, 20, ready && butcount2 < System.nanoTime());
+        if (ready) {
+            // Only a result the player already knows is shown: finding the others is part of the game.
+            Aspect result = Aspect.getCombinationResult(select1, select2);
+            if (result != null && aspects().isKnowAspect(result)) {
+                drawIcon(g, result, x + COMBINE_SEAL_X - 8, cy - 8, 16, 1);
+            } else {
+                UtilsFX.drawTexturedQuadFull(g, UNKNOWN, x + COMBINE_SEAL_X - 8, cy - 8);
             }
         }
-        if (select1 != null && inside(mx, my, x + 3, y + 99, 16, 16)) {
-            drawAspectTooltip(g, select1, mx, my);
+    }
+
+    /** Backpack tab, left page: frames for the inventory slots. */
+    private void drawBackpackPage(GuiGraphics g, int x, int y) {
+        g.drawString(font, I18n.get("tc.researchtable.tab.backpack"), x + LEFT, y + 16, INK, false);
+        rule(g, x + LEFT, y + 28, PAGE_WIDTH);
+        for (Slot slot : menu.slots) {
+            if (slot.container == player.getInventory()) part(g, x + slot.x - 1, y + slot.y - 1, 18, 18, 200, 96);
+        }
+        int ty = y + 146;
+        for (var line : font.split(Component.translatable("tc.researchtable.backpack.hint"), PAGE_WIDTH)) {
+            g.drawString(font, line, x + LEFT, ty, INK_LIGHT, false);
+            ty += 10;
+        }
+    }
+
+    /** The scribing tools and the note, with the ink left. */
+    private void drawTableSlots(GuiGraphics g, int x, int y) {
+        for (int i = 0; i < 2; ++i) {
+            Slot slot = menu.slots.get(i);
+            part(g, x + slot.x - 1, y + slot.y - 1, 18, 18, 200, 96);
+        }
+        ItemStack tools = tileEntity.getItem(0);
+        int max = tools.getMaxDamage();
+        int left = max - tools.getDamageValue();
+        int ix = x + LEFT + 46;
+        int iw = PAGE_WIDTH - 46;
+        g.drawString(font, I18n.get("tc.researchtable.ink", left, max), ix, y + 207, INK, false);
+        g.fill(ix, y + 218, ix + iw, y + 223, 0xFFB1833A);
+        g.fill(ix + 1, y + 219, ix + iw - 1, y + 222, 0xFF0C0806);
+        if (max > 0) {
+            int filled = (iw - 2) * left / max;
+            g.fill(ix + 1, y + 219, ix + 1 + filled, y + 222, 0xFF3C3F9C);
+            g.fill(ix + 1, y + 219, ix + 1 + filled, y + 220, 0xFF8C90F0);
+        }
+    }
+
+    /** Shop tab: the catalogue on the left, the chosen compound's recipe on the right. */
+    private void drawShop(GuiGraphics g, int x, int y) {
+        List<Aspect> compounds = compounds();
+        shopPage = Math.min(shopPage, lastShopPage());
+        g.drawString(font, I18n.get("tc.researchtable.catalogue"), x + LEFT, y + 16, INK, false);
+        rule(g, x + LEFT, y + 28, PAGE_WIDTH);
+        centered(g, I18n.get("tc.researchtable.recipe"), x + RIGHT_X, y + 16, INK);
+        rule(g, x + RIGHT_X - PAGE_WIDTH / 2, y + 28, PAGE_WIDTH);
+        if (compounds.isEmpty()) {
+            int ty = y + 38;
+            for (var line : font.split(Component.translatable("tc.researchtable.catalogue.empty"), PAGE_WIDTH)) {
+                g.drawString(font, line, x + LEFT, ty, INK_LIGHT, false);
+                ty += 10;
+            }
             return;
         }
-        if (select2 != null && inside(mx, my, x + 61, y + 99, 16, 16)) {
-            drawAspectTooltip(g, select2, mx, my);
-            return;
+        if (shopAspect == null) shopAspect = compounds.get(0);
+        for (int i = 0; i < SHOP_ROWS && shopPage * SHOP_ROWS + i < compounds.size(); ++i) {
+            Aspect aspect = compounds.get(shopPage * SHOP_ROWS + i);
+            int ry = y + 34 + i * 22;
+            if (aspect == shopAspect) {
+                g.fill(x + LEFT - 3, ry - 1, x + LEFT + PAGE_WIDTH + 3, ry + 20, 0x70D9AD58);
+                g.renderOutline(x + LEFT - 3, ry - 1, PAGE_WIDTH + 6, 21, 0xFF000000 | INK_RED);
+            } else if (i < SHOP_ROWS - 1) {
+                g.fill(x + LEFT, ry + 20, x + LEFT + PAGE_WIDTH, ry + 21, 0x306A4A20);
+            }
+            part(g, x + LEFT, ry, 20, 20, 0, 0);
+            drawIcon(g, aspect, x + LEFT + 2, ry + 2, 16, 1);
+            g.drawString(font, font.plainSubstrByWidth(aspect.getDisplayName().getString(), 92), x + LEFT + 24, ry + 1, INK, false);
+            g.drawString(font, I18n.get("tc.researchtable.have", available(aspect)), x + LEFT + 24, ry + 11, INK_LIGHT, false);
+            for (int c = 0; c < 2; ++c) {
+                Aspect component = aspect.getComponents()[c];
+                int cx = x + LEFT + PAGE_WIDTH - 50 + c * 28;
+                part(g, cx, ry, 20, 20, 0, 0);
+                if (aspects().isKnowAspect(component)) {
+                    drawIcon(g, component, cx + 2, ry + 2, 16, available(component) > 0 ? 1 : 0.35f);
+                } else {
+                    UtilsFX.drawTexturedQuadFull(g, UNKNOWN, cx + 2, ry + 2);
+                }
+            }
+            centered(g, "+", x + LEFT + PAGE_WIDTH - 25, ry + 6, INK);
+        }
+        if (lastShopPage() > 0) {
+            int cx = x + LEFT + PAGE_WIDTH / 2;
+            centered(g, I18n.get("tc.researchtable.page", shopPage + 1, lastShopPage() + 1), cx, y + 220, INK_LIGHT);
+            if (shopPage > 0) part(g, cx - 40, y + 220, 8.5f, 7.5f, 112, 96);
+            if (shopPage < lastShopPage()) part(g, cx + 32, y + 220, 8.5f, 7.5f, 136, 96);
+        }
+
+        int cx = x + RIGHT_X;
+        part(g, cx - 21, y + 39, 42, 42, 88, 0);
+        drawIcon(g, shopAspect, cx - 16, y + 44, 32, 1);
+        centered(g, shopAspect.getDisplayName().getString(), cx, y + 85, INK);
+        int brass = 0xFFB1833A;
+        part(g, cx - 3, y + 95, 6.5f, 4.5f, 180, 97);
+        g.fill(cx, y + 99, cx + 1, y + 105, brass);
+        g.fill(cx - 32, y + 104, cx + 33, y + 105, brass);
+        for (int c = 0; c < 2; ++c) {
+            Aspect component = shopAspect.getComponents()[c];
+            int ax = cx + (c == 0 ? -32 : 32);
+            g.fill(ax, y + 105, ax + 1, y + 112, brass);
+            part(g, ax - 12, y + 112, 24, 24, 40, 0);
+            boolean known = aspects().isKnowAspect(component);
+            if (known) {
+                drawIcon(g, component, ax - 8, y + 116, 16, available(component) > 0 ? 1 : 0.35f);
+            } else {
+                UtilsFX.drawTexturedQuadFull(g, UNKNOWN, ax - 8, y + 116);
+            }
+            // Centered a little outwards so long names do not meet.
+            int tx = ax + (c == 0 ? -6 : 6);
+            centered(g, known ? component.getDisplayName().getString() : "?", tx, y + 140, INK);
+            centered(g, I18n.get("tc.researchtable.have", available(component)), tx, y + 150, available(component) > 0 ? INK_LIGHT : INK_RED);
+        }
+        centered(g, "+", cx + 1, y + 120, INK);
+        centered(g, I18n.get("tc.researchtable.gain"), cx, y + 166, INK);
+        seal(g, cx, y + SHOP_SEAL_Y, 27, canCombine(shopAspect) && butcount2 < System.nanoTime());
+        String label = I18n.get("tc.researchtable.combine");
+        g.drawString(font, label, cx - font.width(label) / 2, y + SHOP_SEAL_Y - 4, 0xFFE0C0, true);
+    }
+
+    private boolean canCombine(Aspect compound) {
+        return !compound.isPrimal() && available(compound.getComponents()[0]) > 0 && available(compound.getComponents()[1]) > 0;
+    }
+
+    private boolean canCopy(ResearchNoteData note) {
+        return tab != Tab.SHOP && researchDupe && note.isComplete();
+    }
+
+    private boolean overCopy(int mx, int my) {
+        return inside(mx, my, leftPos + RIGHT_X + 62, topPos + 34, 24, 24);
+    }
+
+    /** The copy cost: one more of each aspect per copy already made. */
+    private void drawCopyCost(GuiGraphics g, ResearchNoteData note) {
+        int x = leftPos + RIGHT_X - 86;
+        int y = topPos + 62;
+        AspectList al = note.aspects.copy();
+        for (Aspect aspect : al.getAspects()) al.add(aspect, note.copies);
+        g.pose().pushPose();
+        g.pose().translate(0, 0, 300);
+        g.fill(x - 4, y - 4, x + 176, y + 30 + (al.size() + 2) / 10 * 17, 0xE0100010);
+        g.drawString(font, I18n.get("tc.research.copy"), x, y, 0xFFFFFF, true);
+        UtilsFX.blit(g, TEX, x, y + 10, 184, 224, 48, 16);
+        int count = 3;
+        for (Aspect aspect : al.getAspects()) {
+            UtilsFX.drawTag(g, x + count % 10 * 17, y + 10 + count / 10 * 17, aspect, al.getAmount(aspect), 0);
+            ++count;
+        }
+        g.pose().popPose();
+    }
+
+    /** The aspect under the cursor on either page, for its tooltip. */
+    @Nullable
+    private Aspect aspectAt(int mx, int my) {
+        int x = mx - leftPos;
+        int y = my - topPos;
+        if (tab == Tab.SHOP) {
+            Aspect listed = shopRowAt(mx, my);
+            if (listed != null) {
+                for (int c = 0; c < 2; ++c) {
+                    if (inside(x, 0, LEFT + PAGE_WIDTH - 50 + c * 28, 0, 20, 1)) return knownOrNull(listed.getComponents()[c]);
+                }
+                return x < LEFT + 20 ? listed : null;
+            }
+            if (shopAspect == null) return null;
+            if (inside(x, y, RIGHT_X - 21, 39, 42, 42)) return shopAspect;
+            if (inside(x, y, RIGHT_X - 44, 112, 24, 24)) return knownOrNull(shopAspect.getComponents()[0]);
+            if (inside(x, y, RIGHT_X + 20, 112, 24, 24)) return knownOrNull(shopAspect.getComponents()[1]);
+            return null;
+        }
+        if (tab == Tab.NOTE) {
+            for (Spot spot : spots()) if (inside(x, y, spot.x, spot.y, 16, 16)) return spot.aspect;
+            if (select1 != null && inside(x, y, COMBINE_X1 - 8, COMBINE_Y - 8, 16, 16)) return select1;
+            if (select2 != null && inside(x, y, COMBINE_X2 - 8, COMBINE_Y - 8, 16, 16)) return select2;
         }
         ResearchNoteData note = note();
         if (note != null && !note.key.isEmpty()) {
-            HexUtils.Hex hp = new HexUtils.Pixel(mx - (gx + 169), my - (gy + 83)).toHex(HEX_SIZE);
-            ResearchNoteData.HexEntry e = note.hexEntries.get(hp.toString());
-            if (e != null && e.aspect() != null && aspects().isKnowAspect(e.aspect())) drawAspectTooltip(g, e.aspect(), mx, my);
+            ResearchNoteData.HexEntry e = note.hexEntries.get(hexAt(mx, my).toString());
+            if (e != null) return knownOrNull(e.aspect());
         }
+        return null;
+    }
+
+    @Nullable
+    private Aspect knownOrNull(@Nullable Aspect aspect) {
+        return aspect != null && aspects().isKnowAspect(aspect) ? aspect : null;
+    }
+
+    private HexUtils.Hex hexAt(int mx, int my) {
+        return new HexUtils.Pixel(mx - (leftPos + RIGHT_X), my - (topPos + GRID_Y)).toHex(HEX_SIZE);
     }
 
     /**
@@ -247,22 +584,68 @@ public class GuiResearchTable extends AbstractContainerScreen<ContainerResearchT
         g.pose().popPose();
     }
 
-    /** The parchment: drifting runes, the links found so far, the grid, and the aspects on it. */
+    /** The right page: the note's name, drifting runes, the links found so far, the grid, and the aspects on it. */
     private void drawSheet(GuiGraphics g, int x, int y, int mx, int my) {
-        tileEntity.gatherResults();
+        int cx = x + RIGHT_X;
+        int cy = y + GRID_Y;
+        rule(g, cx - PAGE_WIDTH / 2, y + 28, PAGE_WIDTH);
         ResearchNoteData note = note();
         if (note == null || note.key.isEmpty()) {
             runes.clear();
+            centered(g, I18n.get("tc.researchtable.nonote"), cx, y + 16, INK_LIGHT);
             return;
         }
+        ResearchEntry entry = ResearchCategories.getResearch(ResearchNoteManager.getStrippedKey(note.key));
+        if (entry != null) centered(g, entry.getLocalizedName().getString(), cx, y + 16, INK);
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
-        UtilsFX.blit(g, PARCHMENT, x + 94, y + 8, 0, 0, 150, 150);
+        drawRunes(g, note, cx, cy);
+
+        HexUtils.Hex hp = hexAt(mx, my);
+        findLinks(note);
+        for (HexUtils.Hex[] con : lines.values()) {
+            HexUtils.Pixel p1 = con[0].toPixel(HEX_SIZE);
+            HexUtils.Pixel p2 = con[1].toPixel(HEX_SIZE);
+            drawLink(g, cx + p1.x, cy + p1.y, cx + p2.x, cy + p2.y);
+        }
+        boolean complete = note.isComplete();
+        for (HexUtils.Hex hex : note.hexes.values()) {
+            ResearchNoteData.HexEntry e = note.hexEntries.get(hex.toString());
+            HexUtils.Pixel pix = hex.toPixel(HEX_SIZE);
+            float px = (float) (cx + pix.x);
+            float py = (float) (cy + pix.y);
+            boolean source = e.type() == 1;
+            boolean lit = highlight.contains(hex.toString());
+            if (!source && !complete) {
+                part(g, px - 10, py - 10, 20, 20, 0, 44);
+                if (hex.equals(hp)) part(g, px - 10, py - 10, 20, 20, 44, 52);
+            }
+            if (e.aspect() == null) continue;
+            if (source) {
+                part(g, px - 10, py - 10, 20, 20, 172, lit ? 40 : 0);
+            } else {
+                part(g, px - 8, py - 8, 16, 16, 212, lit ? 32 : 0);
+            }
+            if (!aspects().isKnowAspect(e.aspect())) {
+                UtilsFX.quad(g, UNKNOWN, px - 7, py - 7, px + 7, py + 7, 0, 1, 0, 1);
+            } else {
+                drawIcon(g, e.aspect(), px - 6.5f, py - 6.5f, 13, source || lit ? 1 : 0.5f);
+            }
+        }
+        if (complete) {
+            centered(g, I18n.get("tc.researchtable.complete"), cx, y + 222, INK_RED);
+            if (canCopy(note)) UtilsFX.blit(g, TEX, cx + 62, y + 34, 232, 200, 24, 24);
+        } else {
+            centered(g, I18n.get("tc.researchtable.linked", linked, sources), cx, y + 222, INK_LIGHT);
+        }
+    }
+
+    private void drawRunes(GuiGraphics g, ResearchNoteData note, int cx, int cy) {
         long time = System.currentTimeMillis();
         if (lastRuneCheck < time) {
             lastRuneCheck = time + 250L;
-            int k = player.getRandom().nextInt(120) - 60;
-            int l = player.getRandom().nextInt(120) - 60;
+            int k = player.getRandom().nextInt(150) - 75;
+            int l = player.getRandom().nextInt(150) - 75;
             HexUtils.Hex hp = new HexUtils.Pixel(k, l).toHex(HEX_SIZE);
             if (!runes.containsKey(hp.toString()) && !note.hexes.containsKey(hp.toString())) {
                 runes.put(hp.toString(), new Rune(hp.q, hp.r, time, lastRuneCheck + 15000L + player.getRandom().nextInt(10000), player.getRandom().nextInt(16)));
@@ -280,52 +663,33 @@ public class GuiResearchTable extends AbstractContainerScreen<ContainerResearchT
                 } else if (progress > 0.5f) {
                     alpha = 1.0f - progress;
                 }
-                drawRune(g, x + 169 + pix.x, y + 83 + pix.y, rune.rune, alpha * 0.66f);
+                drawRune(g, cx + pix.x, cy + pix.y, rune.rune, alpha * 0.66f);
             }
         }
+    }
 
-        HexUtils.Hex hp = new HexUtils.Pixel(mx - (x + 169), my - (y + 83)).toHex(HEX_SIZE);
+    /** Follows the related aspects out from each source, and counts the sources in the largest linked group. */
+    private void findLinks(ResearchNoteData note) {
         lines.clear();
         checked.clear();
         highlight.clear();
+        sources = 0;
+        linked = 0;
         for (HexUtils.Hex hex : note.hexes.values()) {
             ResearchNoteData.HexEntry e = note.hexEntries.get(hex.toString());
-            if (e.type() == 1 && aspects().isKnowAspect(e.aspect())) checkConnections(note, hex);
-        }
-        for (HexUtils.Hex[] con : lines.values()) {
-            HexUtils.Pixel p1 = con[0].toPixel(HEX_SIZE);
-            HexUtils.Pixel p2 = con[1].toPixel(HEX_SIZE);
-            drawLine(g, x + 169 + p1.x, y + 83 + p1.y, x + 169 + p2.x, y + 83 + p2.y);
-        }
-        if (!note.isComplete()) {
-            for (HexUtils.Hex hex : note.hexes.values()) {
-                HexUtils.Pixel pix = hex.toPixel(HEX_SIZE);
-                if (note.hexEntries.get(hex.toString()).type() != 1) {
-                    if (hex.equals(hp)) drawHexHighlight(g, x + 169 + pix.x, y + 83 + pix.y);
-                    drawHex(g, x + 169 + pix.x, y + 83 + pix.y);
-                } else {
-                    drawOrb(g, x + 161 + pix.x, y + 75 + pix.y);
-                }
+            if (e.type() != 1) continue;
+            ++sources;
+            if (!aspects().isKnowAspect(e.aspect()) || checked.contains(hex.toString())) continue;
+            int from = checked.size();
+            checkConnections(note, hex);
+            int group = 0;
+            for (String key : checked.subList(from, checked.size())) {
+                if (note.hexEntries.get(key).type() == 1) ++group;
             }
+            linked = Math.max(linked, group);
         }
-        for (HexUtils.Hex hex : note.hexes.values()) {
-            ResearchNoteData.HexEntry e = note.hexEntries.get(hex.toString());
-            HexUtils.Pixel pix = hex.toPixel(HEX_SIZE);
-            g.pose().pushPose();
-            g.pose().translate(x + 161 + pix.x, y + 75 + pix.y, 0);
-            if (e.aspect() != null && !aspects().isKnowAspect(e.aspect())) {
-                RenderSystem.enableBlend();
-                RenderSystem.defaultBlendFunc();
-                g.setColor(0, 0, 0, 0.5f);
-                UtilsFX.drawTexturedQuadFull(g, UNKNOWN, 0, 0);
-                g.setColor(1, 1, 1, 1);
-            } else if (e.type() != 1 && !highlight.contains(hex.toString())) {
-                if (e.type() == 2) UtilsFX.drawTag(g, 0, 0, e.aspect(), 0, 0, 0.66f, true);
-            } else {
-                UtilsFX.drawTag(g, 0, 0, e.aspect(), 0, 0, 1.0f, false);
-            }
-            g.pose().popPose();
-        }
+        // A source on its own is not linked to anything yet.
+        if (linked == 1) linked = 0;
     }
 
     private void checkConnections(ResearchNoteData note, HexUtils.Hex hex) {
@@ -339,6 +703,7 @@ public class GuiResearchTable extends AbstractContainerScreen<ContainerResearchT
                 String k2 = target + ":" + hex;
                 if (!lines.containsKey(k1) && !lines.containsKey(k2)) {
                     lines.put(k1, new HexUtils.Hex[]{hex, target});
+                    highlight.add(hex.toString());
                     highlight.add(target.toString());
                 }
                 checkConnections(note, target);
@@ -346,41 +711,30 @@ public class GuiResearchTable extends AbstractContainerScreen<ContainerResearchT
         }
     }
 
-    private void drawHex(GuiGraphics g, double x, double y) {
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        g.setColor(1, 1, 1, 0.25f);
-        UtilsFX.quad(g, HEX1, (float) x - 8, (float) y - 8, (float) x + 8, (float) y + 8, 0, 1, 0, 1);
-        g.setColor(1, 1, 1, 1);
+    /** A link between two cells: a dark stroke so it shows on the paper, and a light pulsing with the player's ticks. */
+    private void drawLink(GuiGraphics g, double x, double y, double x2, double y2) {
+        float pulse = 0.75f + Mth.sin((float) ((player.tickCount + x) / 6.0)) * 0.25f;
+        strip(g, x, y, x2, y2, 2.25, 0.04f, 0.21f, 0.31f, 0.75f);
+        strip(g, x, y, x2, y2, 1.25, 0.25f * pulse, 0.78f * pulse, pulse, 1);
     }
 
-    private void drawHexHighlight(GuiGraphics g, double x, double y) {
-        RenderSystem.enableBlend();
-        RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
-        UtilsFX.quad(g, HEX2, (float) x - 8, (float) y - 8, (float) x + 8, (float) y + 8, 0, 1, 0, 1);
-        RenderSystem.defaultBlendFunc();
-    }
-
-    /** A glowing link between two cells (a 3px GL line in the original), pulsing with the player's ticks. */
-    private void drawLine(GuiGraphics g, double x, double y, double x2, double y2) {
-        float alpha = 0.3f + Mth.sin((float) (player.tickCount + x)) * 0.3f + 0.3f;
+    private static void strip(GuiGraphics g, double x, double y, double x2, double y2, double half, float red, float green, float blue, float alpha) {
         double dx = x2 - x;
         double dy = y2 - y;
         double len = Math.sqrt(dx * dx + dy * dy);
         if (len < 0.001) return;
-        float nx = (float) (-dy / len * 0.75);
-        float ny = (float) (dx / len * 0.75);
+        float nx = (float) (-dy / len * half);
+        float ny = (float) (dx / len * half);
         RenderSystem.enableBlend();
-        RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
+        RenderSystem.defaultBlendFunc();
         RenderSystem.setShader(GameRenderer::getPositionColorShader);
         Matrix4f m = g.pose().last().pose();
         BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
-        b.addVertex(m, (float) x + nx, (float) y + ny, 0).setColor(0.0f, 0.6f, 0.8f, alpha);
-        b.addVertex(m, (float) x2 + nx, (float) y2 + ny, 0).setColor(0.0f, 0.6f, 0.8f, alpha);
-        b.addVertex(m, (float) x2 - nx, (float) y2 - ny, 0).setColor(0.0f, 0.6f, 0.8f, alpha);
-        b.addVertex(m, (float) x - nx, (float) y - ny, 0).setColor(0.0f, 0.6f, 0.8f, alpha);
+        b.addVertex(m, (float) x + nx, (float) y + ny, 0).setColor(red, green, blue, alpha);
+        b.addVertex(m, (float) x2 + nx, (float) y2 + ny, 0).setColor(red, green, blue, alpha);
+        b.addVertex(m, (float) x2 - nx, (float) y2 - ny, 0).setColor(red, green, blue, alpha);
+        b.addVertex(m, (float) x - nx, (float) y - ny, 0).setColor(red, green, blue, alpha);
         BufferUploader.drawWithShader(b.buildOrThrow());
-        RenderSystem.defaultBlendFunc();
     }
 
     /** One of the 16 glyphs of script.png, turned a quarter as the original, 10px wide. */
@@ -404,15 +758,6 @@ public class GuiResearchTable extends AbstractContainerScreen<ContainerResearchT
         g.pose().popPose();
     }
 
-    /** The source-aspect orb, slowly shifting color. */
-    private void drawOrb(GuiGraphics g, double x, double y) {
-        int count = player.tickCount;
-        float red = 0.7f + Mth.sin((float) ((count + x) / 10.0)) * 0.15f + 0.15f;
-        float green = 0.7f + Mth.sin((float) ((count + x + y) / 11.0)) * 0.15f + 0.15f;
-        float blue = 0.7f + Mth.sin((float) ((count + y) / 12.0)) * 0.15f + 0.15f;
-        drawOrb(g, x, y, ((int) (Mth.clamp(red, 0, 1) * 255) << 16) | ((int) (Mth.clamp(green, 0, 1) * 255) << 8) | (int) (Mth.clamp(blue, 0, 1) * 255));
-    }
-
     /** A 16px orb from the particle sheet (eight animation frames). */
     private void drawOrb(GuiGraphics g, double x, double y, int color) {
         int part = player.tickCount % 8;
@@ -427,129 +772,191 @@ public class GuiResearchTable extends AbstractContainerScreen<ContainerResearchT
         g.setColor(1, 1, 1, 1);
     }
 
+    // --- Mouse ---
+
+    private boolean overTab(Tab t, int mx, int my) {
+        return inside(mx, my, leftPos + BOOK_WIDTH, topPos + TAB_Y + t.ordinal() * 26, 18, 20);
+    }
+
+    @Nullable
+    private Aspect shopRowAt(int mx, int my) {
+        List<Aspect> compounds = compounds();
+        for (int i = 0; i < SHOP_ROWS && shopPage * SHOP_ROWS + i < compounds.size(); ++i) {
+            if (inside(mx, my, leftPos + LEFT - 3, topPos + 33 + i * 22, PAGE_WIDTH + 6, 21)) return compounds.get(shopPage * SHOP_ROWS + i);
+        }
+        return null;
+    }
+
+    /** Sends a combination to the server and holds the button for a moment. */
+    private void combine(Aspect a1, Aspect a2) {
+        butcount2 = System.nanoTime() + 200000000L;
+        playButtonCombine();
+        PacketDistributor.sendToServer(new PacketAspectCombinationToServer(tileEntity.getBlockPos(), a1.getTag(), a2.getTag()));
+    }
+
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        boolean handled = super.mouseClicked(mouseX, mouseY, button);
-        if (button != 0) return handled;
-        int mx = (int) mouseX;
-        int my = (int) mouseY;
-        int gx = leftPos;
-        int gy = topPos;
-        if (butcount2 > System.nanoTime()) return handled;
-        if (select1 != null && select2 != null && inside(mx, my, gx + 35, gy + 139, 32, 16)) {
-            butcount2 = System.nanoTime() + 200000000L;
-            playButtonClick();
-            playButtonCombine();
-            PacketDistributor.sendToServer(new PacketAspectCombinationToServer(tileEntity.getBlockPos(), select1.getTag(), select2.getTag()));
-            return true;
+        double sx = mouseX / fit;
+        double sy = mouseY / fit;
+        int mx = (int) sx;
+        int my = (int) sy;
+        if (button == 0) {
+            for (Tab t : Tab.values()) {
+                if (t != tab && overTab(t, mx, my)) {
+                    setTab(t);
+                    playButtonScroll();
+                    return true;
+                }
+            }
         }
-        if (page > 0 && inside(mx, my, gx + 27, gy + 121, 24, 8)) {
-            --page;
-            playButtonScroll();
-            return true;
-        }
-        if (page < lastPage && inside(mx, my, gx + 51, gy + 121, 24, 8)) {
-            ++page;
-            playButtonScroll();
-            return true;
-        }
-        if (select1 != null && inside(mx, my, gx + 11, gy + 137, 16, 16)) {
-            select1 = null;
-            playButtonAspect();
-            return true;
-        }
-        if (select2 != null && inside(mx, my, gx + 71, gy + 137, 16, 16)) {
-            select2 = null;
-            playButtonAspect();
-            return true;
-        }
+        boolean handled = super.mouseClicked(sx, sy, button);
+        if (button != 0 || butcount2 > System.nanoTime()) return handled;
+        if (tab == Tab.SHOP) return clickShop(mx, my) || handled;
         ResearchNoteData note = note();
         if (note != null) {
-            checkClickedHex(note, mx, my, gx, gy);
-            if (researchDupe && note.isComplete() && inside(mx, my, gx + 37, gy + 5, 24, 24)) {
+            checkClickedHex(note, mx, my);
+            if (canCopy(note) && overCopy(mx, my)) {
                 PacketDistributor.sendToServer(new PacketCopyPlayerNoteToServer(tileEntity.getBlockPos()));
                 playButtonClick();
                 return true;
             }
         }
-        if (Screen.hasShiftDown() && researchMastery) {
+        return tab == Tab.NOTE && clickAspectPage(mx, my) || handled;
+    }
+
+    private boolean clickShop(int mx, int my) {
+        Aspect listed = shopRowAt(mx, my);
+        if (listed != null) {
+            shopAspect = listed;
+            playButtonAspect();
+            if (Screen.hasShiftDown() && researchMastery && canCombine(listed)) combine(listed.getComponents()[0], listed.getComponents()[1]);
+            return true;
+        }
+        int cx = leftPos + LEFT + PAGE_WIDTH / 2;
+        if (inside(mx, my, cx - 44, topPos + 216, 16, 16)) return turnShopPage(-1);
+        if (inside(mx, my, cx + 28, topPos + 216, 16, 16)) return turnShopPage(1);
+        if (shopAspect != null && canCombine(shopAspect) && inside(mx, my, leftPos + RIGHT_X - 25, topPos + SHOP_SEAL_Y - 25, 50, 50)) {
+            playButtonClick();
+            combine(shopAspect.getComponents()[0], shopAspect.getComponents()[1]);
+            return true;
+        }
+        return false;
+    }
+
+    private boolean turnShopPage(int by) {
+        int to = Mth.clamp(shopPage + by, 0, lastShopPage());
+        if (to == shopPage) return false;
+        shopPage = to;
+        playButtonScroll();
+        return true;
+    }
+
+    private boolean turnRow(int by) {
+        int to = Mth.clamp(row + by, 0, lastRow());
+        if (to == row) return false;
+        row = to;
+        playButtonScroll();
+        return true;
+    }
+
+    private boolean clickAspectPage(int mx, int my) {
+        int x = mx - leftPos;
+        int y = my - topPos;
+        if (select1 != null && select2 != null && inside(x, y, COMBINE_SEAL_X - 19, COMBINE_Y - 19, 38, 38)) {
+            playButtonClick();
+            combine(select1, select2);
+            return true;
+        }
+        if (inside(x, y, LEFT + PAGE_WIDTH - 26, 61, 13, 13)) return turnRow(-1);
+        if (inside(x, y, LEFT + PAGE_WIDTH - 12, 61, 13, 13)) return turnRow(1);
+        if (select1 != null && inside(x, y, COMBINE_X1 - 12, COMBINE_Y - 12, 24, 24)) {
+            select1 = null;
+            playButtonAspect();
+            return true;
+        }
+        if (select2 != null && inside(x, y, COMBINE_X2 - 12, COMBINE_Y - 12, 24, 24)) {
+            select2 = null;
+            playButtonAspect();
+            return true;
+        }
+        Aspect aspect = listedAspectAt(mx, my);
+        if (aspect == null) return false;
+        if (Screen.hasShiftDown() && researchMastery && !aspect.isPrimal()) {
             // Shift-click a compound: combine its two components straight away.
-            Aspect aspect = getClickedAspect(mx, my, gx, gy, true);
-            if (aspect != null && !aspect.isPrimal()) {
-                Aspect c0 = aspect.getComponents()[0];
-                Aspect c1 = aspect.getComponents()[1];
-                if ((aspects().aspectCount(c0) > 0 || tileEntity.bonusAspects.getAmount(c0) > 0)
-                        && (aspects().aspectCount(c1) > 0 || tileEntity.bonusAspects.getAmount(c1) > 0)) {
-                    playButtonCombine();
-                    PacketDistributor.sendToServer(new PacketAspectCombinationToServer(tileEntity.getBlockPos(), c0.getTag(), c1.getTag()));
-                }
-                return true;
-            }
+            if (canCombine(aspect)) combine(aspect.getComponents()[0], aspect.getComponents()[1]);
+            return true;
         }
+        if (available(aspect) <= 0) return false;
         // Start dragging an aspect out of the list.
-        if (inside(mx, my, gx + 10, gy + 40, 80, 80)) {
-            Aspect aspect = getClickedAspect(mx, my, gx, gy, false);
-            if (aspect != null) {
-                playButtonAspect();
-                dragging = true;
-                draggedAspect = aspect;
-                return true;
-            }
-        }
-        return handled;
+        playButtonAspect();
+        dragging = true;
+        draggedAspect = aspect;
+        return true;
     }
 
     /** Dropping a dragged aspect: on an empty cell it is written; on a combine slot, or back on itself, it is selected. */
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        double sx = mouseX / fit;
+        double sy = mouseY / fit;
         if (button == 0 && dragging && draggedAspect != null) {
-            int mx = (int) mouseX;
-            int my = (int) mouseY;
-            int gx = leftPos;
-            int gy = topPos;
-            ResearchNoteData note = note();
-            boolean done = false;
-            if (note != null) {
-                HexUtils.Hex hp = new HexUtils.Pixel(mx - (gx + 169), my - (gy + 83)).toHex(HEX_SIZE);
-                ResearchNoteData.HexEntry e = note.hexEntries.get(hp.toString());
-                if (e != null && e.type() == 0) {
-                    playButtonCombine();
-                    playButtonWrite();
-                    PacketDistributor.sendToServer(new PacketAspectPlaceToServer(tileEntity.getBlockPos(), hp.q, hp.r, draggedAspect.getTag()));
-                    done = true;
-                }
-            }
-            if (!done) {
-                int dx = mx - (gx + 20);
-                int dy = my - (gy + 146);
-                if (dx >= -16 && dy >= -16 && dx < 16 && dy < 16) {
-                    playButtonAspect();
-                    select1 = draggedAspect;
-                } else {
-                    dx = mx - (gx + 79);
-                    if (dx >= -16 && dy >= -16 && dx < 16 && dy < 16) {
-                        playButtonAspect();
-                        select2 = draggedAspect;
-                    } else if (getClickedAspect(mx, my, gx, gy, false) == draggedAspect) {
-                        if (select1 == null) {
-                            select1 = draggedAspect;
-                        } else if (select2 == null) {
-                            select2 = draggedAspect;
-                        }
-                    }
-                }
-            }
+            int mx = (int) sx;
+            int my = (int) sy;
+            dropAspect(draggedAspect, mx, my);
             dragging = false;
             draggedAspect = null;
             return true;
         }
         dragging = false;
         draggedAspect = null;
-        return super.mouseReleased(mouseX, mouseY, button);
+        return super.mouseReleased(sx, sy, button);
     }
 
-    private void checkClickedHex(ResearchNoteData note, int mx, int my, int gx, int gy) {
-        HexUtils.Hex hp = new HexUtils.Pixel(mx - (gx + 169), my - (gy + 83)).toHex(HEX_SIZE);
+    private void dropAspect(Aspect aspect, int mx, int my) {
+        ResearchNoteData note = note();
+        if (note != null) {
+            HexUtils.Hex hp = hexAt(mx, my);
+            ResearchNoteData.HexEntry e = note.hexEntries.get(hp.toString());
+            if (e != null && e.type() == 0) {
+                playButtonCombine();
+                playButtonWrite();
+                PacketDistributor.sendToServer(new PacketAspectPlaceToServer(tileEntity.getBlockPos(), hp.q, hp.r, aspect.getTag()));
+                return;
+            }
+        }
+        int x = mx - leftPos;
+        int y = my - topPos;
+        if (inside(x, y, COMBINE_X1 - 16, COMBINE_Y - 16, 32, 32)) {
+            playButtonAspect();
+            select1 = aspect;
+        } else if (inside(x, y, COMBINE_X2 - 16, COMBINE_Y - 16, 32, 32)) {
+            playButtonAspect();
+            select2 = aspect;
+        } else if (listedAspectAt(mx, my) == aspect) {
+            if (select1 == null) {
+                select1 = aspect;
+            } else if (select2 == null) {
+                select2 = aspect;
+            }
+        }
+    }
+
+    @Override
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+        return super.mouseDragged(mouseX / fit, mouseY / fit, button, dragX / fit, dragY / fit);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (scrollY != 0) {
+            int by = scrollY > 0 ? -1 : 1;
+            if (tab == Tab.SHOP && turnShopPage(by) || tab == Tab.NOTE && turnRow(by)) return true;
+        }
+        return super.mouseScrolled(mouseX / fit, mouseY / fit, scrollX, scrollY);
+    }
+
+    private void checkClickedHex(ResearchNoteData note, int mx, int my) {
+        HexUtils.Hex hp = hexAt(mx, my);
         ResearchNoteData.HexEntry e = note.hexEntries.get(hp.toString());
         if (note.hexes.containsKey(hp.toString()) && e != null && e.type() == 2) {
             playButtonCombine();
@@ -559,22 +966,8 @@ public class GuiResearchTable extends AbstractContainerScreen<ContainerResearchT
     }
 
     @Nullable
-    private Aspect getClickedAspect(int mx, int my, int gx, int gy, boolean ignoreZero) {
-        AspectList pool = aspects().aspectsPool();
-        int count = 0;
-        int drawn = 0;
-        for (Aspect aspect : pool.getAspects()) {
-            ++count;
-            if (count - 1 >= page * 5 && drawn < 25) {
-                int xx = drawn / 5 * 16;
-                int yy = drawn % 5 * 16;
-                if ((ignoreZero || pool.getAmount(aspect) > 0 || tileEntity.bonusAspects.getAmount(aspect) > 0)
-                        && inside(mx, my, gx + xx + 10, gy + yy + 40, 16, 16)) {
-                    return aspect;
-                }
-                ++drawn;
-            }
-        }
+    private Aspect listedAspectAt(int mx, int my) {
+        for (Spot spot : spots()) if (inside(mx, my, leftPos + spot.x, topPos + spot.y, 16, 16)) return spot.aspect;
         return null;
     }
 
