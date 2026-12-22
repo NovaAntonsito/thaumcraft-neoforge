@@ -13,6 +13,7 @@ import net.minecraft.world.level.block.Blocks;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.maze.IMazeWorld;
 import thaumcraft.common.entities.EntityPermanentItem;
+import voidexpeditions.maze.VoidMazes;
 import voidexpeditions.registry.VEItems;
 
 /**
@@ -28,6 +29,11 @@ public final class ExpeditionMazeWorld implements IMazeWorld {
     @Override
     public boolean ownsChunk(int cx, int cz) {
         return ExpeditionDim.ownsChunk(cx);
+    }
+
+    @Override
+    public boolean generateChunk(WorldGenLevel level, RandomSource random, int cx, int cz) {
+        return VoidMazes.generate(level, random, cx, cz);
     }
 
     @Override

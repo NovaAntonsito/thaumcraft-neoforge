@@ -7,6 +7,7 @@ import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import voidexpeditions.VoidExpeditions;
+import voidexpeditions.block.CrackedAncientStoneBlock;
 import voidexpeditions.block.ExpeditionTerminalBlock;
 import voidexpeditions.block.VoidGateRingBlock;
 import voidexpeditions.block.VoidHorizonBlock;
@@ -27,6 +28,11 @@ public final class VEBlocks {
             () -> new VoidHorizonBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE)
                     .strength(-1.0f, 3600000.0f).noLootTable().sound(SoundType.GLASS).noCollission().noOcclusion()
                     .lightLevel(s -> 13).pushReaction(PushReaction.BLOCK)));
+
+    /** The labyrinths' stone where the void leaks through: glowing veins, and motes that drift out of them. */
+    public static final DeferredBlock<CrackedAncientStoneBlock> CRACKED_ANCIENT_STONE = BLOCKS.register("cracked_ancient_stone",
+            () -> new CrackedAncientStoneBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE)
+                    .strength(2.0f, 6.0f).sound(SoundType.STONE).requiresCorrectToolForDrops().lightLevel(s -> 6)));
 
     private VEBlocks() {
     }

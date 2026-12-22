@@ -39,6 +39,7 @@ public class VoidExpeditions {
                 .displayItems((params, out) -> {
                     out.accept(VEItems.EXPEDITION_TERMINAL.get());
                     out.accept(VEItems.VOID_GATE_RING.get());
+                    out.accept(VEItems.CRACKED_ANCIENT_STONE.get());
                     out.accept(VEItems.VOID_SIGIL.get());
                     out.accept(VEItems.VOID_SHARD.get());
                 })
