@@ -5,7 +5,7 @@ Le da uso a los puntos de investigación que sobran y agrega notas que llevan a 
 ## Canje de puntos (POINTEXCHANGE)
 
 - **Investigación:** POINTEXCHANGE en Básicos [6,1], hija de RESEARCHMASTERY. Pide 1 de teoría de Básicos.
-- **Dónde:** en la mesa de investigación aparece un botón a la derecha del inventario, con el ícono de la nota cartográfica. Abre un panel de papel sobre la hoja.
+- **Dónde:** el libro de la mesa de investigación tiene un cuarto señalador, con el ícono de la nota cartográfica. Las ofertas ocupan la página izquierda y la nota sigue a la derecha.
 - **Con qué se paga:** solo cuentan los puntos de aspectos compuestos, y siempre te deja al menos 1 de cada uno. Los primales no cuentan porque el piso de `primalAspectFloor` los rellena gratis. El pago se saca de a un punto, del aspecto que más tenga.
 - **Ofertas:**
 
@@ -47,7 +47,7 @@ Le da uso a los puntos de investigación que sobran y agrega notas que llevan a 
 
 ## Archivos
 
-- `common/lib/research/PointExchange`, `PacketPointExchangeToServer`, el panel en `GuiResearchTable`.
+- `common/lib/research/PointExchange`, `PacketPointExchangeToServer`, el señalador `EXCHANGE` de `GuiResearchTable`.
 - `common/items/consumables/ItemCartographicNote`, `common/lib/research/CartographyTargets`.
 - `common/world/objects/StructureLocations`; `MoundLocations.all()`.
 - `ResearchNoteManager.computeNoteData` deriva las notas cartográficas.

@@ -56,12 +56,12 @@ import thaumcraft.common.tiles.crafting.TileResearchTable;
 
 /**
  * The TC4 research table screen (the minigame rules are those of TC4 Research Port: Reborn), laid out as an open book
- * with up to four bookmarks:
+ * with three bookmarks, and a fourth once the point exchange is researched:
  * <ul>
  * <li>Note: the player's aspects and the two slots to combine them on the left page, the note's hex grid on the right.</li>
  * <li>Shop: a catalogue of the known compounds, and the recipe of the chosen one with a seal to combine it.</li>
  * <li>Backpack: the player's inventory in place of the aspects, to put the tools and the note on the table.</li>
- * <li>Point exchange: the offers for spare points in place of the aspects, once its research is complete.</li>
+ * <li>Exchange (dream branch): what spare research points buy, in place of the aspects.</li>
  * </ul>
  * Drag an aspect onto an empty cell to write it, click a written one to erase it. The note is solved when every
  * aspect on its rim is linked through a chain of related aspects.
@@ -79,7 +79,6 @@ public class GuiResearchTable extends AbstractContainerScreen<ContainerResearchT
     private static final ResourceLocation SCRIPT = Thaumcraft.id("textures/misc/script.png");
     private static final ResourceLocation BACK = Thaumcraft.id("textures/aspects/_back.png");
     private static final ResourceLocation UNKNOWN = Thaumcraft.id("textures/aspects/_unknown.png");
-
     private static final ResourceLocation WARP = Thaumcraft.id("textures/research/r_warp.png");
 
     private static final int INK = 0x3A2410;
@@ -103,12 +102,14 @@ public class GuiResearchTable extends AbstractContainerScreen<ContainerResearchT
     private static final int COMBINE_SEAL_X = LEFT + 136;
     private static final int SHOP_ROWS = 8;
     private static final int SHOP_SEAL_Y = 205;
-    private static final int OFFER_Y = 52;
-    private static final int OFFER_HEIGHT = 34;
+    /** The offers of the point exchange: the top of the first one, and their spacing and height. */
+    private static final int OFFER_Y = 50;
+    private static final int OFFER_STEP = 30;
+    private static final int OFFER_HEIGHT = 27;
 
     private final boolean researchMastery;
     private final boolean researchDupe;
-    private final boolean pointExchange;
+    private final List<Tab> tabs;
     private final TileResearchTable tileEntity;
     private final Player player;
     private Tab tab = Tab.NOTE;
@@ -147,7 +148,8 @@ public class GuiResearchTable extends AbstractContainerScreen<ContainerResearchT
         imageHeight = 250;
         researchMastery = ThaumcraftCapabilities.getKnowledge(player).isResearchComplete("RESEARCHMASTERY");
         researchDupe = ThaumcraftCapabilities.getKnowledge(player).isResearchComplete("RESEARCHDUPE");
-        pointExchange = ThaumcraftCapabilities.getKnowledge(player).isResearchComplete(PointExchange.RESEARCH);
+        tabs = ThaumcraftCapabilities.getKnowledge(player).isResearchComplete(PointExchange.RESEARCH)
+                ? List.of(Tab.values()) : List.of(Tab.NOTE, Tab.SHOP, Tab.BACKPACK);
         // With nothing to work on yet, start where the tools and the note can be put in.
         setTab(tileEntity.getItem(0).isEmpty() || tileEntity.getItem(1).isEmpty() ? Tab.BACKPACK : Tab.NOTE);
     }
@@ -164,11 +166,6 @@ public class GuiResearchTable extends AbstractContainerScreen<ContainerResearchT
         this.tab = tab;
         menu.showTable = tab != Tab.SHOP;
         menu.showInventory = tab == Tab.BACKPACK;
-    }
-
-    /** The bookmarks the player has: the point exchange is there only once researched. */
-    private List<Tab> tabs() {
-        return pointExchange ? List.of(Tab.values()) : List.of(Tab.NOTE, Tab.SHOP, Tab.BACKPACK);
     }
 
     private PlayerAspects aspects() {
@@ -246,10 +243,10 @@ public class GuiResearchTable extends AbstractContainerScreen<ContainerResearchT
             int sx = Math.max(font.width(l0), font.width(l1)) / 2;
             UtilsFX.drawCustomTooltip(g, font, List.of(l0, l1), (int) ((leftPos + RIGHT_X) * fit) - sx - 10, (int) ((topPos + GRID_Y) * fit), 11);
         }
-        for (Tab t : tabs()) {
+        for (Tab t : tabs) {
             if (overTab(t, mx, my)) g.renderTooltip(font, Component.translatable("tc.researchtable.tab." + t.name().toLowerCase(Locale.ROOT)), mouseX, mouseY);
         }
-        PointExchange.Offer offer = tab == Tab.EXCHANGE ? offerAt(mx, my) : null;
+        PointExchange.Offer offer = offerAt(mx, my);
         if (offer != null) {
             List<Component> lines = new ArrayList<>();
             lines.add(Component.translatable(offer.key()));
@@ -281,7 +278,7 @@ public class GuiResearchTable extends AbstractContainerScreen<ContainerResearchT
         tileEntity.gatherResults();
         int x = leftPos;
         int y = topPos;
-        for (Tab t : tabs()) {
+        for (Tab t : tabs) {
             boolean open = t == tab;
             int ty = y + TAB_Y + t.ordinal() * 26;
             part(g, x + TAB_X, ty, open ? 24 : 18, 20, open ? 0 : 52, 96);
@@ -302,7 +299,7 @@ public class GuiResearchTable extends AbstractContainerScreen<ContainerResearchT
             case NOTE -> drawAspectPage(g, x, y);
             case SHOP -> drawShop(g, x, y);
             case BACKPACK -> drawBackpackPage(g, x, y);
-            case EXCHANGE -> drawExchangePage(g, x, y, mx, my);
+            case EXCHANGE -> drawExchange(g, x, y, mx, my);
         }
         if (tab != Tab.SHOP) {
             drawTableSlots(g, x, y);
@@ -419,35 +416,27 @@ public class GuiResearchTable extends AbstractContainerScreen<ContainerResearchT
         }
     }
 
-    /** Point exchange tab (dream branch), left page: the spare points and what they buy. */
-    private void drawExchangePage(GuiGraphics g, int x, int y, int mx, int my) {
-        int spare = PointExchange.surplus(aspects());
+    /** Exchange tab, left page: the spare points and the four offers with their cost. */
+    private void drawExchange(GuiGraphics g, int x, int y, int mx, int my) {
         g.drawString(font, I18n.get("tc.exchange.title"), x + LEFT, y + 16, INK, false);
         rule(g, x + LEFT, y + 28, PAGE_WIDTH);
-        g.drawString(font, I18n.get("tc.exchange.spare", spare), x + LEFT, y + 36, INK_RED, false);
-        PointExchange.Offer over = offerAt(mx, my);
+        int spare = PointExchange.surplus(aspects());
+        g.drawString(font, I18n.get("tc.exchange.spare", spare), x + LEFT, y + 35, INK_LIGHT, false);
+        PointExchange.Offer hovered = offerAt(mx, my);
         for (PointExchange.Offer offer : PointExchange.Offer.values()) {
-            int ry = y + OFFER_Y + offer.ordinal() * OFFER_HEIGHT;
-            if (offer == over) g.fill(x + LEFT - 3, ry, x + LEFT + PAGE_WIDTH + 3, ry + OFFER_HEIGHT - 4, 0x70D9AD58);
-            int ix = x + LEFT + 4;
-            int iy = ry + 7;
+            int oy = y + OFFER_Y + offer.ordinal() * OFFER_STEP;
+            if (offer == hovered) g.fill(x + LEFT - 3, oy, x + LEFT + PAGE_WIDTH + 3, oy + OFFER_HEIGHT, 0x70D9AD58);
+            int ix = x + LEFT + 2;
+            int iy = oy + 5;
             switch (offer) {
                 case INK -> g.renderItem(new ItemStack(ConfigItems.scribingTools.get()), ix, iy);
                 case CALM -> UtilsFX.quad(g, WARP, ix, iy, ix + 16, iy + 16, 0, 1, 0, 1);
-                case RARE -> UtilsFX.drawTexturedQuadFull(g, UNKNOWN, ix, iy);
+                case RARE -> UtilsFX.quad(g, UNKNOWN, ix, iy, ix + 16, iy + 16, 0, 1, 0, 1);
                 case CARTOGRAPHY -> g.renderItem(new ItemStack(ConfigItems.cartographicNote.get()), ix, iy);
             }
-            g.drawString(font, font.plainSubstrByWidth(I18n.get(offer.key()), PAGE_WIDTH - 28), x + LEFT + 28, ry + 6, INK, false);
-            g.drawString(font, I18n.get("tc.exchange.cost", offer.cost), x + LEFT + 28, ry + 17, spare >= offer.cost ? INK_LIGHT : INK_RED, false);
+            g.drawString(font, font.plainSubstrByWidth(I18n.get(offer.key()), PAGE_WIDTH - 24), x + LEFT + 24, oy + 4, INK, false);
+            g.drawString(font, I18n.get("tc.exchange.cost", offer.cost), x + LEFT + 24, oy + 15, spare >= offer.cost ? INK_LIGHT : INK_RED, false);
         }
-    }
-
-    @Nullable
-    private PointExchange.Offer offerAt(int mx, int my) {
-        for (PointExchange.Offer offer : PointExchange.Offer.values()) {
-            if (inside(mx, my, leftPos + LEFT - 3, topPos + OFFER_Y + offer.ordinal() * OFFER_HEIGHT, PAGE_WIDTH + 6, OFFER_HEIGHT - 4)) return offer;
-        }
-        return null;
     }
 
     /** The scribing tools and the note, with the ink left. */
@@ -846,6 +835,15 @@ public class GuiResearchTable extends AbstractContainerScreen<ContainerResearchT
         return null;
     }
 
+    @Nullable
+    private PointExchange.Offer offerAt(int mx, int my) {
+        if (tab != Tab.EXCHANGE) return null;
+        for (PointExchange.Offer offer : PointExchange.Offer.values()) {
+            if (inside(mx, my, leftPos + LEFT - 3, topPos + OFFER_Y + offer.ordinal() * OFFER_STEP, PAGE_WIDTH + 6, OFFER_HEIGHT)) return offer;
+        }
+        return null;
+    }
+
     /** Sends a combination to the server and holds the button for a moment. */
     private void combine(Aspect a1, Aspect a2) {
         butcount2 = System.nanoTime() + 200000000L;
@@ -860,7 +858,7 @@ public class GuiResearchTable extends AbstractContainerScreen<ContainerResearchT
         int mx = (int) sx;
         int my = (int) sy;
         if (button == 0) {
-            for (Tab t : tabs()) {
+            for (Tab t : tabs) {
                 if (t != tab && overTab(t, mx, my)) {
                     setTab(t);
                     playButtonScroll();
@@ -871,7 +869,7 @@ public class GuiResearchTable extends AbstractContainerScreen<ContainerResearchT
         boolean handled = super.mouseClicked(sx, sy, button);
         if (button != 0 || butcount2 > System.nanoTime()) return handled;
         if (tab == Tab.SHOP) return clickShop(mx, my) || handled;
-        PointExchange.Offer offer = tab == Tab.EXCHANGE ? offerAt(mx, my) : null;
+        PointExchange.Offer offer = offerAt(mx, my);
         if (offer != null) {
             butcount2 = System.nanoTime() + 200000000L;
             playButtonClick();
