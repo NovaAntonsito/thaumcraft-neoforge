@@ -35,6 +35,14 @@ Cada una es un plano de bloques de taint (`TaintStructure`) con un núcleo que b
 | Fuelle de miasma (`bellows`) | 3 | Reparte flux por los chunks de alrededor y envenena a quien esté a menos de 11 bloques. |
 | Corazón madre (`heart`) | 3 | Jefe de 300 de vida. Se abre 4 s cada 12; cerrado recibe un quinto del daño. Cura a la semilla y tiende venas hasta cada estructura. |
 
+## Sonidos
+
+- Cada tier tiene su ambiente en loop (`taint_zone1` a `taint_zone3`), que entra y sale de a poco. Al entrar suena un aviso, y cada tanto algo gotea o gime cerca. Usan el volumen "Ambiente".
+- El corazón late cada 1,5 s, a la vez que el modelo, y se escucha en todo el alcance del tier 3: más fuerte cuanto más cerca.
+- Los avisos duran lo mismo que el ataque que anuncian: 1,4 s el ojo vigía y 1,6 s el mortero.
+
+Salen todos de `tools/gen_taint_zone_sounds.py`, sin grabaciones.
+
 ## Probarlo en el juego
 
 - `/thaumcraft taint tier <1-3>`: arma en el momento una infestación de ese tier.

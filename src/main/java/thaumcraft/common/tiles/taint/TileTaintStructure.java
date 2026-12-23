@@ -66,6 +66,8 @@ public class TileTaintStructure extends TileThaumcraft {
     public static final int WATCHER_END = 86;
     /** Rib cage: closed for this long, then open for at least as much. */
     public static final int CAGE_CLOSED = 100;
+    /** The tick the ribs start to open again. */
+    private static final int CAGE_OPENS = 84;
     /** Bellows: one breath, and the tick it blows out on. */
     public static final int BREATH = 60;
     public static final int BREATH_OUT = 35;
@@ -217,6 +219,7 @@ public class TileTaintStructure extends TileThaumcraft {
             case WATCHER -> tickWatcher(world, tier, speed);
             case BELLOWS -> tickBellows(world);
             case RIBCAGE -> {
+                if (actionTicks() == CAGE_OPENS) sound(SoundsTC.TAINT_RIBCAGE_OPEN.get(), 1.0f, 1.0f);
                 if (acting && actionTicks() >= CAGE_CLOSED) stop(CAGE_CLOSED);
             }
             default -> {
@@ -238,7 +241,7 @@ public class TileTaintStructure extends TileThaumcraft {
         if (seedPos != null && colony == null) return;
         BlockPos origin = getOrigin();
         for (TaintStructure.Piece piece : getKind().pieces) {
-            if (TaintTerrain.placePiece(world, origin, rotation, piece)) return;
+            if (TaintTerrain.placePiece(world, origin, rotation, piece, false)) return;
         }
     }
 
@@ -251,14 +254,14 @@ public class TileTaintStructure extends TileThaumcraft {
                     return;
                 }
                 start(null);
-                sound(SoundsTC.PUMP.get(), 1.0f, 0.5f);
+                sound(SoundsTC.TAINT_MORTAR_SWELL.get(), 1.5f, 1.0f);
             }
             return;
         }
         if (t == MORTAR_FIRE) {
             AuraHelper.drainFlux(world, worldPosition, 1.0f, false);
             Vec3 from = toWorld(0.5, 3.6, 0.5);
-            sound(SoundsTC.GORE.get(), 2.0f, 0.5f);
+            sound(SoundsTC.TAINT_MORTAR_FIRE.get(), 3.0f, 1.0f);
             world.sendParticles(PURPLE, from.x, from.y, from.z, 24, 0.6, 0.2, 0.6, 0.0);
             for (int i = 0; i < 5; ++i) {
                 BlockPos to = pickSporeTarget(world);
@@ -298,7 +301,7 @@ public class TileTaintStructure extends TileThaumcraft {
             if (vis > 0.0f) AuraHelper.polluteAura(world, worldPosition, vis, false);
         }
         if (ticks % (every * 30) == 0) bite(world, mouth);
-        if (world.random.nextInt(4) == 0) sound(SoundsTC.SQUEEK.get(), 0.3f, 0.5f);
+        if (world.random.nextInt(4) == 0) sound(SoundsTC.TAINT_SIPHON_DRINK.get(), 0.8f, 0.9f + world.random.nextFloat() * 0.2f);
     }
 
     /** Shrinks the vis crystal under the mouth, down to nothing, for flux. */
@@ -310,7 +313,7 @@ public class TileTaintStructure extends TileThaumcraft {
             if (size > 0) world.setBlockAndUpdate(p, state.setValue(BlockCrystal.SIZE, size - 1));
             else world.removeBlock(p, false);
             AuraHelper.polluteAura(world, worldPosition, 3.0f, true);
-            world.playSound(null, p, SoundsTC.CRYSTAL.get(), SoundSource.BLOCKS, 0.7f, 0.6f);
+            world.playSound(null, p, SoundsTC.TAINT_SIPHON_BITE.get(), SoundSource.HOSTILE, 1.0f, 1.0f);
             return;
         }
     }
@@ -328,9 +331,9 @@ public class TileTaintStructure extends TileThaumcraft {
             start(null);
             return;
         }
-        if (t < WOMB_OPEN && t % 12 == 4) sound(SoundsTC.HEARTBEAT.get(), 1.0f, 0.8f + t * 0.01f);
+        if (t < WOMB_OPEN && t % 12 == 4) sound(SoundsTC.TAINT_WOMB_KICK.get(), 1.5f, 0.9f + t * 0.01f);
         if (t == WOMB_OPEN) {
-            sound(SoundsTC.GORE.get(), 1.5f, 0.6f);
+            sound(SoundsTC.TAINT_WOMB_OPEN.get(), 2.0f, 1.0f);
             Vec3 p = toWorld(0.0, 1.0, 1.0);
             world.sendParticles(PURPLE, p.x, p.y, p.z, 20, 0.7, 0.8, 0.7, 0.0);
         }
@@ -388,6 +391,9 @@ public class TileTaintStructure extends TileThaumcraft {
             double y = world.getBlockState(ground).getCollisionShape(world, ground).isEmpty() ? ground.getY()
                     : ground.getY() + world.getBlockState(ground).getCollisionShape(world, ground).max(net.minecraft.core.Direction.Axis.Y);
             start(new Vec3(prey.getX(), y, prey.getZ()));
+            // Both last until the strike: the shriek at the eye, and the ground under whoever it saw.
+            sound(SoundsTC.TAINT_WATCHER_SPOT.get(), 2.0f, 1.0f);
+            world.playSound(null, target.x, target.y, target.z, SoundsTC.TAINT_WATCHER_MARK.get(), SoundSource.HOSTILE, 1.0f, 1.0f);
             return;
         }
         if (target == null) {
@@ -395,7 +401,7 @@ public class TileTaintStructure extends TileThaumcraft {
             return;
         }
         if (t == WATCHER_STRIKE) {
-            world.playSound(null, target.x, target.y, target.z, SoundsTC.TENTACLE.get(), SoundSource.HOSTILE, 1.5f, 0.8f);
+            world.playSound(null, target.x, target.y, target.z, SoundsTC.TAINT_WATCHER_STRIKE.get(), SoundSource.HOSTILE, 1.5f, 1.0f);
         }
         if (t == WATCHER_STRIKE || t == WATCHER_STRIKE + 20 || t == WATCHER_STRIKE + 40) {
             for (LivingEntity e : world.getEntitiesOfClass(LivingEntity.class, new AABB(target, target).inflate(1.75, 2.0, 1.75))) {
@@ -411,7 +417,6 @@ public class TileTaintStructure extends TileThaumcraft {
 
     /** Sends the tainted mobs around after the player. */
     private void alarm(ServerLevel world, Player prey) {
-        sound(SoundsTC.EGSCREECH.get(), 1.5f, 1.4f);
         for (Mob mob : world.getEntitiesOfClass(Mob.class, new AABB(worldPosition).inflate(32.0), TaintColony::isRoaming)) {
             if (mob.getTarget() == null) mob.setTarget(prey);
         }
@@ -419,10 +424,10 @@ public class TileTaintStructure extends TileThaumcraft {
 
     private void tickBellows(ServerLevel world) {
         long time = world.getGameTime();
-        if (time % BREATH == 0) sound(SoundsTC.WIND.get(), 0.4f, 0.5f);
+        if (time % BREATH == 0) sound(SoundsTC.TAINT_BELLOWS_IN.get(), 1.0f, 1.0f);
         if (time % BREATH != BREATH_OUT) return;
         Vec3 top = toWorld(0.5, 5.8, 0.5);
-        sound(SoundsTC.WIND.get(), 0.8f, 0.7f);
+        sound(SoundsTC.TAINT_BELLOWS_OUT.get(), 1.5f, 1.0f);
         world.sendParticles(DARK_PURPLE, top.x, top.y, top.z, 30, 1.2, 0.4, 1.2, 0.0);
         // Clean air in, flux out, into the chunk with the least of it.
         RandomSource random = world.random;
@@ -448,7 +453,7 @@ public class TileTaintStructure extends TileThaumcraft {
         if (t >= 0) return t < CAGE_CLOSED - 10;
         if (cooldown <= 0) {
             start(null);
-            sound(SoundsTC.CLACK.get(), 2.0f, 0.5f);
+            sound(SoundsTC.TAINT_RIBCAGE_CLOSE.get(), 2.0f, 1.0f);
         }
         return false;
     }
@@ -502,7 +507,7 @@ public class TileTaintStructure extends TileThaumcraft {
         seed.moveTo(seedPos.getX() + 0.5, seedPos.getY(), seedPos.getZ() + 0.5, world.random.nextInt(360), 0.0f);
         if (colonyCopy != null) seed.getColony().load(colonyCopy);
         if (world.addFreshEntity(seed)) {
-            world.playSound(null, seedPos, SoundsTC.GORE.get(), SoundSource.HOSTILE, 2.0f, 0.5f);
+            world.playSound(null, seedPos, SoundsTC.TAINT_GROW.get(), SoundSource.HOSTILE, 2.0f, 0.9f);
             world.sendParticles(PURPLE, seed.getX(), seed.getY() + 0.7, seed.getZ(), 30, 0.6, 0.6, 0.6, 0.0);
         }
     }
@@ -542,7 +547,7 @@ public class TileTaintStructure extends TileThaumcraft {
         }
         AuraHelper.polluteAura(world, worldPosition, 2.0f * kind.tier, true);
         world.sendParticles(DARK_PURPLE, worldPosition.getX() + 0.5, worldPosition.getY() + 0.5, worldPosition.getZ() + 0.5, 30, 1.0, 1.0, 1.0, 0.0);
-        world.playSound(null, worldPosition, SoundsTC.GORE.get(), SoundSource.HOSTILE, 2.0f, 0.4f);
+        world.playSound(null, worldPosition, SoundsTC.TAINT_COLLAPSE.get(), SoundSource.HOSTILE, 2.0f, 1.0f);
         if (heart != null && world.getEntity(heart) instanceof EntityTaintHeart e) e.discard();
     }
 

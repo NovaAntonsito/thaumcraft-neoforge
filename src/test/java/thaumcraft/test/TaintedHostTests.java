@@ -367,7 +367,7 @@ public class TaintedHostTests {
         });
     }
 
-    /** Every sound of the hosts is registered, has its files in the mod and a subtitle in both languages. */
+    /** Every sound of the hosts, the structures and the land is registered, has its files in the mod and a subtitle in both languages. */
     @GameTest(template = ARENA, batch = "attacks")
     public static void everySoundIsThere(GameTestHelper helper) {
         com.google.gson.JsonObject sounds = json("sounds.json");
@@ -375,20 +375,23 @@ public class TaintedHostTests {
         com.google.gson.JsonObject es = json("lang/es_es.json");
         int count = 0;
         for (var id : net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.keySet()) {
-            if (!id.getNamespace().equals(Thaumcraft.MODID) || !id.getPath().startsWith("tainted_")) {
+            if (!id.getNamespace().equals(Thaumcraft.MODID) || !id.getPath().startsWith("taint")) {
                 continue;
             }
             count++;
             helper.assertTrue(sounds.has(id.getPath()), id + " is not in sounds.json");
             var entry = sounds.getAsJsonObject(id.getPath());
-            String subtitle = entry.get("subtitle").getAsString();
-            helper.assertTrue(en.has(subtitle) && es.has(subtitle), subtitle + " is not translated");
+            // The loops of the land are the only ones without a subtitle, like those of the biomes.
+            if (!id.getPath().matches("taint_zone\\d")) {
+                String subtitle = entry.get("subtitle").getAsString();
+                helper.assertTrue(en.has(subtitle) && es.has(subtitle), subtitle + " is not translated");
+            }
             for (var file : entry.getAsJsonArray("sounds")) {
-                String path = "/assets/thaumcraft/sounds/" + file.getAsString().substring("thaumcraft:".length()) + ".ogg";
+                String path = "/assets/thaumcraft/sounds/" + (file.isJsonObject() ? file.getAsJsonObject().get("name") : file).getAsString().substring("thaumcraft:".length()) + ".ogg";
                 helper.assertTrue(Thaumcraft.class.getResource(path) != null, path + " is missing");
             }
         }
-        near(helper, "host sounds", count, 21, 1000);
+        near(helper, "taint sounds", count, 50, 1000);
         helper.succeed();
     }
 

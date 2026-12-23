@@ -85,7 +85,7 @@ public class EntityTaintSpore extends Projectile {
     private void burst(ServerLevel world, Vec3 at) {
         discard();
         BlockPos pos = BlockPos.containing(at.x, at.y + 0.1, at.z);
-        world.playSound(null, pos, SoundsTC.GORE.get(), SoundSource.HOSTILE, 1.0f, 0.8f + random.nextFloat() * 0.3f);
+        world.playSound(null, pos, SoundsTC.TAINT_SPORE_BURST.get(), SoundSource.HOSTILE, 1.5f, 0.85f + random.nextFloat() * 0.3f);
         world.sendParticles(TRAIL, at.x, at.y + 0.3, at.z, 25, 0.9, 0.3, 0.9, 0.0);
         for (LivingEntity e : world.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(1.5))) {
             if (!TaintColony.isTainted(e)) e.addEffect(new MobEffectInstance(TCMobEffects.FLUX_TAINT, 100, 0, false, true));

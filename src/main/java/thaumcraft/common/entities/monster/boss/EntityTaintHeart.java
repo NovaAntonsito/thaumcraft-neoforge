@@ -33,6 +33,7 @@ import thaumcraft.common.config.ConfigItems;
 import thaumcraft.common.entities.monster.tainted.EntityTaintacle;
 import thaumcraft.common.lib.SoundsTC;
 import thaumcraft.common.registry.TCEntities;
+import thaumcraft.common.taint.TaintColony;
 import thaumcraft.common.tiles.taint.TileTaintStructure;
 
 /**
@@ -100,10 +101,11 @@ public class EntityTaintHeart extends Monster implements ITaintedMob {
     @Override
     public void tick() {
         super.tick();
-        if (!(level() instanceof ServerLevel world)) return;
+        if (!(level() instanceof ServerLevel world) || !isAlive()) return;
         long time = world.getGameTime();
-        if (time % BEAT == 0) playSound(SoundsTC.HEARTBEAT.get(), 2.0f, 0.7f);
-        if (time % CYCLE == OPENS) playSound(SoundsTC.GORE.get(), 2.0f, 0.5f);
+        if (time % BEAT == 0) playSound(SoundsTC.TAINT_HEART_BEAT.get(), TaintColony.zoneVolume(3), 1.0f);
+        if (time % CYCLE == OPENS) playSound(SoundsTC.TAINT_HEART_OPEN.get(), 3.0f, 1.0f);
+        if (time % CYCLE == 0) playSound(SoundsTC.TAINT_HEART_CLOSE.get(), 3.0f, 1.0f);
         bossInfo.setProgress(getHealth() / getMaxHealth());
         if (tickCount % 60 == 0) {
             int raised = 0;
@@ -123,7 +125,7 @@ public class EntityTaintHeart extends Monster implements ITaintedMob {
         if (source.getEntity() instanceof ITaintedMob || source.is(net.minecraft.world.damagesource.DamageTypes.IN_WALL)) return false;
         if (!isOpen()) {
             amount *= 0.2f;
-            if (!level().isClientSide) playSound(SoundsTC.CLACK.get(), 1.0f, 0.5f);
+            if (!level().isClientSide) playSound(SoundsTC.TAINT_SHELL.get(), 1.0f, 0.8f);
         }
         return super.hurt(source, amount);
     }
@@ -132,7 +134,7 @@ public class EntityTaintHeart extends Monster implements ITaintedMob {
     public void die(DamageSource cause) {
         super.die(cause);
         if (level() instanceof ServerLevel world && core != null && world.getBlockEntity(core) instanceof TileTaintStructure tile) {
-            world.playSound(null, core, SoundsTC.EGSCREECH.get(), SoundSource.HOSTILE, 4.0f, 0.5f);
+            world.playSound(null, core, SoundsTC.TAINT_HEART_DEATH.get(), SoundSource.HOSTILE, TaintColony.zoneVolume(3), 1.0f);
             tile.heartKilled(world);
         }
     }
@@ -207,11 +209,13 @@ public class EntityTaintHeart extends Monster implements ITaintedMob {
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundsTC.GORE.get();
+        return SoundsTC.TAINT_HEART_HURT.get();
     }
 
+    /** None of its own: {@link #die} plays one that reaches the whole land. */
     @Override
+    @Nullable
     protected SoundEvent getDeathSound() {
-        return SoundsTC.TENTACLE.get();
+        return null;
     }
 }

@@ -111,6 +111,11 @@ public class TaintColony {
         return site == null ? null : site.kind;
     }
 
+    /** The volume of a sound that is heard all over the land of a seed of this tier, still a third of it at the edge. */
+    public static float zoneVolume(int tier) {
+        return range(tier) * 1.5f / 16.0f;
+    }
+
     /** How far the taint of a seed of this tier lives and spreads. */
     public static int range(int tier) {
         return Config.TAINT_SPREAD_AREA.get() * (tier + 1) / 2;
@@ -191,7 +196,7 @@ public class TaintColony {
             updateTier(world);
         }
         if (site != null) {
-            if (seed.tickCount % Math.max(1, Math.round(6 / speed(tier))) == 0) grow(world);
+            if (seed.tickCount % Math.max(1, Math.round(6 / speed(tier))) == 0) grow(world, false);
         } else if (--planTimer <= 0) {
             boolean planted = plan(world);
             float wait = planted ? Config.TAINT_STRUCTURE_INTERVAL.get() * 20 : 200;
@@ -225,8 +230,7 @@ public class TaintColony {
     public void setTier(ServerLevel world, int t) {
         t = Mth.clamp(t, 1, MAX_TIER);
         if (t > tier) {
-            world.playSound(null, seed.blockPosition(), SoundsTC.HEARTBEAT.get(), SoundSource.HOSTILE, 4.0f, 0.6f);
-            world.playSound(null, seed.blockPosition(), SoundsTC.EGSCREECH.get(), SoundSource.HOSTILE, 3.0f, 0.6f);
+            world.playSound(null, seed.blockPosition(), SoundsTC.TAINT_TIER_UP.get(), SoundSource.HOSTILE, zoneVolume(t), 1.0f);
             planTimer = Math.min(planTimer, 100);
         }
         if (t != tier) tierAge = 0;
@@ -362,12 +366,12 @@ public class TaintColony {
         return hanging * 4 <= base;
     }
 
-    private void grow(ServerLevel world) {
+    private void grow(ServerLevel world, boolean quiet) {
         Site s = site;
         if (!world.isLoaded(s.origin)) return;
         while (s.index < s.kind.pieces.size()) {
             TaintStructure.Piece piece = s.kind.pieces.get(s.index++);
-            if (TaintTerrain.placePiece(world, s.origin, s.rotation, piece)) return;
+            if (TaintTerrain.placePiece(world, s.origin, s.rotation, piece, quiet)) return;
         }
         site = null;
         placeCore(world, s.kind, s.origin, s.rotation);
@@ -380,7 +384,7 @@ public class TaintColony {
         if (world.getBlockEntity(core) instanceof TileTaintStructure tile) {
             tile.setUp(rotation, seed.blockPosition());
             structures.put(core, kind);
-            world.playSound(null, core, SoundsTC.GORE.get(), SoundSource.HOSTILE, 1.5f, 0.6f);
+            world.playSound(null, core, SoundsTC.TAINT_GROW.get(), SoundSource.HOSTILE, 2.0f, 1.0f);
         }
     }
 
@@ -390,7 +394,7 @@ public class TaintColony {
     public boolean growNow(ServerLevel world, TaintStructure kind) {
         site = null;
         if (!startGrowing(world, kind)) return false;
-        while (site != null) grow(world);
+        while (site != null) grow(world, true);
         return true;
     }
 
@@ -412,7 +416,7 @@ public class TaintColony {
         for (int i = 0; i < 60 && structures.size() < WANTED.get(tier - 1).size(); ++i) {
             site = null;
             if (plan(world)) {
-                while (site != null) grow(world);
+                while (site != null) grow(world, true);
                 ++grown;
             }
         }

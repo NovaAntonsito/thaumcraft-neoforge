@@ -105,8 +105,11 @@ public final class TaintTerrain {
         return null;
     }
 
-    /** Puts one block of a structure in place, on top of crust if it would hang. False if nothing changed. */
-    public static boolean placePiece(Level world, BlockPos origin, Rotation rotation, TaintStructure.Piece piece) {
+    /**
+     * Puts one block of a structure in place, on top of crust if it would hang. False if nothing changed. Quiet is for
+     * whoever places many at once: hundreds of sounds in one tick leave no room for any other.
+     */
+    public static boolean placePiece(Level world, BlockPos origin, Rotation rotation, TaintStructure.Piece piece, boolean quiet) {
         BlockPos p = origin.offset(piece.pos().rotate(rotation));
         hold(world, p);
         BlockState want = piece.part().state(rotation);
@@ -122,7 +125,7 @@ public final class TaintTerrain {
         }
         if (piece.part() == TaintStructure.Part.ORB && !isSolid(world, p.below())) return false;
         world.setBlockAndUpdate(p, want);
-        if (want.getBlock() != ConfigBlocks.taintFeature.get()) world.blockEvent(p, want.getBlock(), 1, 0);
+        if (!quiet && want.getBlock() != ConfigBlocks.taintFeature.get()) world.blockEvent(p, want.getBlock(), 1, 0);
         return true;
     }
 
@@ -142,7 +145,8 @@ public final class TaintTerrain {
                 if (!TaintHelper.isTaint(state)) {
                     Block to = isRock(state) ? ConfigBlocks.taintRock.get() : ConfigBlocks.taintSoil.get();
                     world.setBlockAndUpdate(g, to.defaultBlockState());
-                    world.blockEvent(g, to, 1, 0);
+                    // Only the small patches of the spores: the sound of a whole colony at once would drown every other.
+                    if (radius < 4) world.blockEvent(g, to, 1, 0);
                     ++n;
                 }
                 BlockPos up = g.above();

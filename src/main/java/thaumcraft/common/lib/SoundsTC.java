@@ -106,6 +106,37 @@ public final class SoundsTC {
     public static final Supplier<SoundEvent> TAINTED_SPIDER_LAND = register("tainted_spider_land");
     public static final Supplier<SoundEvent> TAINTED_SPIDER_BEAT = register("tainted_spider_beat");
 
+    // The taint structures, the mother heart and the infested land, made by tools/gen_taint_zone_sounds.py.
+    public static final Supplier<SoundEvent> TAINT_MORTAR_SWELL = register("taint_mortar_swell");
+    public static final Supplier<SoundEvent> TAINT_MORTAR_FIRE = register("taint_mortar_fire");
+    public static final Supplier<SoundEvent> TAINT_SPORE_BURST = register("taint_spore_burst");
+    public static final Supplier<SoundEvent> TAINT_SIPHON_DRINK = register("taint_siphon_drink");
+    public static final Supplier<SoundEvent> TAINT_SIPHON_BITE = register("taint_siphon_bite");
+    public static final Supplier<SoundEvent> TAINT_WOMB_KICK = register("taint_womb_kick");
+    public static final Supplier<SoundEvent> TAINT_WOMB_OPEN = register("taint_womb_open");
+    public static final Supplier<SoundEvent> TAINT_WATCHER_SPOT = register("taint_watcher_spot");
+    public static final Supplier<SoundEvent> TAINT_WATCHER_MARK = register("taint_watcher_mark");
+    public static final Supplier<SoundEvent> TAINT_WATCHER_STRIKE = register("taint_watcher_strike");
+    public static final Supplier<SoundEvent> TAINT_BELLOWS_IN = register("taint_bellows_in");
+    public static final Supplier<SoundEvent> TAINT_BELLOWS_OUT = register("taint_bellows_out");
+    public static final Supplier<SoundEvent> TAINT_RIBCAGE_CLOSE = register("taint_ribcage_close");
+    public static final Supplier<SoundEvent> TAINT_RIBCAGE_OPEN = register("taint_ribcage_open");
+    public static final Supplier<SoundEvent> TAINT_SHELL = register("taint_shell");
+    public static final Supplier<SoundEvent> TAINT_GROW = register("taint_grow");
+    public static final Supplier<SoundEvent> TAINT_COLLAPSE = register("taint_collapse");
+    public static final Supplier<SoundEvent> TAINT_HEART_BEAT = register("taint_heart_beat");
+    public static final Supplier<SoundEvent> TAINT_HEART_OPEN = register("taint_heart_open");
+    public static final Supplier<SoundEvent> TAINT_HEART_CLOSE = register("taint_heart_close");
+    public static final Supplier<SoundEvent> TAINT_HEART_HURT = register("taint_heart_hurt");
+    public static final Supplier<SoundEvent> TAINT_HEART_DEATH = register("taint_heart_death");
+    public static final Supplier<SoundEvent> TAINT_TIER_UP = register("taint_tier_up");
+    public static final Supplier<SoundEvent> TAINT_ZONE_ENTER = register("taint_zone_enter");
+    public static final Supplier<SoundEvent> TAINT_ZONE_DRIP = register("taint_zone_drip");
+    public static final Supplier<SoundEvent> TAINT_ZONE_MOAN = register("taint_zone_moan");
+    public static final Supplier<SoundEvent> TAINT_ZONE1 = register("taint_zone1");
+    public static final Supplier<SoundEvent> TAINT_ZONE2 = register("taint_zone2");
+    public static final Supplier<SoundEvent> TAINT_ZONE3 = register("taint_zone3");
+
     /** SoundsTC.JAR of the original: the block sound type of jars. */
     public static final SoundType SOUND_TYPE_JAR = new DeferredSoundType(0.5f, 1.0f, JAR, JAR, JAR, JAR, JAR);
     /** SoundsTC.CRYSTAL of the original: the block sound type of crystal clusters. */

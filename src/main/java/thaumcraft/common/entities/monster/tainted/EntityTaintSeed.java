@@ -103,7 +103,7 @@ public class EntityTaintSeed extends Monster implements ITaintedMob {
     @Override
     public boolean hurt(DamageSource source, float amount) {
         if (level() instanceof ServerLevel world && source.getEntity() != null && isGuarded(world)) {
-            playSound(SoundsTC.CLACK.get(), 1.0f, 0.6f);
+            playSound(SoundsTC.TAINT_SHELL.get(), 1.0f, 1.0f);
             return false;
         }
         return super.hurt(source, amount);

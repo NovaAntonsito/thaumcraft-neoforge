@@ -89,7 +89,7 @@ public class BlockTaintStructure extends Block implements EntityBlock, ITaintBlo
         BlockPos core = kind.coreAt(pos, rotation);
         if (!core.equals(pos)) world.removeBlock(pos, false);
         for (TaintStructure.Piece piece : kind.pieces) {
-            TaintTerrain.placePiece(world, pos, rotation, piece);
+            TaintTerrain.placePiece(world, pos, rotation, piece, true);
         }
         world.setBlockAndUpdate(core, state);
         if (world.getBlockEntity(core) instanceof TileTaintStructure tile) tile.setUp(rotation, null);
