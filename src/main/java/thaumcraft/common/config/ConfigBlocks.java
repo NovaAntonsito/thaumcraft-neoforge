@@ -170,6 +170,8 @@ public final class ConfigBlocks {
     public static final DeferredBlock<Block> pedestalArcane = register("pedestal_arcane", BlockPedestal::new);
     public static final DeferredBlock<Block> pillarArcane = register("pillar_arcane", BlockPillar::new);
     public static final DeferredBlock<Block> infusionMatrix = register("infusion_matrix", BlockInfusionMatrix::new);
+    /** Not in Thaumcraft: a floating book that lists the infusions and puts the ingredients on the pedestals. */
+    public static final DeferredBlock<Block> infusionGuide = register("infusion_guide", thaumcraft.common.blocks.crafting.BlockInfusionGuide::new);
     /** One candle and one nitor per dye color, as in the original BlocksTC.candles and BlocksTC.nitor maps. */
     public static final Map<DyeColor, DeferredBlock<Block>> candles = dyed("candle_", BlockCandle::new);
     public static final Map<DyeColor, DeferredBlock<Block>> nitor = dyed("nitor_", BlockNitor::new);

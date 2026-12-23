@@ -1,0 +1,33 @@
+{
+  "type": "thaumcraft:arcane_shaped",
+  "research": "INFUSION@2",
+  "vis": 50,
+  "crystals": {
+    "aer": 1,
+    "terra": 1,
+    "aqua": 1,
+    "ignis": 1,
+    "ordo": 1,
+    "perditio": 1
+  },
+  "pattern": [
+    "SBS",
+    " N ",
+    "S S"
+  ],
+  "key": {
+    "S": {
+      "item": "thaumcraft:stone_arcane_brick"
+    },
+    "B": {
+      "item": "minecraft:book"
+    },
+    "N": {
+      "tag": "thaumcraft:nitor"
+    }
+  },
+  "result": {
+    "id": "thaumcraft:infusion_guide",
+    "count": 1
+  }
+}

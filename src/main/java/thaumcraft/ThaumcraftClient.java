@@ -120,6 +120,7 @@ public class ThaumcraftClient {
         event.registerBlockEntityRenderer(TCBlockEntities.PEDESTAL.get(), TilePedestalRenderer::new);
         event.registerBlockEntityRenderer(TCBlockEntities.DECONSTRUCTION_TABLE.get(), TileDeconstructionTableRenderer::new);
         event.registerBlockEntityRenderer(TCBlockEntities.INFUSION_MATRIX.get(), TileInfusionMatrixRenderer::new);
+        event.registerBlockEntityRenderer(TCBlockEntities.INFUSION_GUIDE.get(), thaumcraft.client.renderers.tile.TileInfusionGuideRenderer::new);
         event.registerBlockEntityRenderer(TCBlockEntities.TUBE_VALVE.get(), TileTubeValveRenderer::new);
         event.registerBlockEntityRenderer(TCBlockEntities.TUBE_ONEWAY.get(), TileTubeOnewayRenderer::new);
         event.registerBlockEntityRenderer(TCBlockEntities.TUBE_BUFFER.get(), TileTubeBufferRenderer::new);
@@ -215,6 +216,7 @@ public class ThaumcraftClient {
         event.register(TCMenus.FOCAL_MANIPULATOR.get(), GuiFocalManipulator::new);
         event.register(TCMenus.FOCUS_POUCH.get(), thaumcraft.client.gui.GuiFocusPouch::new);
         event.register(TCMenus.POTION_SPRAYER.get(), GuiPotionSprayer::new);
+        event.register(TCMenus.INFUSION_GUIDE.get(), thaumcraft.client.gui.GuiInfusionGuide::new);
         event.register(TCMenus.ESSENTIA_TERMINAL.get(), thaumcraft.client.gui.GuiEssentiaTerminal::new);
         event.register(TCMenus.GOLEM_BUILDER.get(), thaumcraft.client.gui.GuiGolemBuilder::new);
         event.register(TCMenus.SEAL.get(), thaumcraft.common.golems.client.gui.SealBaseGUI::new);

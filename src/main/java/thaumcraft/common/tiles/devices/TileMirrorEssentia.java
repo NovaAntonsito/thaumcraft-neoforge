@@ -67,6 +67,12 @@ public class TileMirrorEssentia extends TileMirror implements IAspectSource {
         return targetWorld.getBlockEntity(getLinkPos()) instanceof TileMirrorEssentia te ? te : null;
     }
 
+    /** The essentia this mirror can be served with, from the sources in front of its twin. */
+    public AspectList getLinkedEssentia() {
+        TileMirrorEssentia te = isLinkValid() ? getLinked() : null;
+        return te == null ? new AspectList() : EssentiaHandler.countEssentia(te, linkedFacing, 8, true, null);
+    }
+
     @Override
     public AspectList getAspects() {
         return null;

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "thaumcraft:block/infusion_guide"
+    },
+    "facing=east": {
+      "model": "thaumcraft:block/infusion_guide",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "thaumcraft:block/infusion_guide",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "thaumcraft:block/infusion_guide",
+      "y": 270
+    }
+  }
+}

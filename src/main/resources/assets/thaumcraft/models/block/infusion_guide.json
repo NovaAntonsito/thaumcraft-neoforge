@@ -1,0 +1,289 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "thaumcraft:blocks/arcane_brick_stone",
+    "base": "thaumcraft:blocks/arcane_brick_stone",
+    "brass": "thaumcraft:blocks/metal_brass",
+    "column": "thaumcraft:blocks/pedestal_side",
+    "plate": "thaumcraft:blocks/arcane_stone_1"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        3,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#base",
+          "uv": [
+            0,
+            13,
+            16,
+            16
+          ],
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#base",
+          "uv": [
+            0,
+            13,
+            16,
+            16
+          ],
+          "cullface": "south"
+        },
+        "east": {
+          "texture": "#base",
+          "uv": [
+            0,
+            13,
+            16,
+            16
+          ],
+          "cullface": "east"
+        },
+        "west": {
+          "texture": "#base",
+          "uv": [
+            0,
+            13,
+            16,
+            16
+          ],
+          "cullface": "west"
+        },
+        "up": {
+          "texture": "#base",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#base",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        1.5,
+        3,
+        1.5
+      ],
+      "to": [
+        14.5,
+        4,
+        14.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#brass",
+          "uv": [
+            1.5,
+            12,
+            14.5,
+            13
+          ]
+        },
+        "south": {
+          "texture": "#brass",
+          "uv": [
+            1.5,
+            12,
+            14.5,
+            13
+          ]
+        },
+        "east": {
+          "texture": "#brass",
+          "uv": [
+            1.5,
+            12,
+            14.5,
+            13
+          ]
+        },
+        "west": {
+          "texture": "#brass",
+          "uv": [
+            1.5,
+            12,
+            14.5,
+            13
+          ]
+        },
+        "up": {
+          "texture": "#brass",
+          "uv": [
+            1.5,
+            1.5,
+            14.5,
+            14.5
+          ]
+        },
+        "down": {
+          "texture": "#brass",
+          "uv": [
+            1.5,
+            1.5,
+            14.5,
+            14.5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        4,
+        4
+      ],
+      "to": [
+        12,
+        7,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#column",
+          "uv": [
+            4,
+            9,
+            12,
+            12
+          ]
+        },
+        "south": {
+          "texture": "#column",
+          "uv": [
+            4,
+            9,
+            12,
+            12
+          ]
+        },
+        "east": {
+          "texture": "#column",
+          "uv": [
+            4,
+            9,
+            12,
+            12
+          ]
+        },
+        "west": {
+          "texture": "#column",
+          "uv": [
+            4,
+            9,
+            12,
+            12
+          ]
+        },
+        "up": {
+          "texture": "#column",
+          "uv": [
+            4,
+            4,
+            12,
+            12
+          ]
+        },
+        "down": {
+          "texture": "#column",
+          "uv": [
+            4,
+            4,
+            12,
+            12
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        7,
+        2
+      ],
+      "to": [
+        14,
+        8.6,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#plate",
+          "uv": [
+            2,
+            7.4,
+            14,
+            9
+          ]
+        },
+        "south": {
+          "texture": "#plate",
+          "uv": [
+            2,
+            7.4,
+            14,
+            9
+          ]
+        },
+        "east": {
+          "texture": "#plate",
+          "uv": [
+            2,
+            7.4,
+            14,
+            9
+          ]
+        },
+        "west": {
+          "texture": "#plate",
+          "uv": [
+            2,
+            7.4,
+            14,
+            9
+          ]
+        },
+        "up": {
+          "texture": "#plate",
+          "uv": [
+            2,
+            2,
+            14,
+            14
+          ]
+        },
+        "down": {
+          "texture": "#plate",
+          "uv": [
+            2,
+            2,
+            14,
+            14
+          ]
+        }
+      }
+    }
+  ]
+}

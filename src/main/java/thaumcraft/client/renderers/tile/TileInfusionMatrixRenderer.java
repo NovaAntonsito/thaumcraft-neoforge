@@ -32,7 +32,7 @@ import thaumcraft.common.tiles.crafting.TileInfusionMatrix;
  * TODO: the ancient and eldritch textures (infuser_ancient, infuser_eldritch) when those pillars are ported.
  */
 public class TileInfusionMatrixRenderer implements BlockEntityRenderer<TileInfusionMatrix> {
-    private static final ResourceLocation TEX1 = Thaumcraft.id("textures/blocks/infuser_normal.png");
+    static final ResourceLocation TEX1 = Thaumcraft.id("textures/blocks/infuser_normal.png");
     private final ModelPart model;
     private final ModelPart modelOver;
 
@@ -42,7 +42,7 @@ public class TileInfusionMatrixRenderer implements BlockEntityRenderer<TileInfus
     }
 
     /** ModelCube(shift): a 16x16x16 box on a 64x64 texture. */
-    private static ModelPart cube(int shift) {
+    static ModelPart cube(int shift) {
         MeshDefinition mesh = new MeshDefinition();
         mesh.getRoot().addOrReplaceChild("cube", CubeListBuilder.create().texOffs(0, shift).mirror()
                 .addBox(-8.0f, -8.0f, -8.0f, 16, 16, 16), PartPose.ZERO);
