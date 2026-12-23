@@ -6,6 +6,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
@@ -19,6 +20,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import voidexpeditions.run.Difficulty;
 import voidexpeditions.run.Expeditions;
 
 /**
@@ -61,7 +63,13 @@ public class VoidHorizonBlock extends Block {
                     .withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.ITALIC), true);
             return;
         }
-        Expeditions.start(player, terminal.getDifficulty(), terminal.getLength());
+        // Not from here: this runs while the server handles the player's movement, which would then put them back at
+        // the gate's coordinates, now in the expedition.
+        Difficulty difficulty = terminal.getDifficulty();
+        int length = terminal.getLength();
+        player.server.tell(new TickTask(player.server.getTickCount(), () -> {
+            if (player.isAlive() && !player.hasDisconnected()) Expeditions.start(player, difficulty, length);
+        }));
     }
 
     /** The terminal linked to this horizon's gate. */
