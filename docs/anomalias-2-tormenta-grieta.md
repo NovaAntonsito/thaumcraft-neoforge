@@ -11,13 +11,21 @@ Dos anomalías grandes sobre el núcleo de la fase 1. Por ahora el texto del jue
 
 ## Grieta del vacío gigante (`giant_rift`, negativa y local)
 - Dura entre 8 y 15 minutos. Sale recién **desde el nivel 2** (después de 5 anomalías). Con el comando se puede forzar antes.
-- Se abre una grieta de flujo de tamaño 120, unos 16 bloques de largo (las normales rondan 5 a 20), entre 24 y 48 bloques de un jugador al azar. Flota 4 bloques sobre el suelo.
-- Cada 10 segundos crece 4 con un sonido de portal, hasta 300 (unos 40 bloques). Mientras dura la anomalía está **anclada**: no colapsa sola, pero sigue comiendo bloques y lastimando lo que la toca.
+- Se abre un **desgarro** de tamaño 120, unos 9 bloques de alto, entre 24 y 48 bloques de un jugador al azar y mirando hacia él. Nace del suelo. Ver [El desgarro](#el-desgarro).
+- Cada 10 segundos crece 4 con un sonido de portal, hasta 300 (unos 20 bloques de alto). Mientras dura la anomalía está **anclada**: no colapsa sola, pero devora el terreno y lastima lo que la toca.
 - **En el HUD** aparece con flecha y distancia, por ejemplo `↗ 34m 9:12`.
 - **Cómo cerrarla**: usar **salis mundus en el aire** a menos de 8 bloques de la grieta. Cada uso gasta 1 salis mundus y la achica un cuarto de su tamaño (mínimo 20). Con 20 o menos se cierra. Arriba de la barra rápida aparece cuánto falta.
   - Si la cerrás a tiempo, colapsa como siempre (semillas del vacío y chance de perla) y además suelta **una perla primordial segura**. La anomalía termina en ese momento.
   - El sifón del vacío también la achica, pero así no da la perla extra.
 - **Si se acaba el tiempo**, la grieta queda en el mundo como una grieta normal e inestable. Sigue comiendo bloques hasta que colapse por su cuenta.
+
+## El desgarro
+El dibujo nuevo de la grieta gigante y de las grietas de los Susurros del vacío (`RiftTear` tiene la forma, `RiftTearRenderer` el dibujo). Las grietas de flujo comunes siguen siendo el hilo de siempre.
+
+- **Gigante:** cuatro garras por lado la mantienen abierta, pega un tirón cada vez que crece y, cuando pasa de tamaño 90, un ojo mira a quien la mira. Con cada salis mundus destella y el ojo se cierra.
+- **Devora:** cada 3 ticks se traga el bloque más alto de una columna cercana, árboles incluidos, del centro hacia afuera. Deja un cráter de hasta 3 bloques de hondo y de 5 a 8 y medio de radio, según el tamaño. No toca cofres ni otros bloques con inventario, líquidos ni bloques irrompibles, y se apaga con `/gamerule mobGriefing false`.
+- **De misión:** un tajo del tamaño de una puerta, sin garras ni ojo, que muestra el laberinto del otro lado. No rompe nada. Al terminarse se cierra en vez de desaparecer de golpe.
+- El interior es un shader propio (`shaders/core/rift_void`) que siempre da a la cámara, así tiene profundidad desde cualquier lado.
 
 ## Cómo probarlo
 1. `/thaumcraft anomaly start vis_storm`: empiezan a caer rayos cerca. Juntá cristales y mirá el aura con `/thaumcraft aura`.
@@ -57,3 +65,8 @@ Antes crecía 2 cada 30 s desde tamaño 60, un cambio invisible. Ahora empieza e
 - Barra: la franja de vis que fluye del HUD de la varita, acostada y animada. Naranja al final, gris en pausa.
 - Textos en violeta y dorado como `ResearchToast`. Cada anomalía activa tiene un rombo del color de su tipo: verde positiva, rojo negativa, dorado mixta.
 - Objeto Java tocado: `client/gui/AnomalyHud`.
+
+## Cambio posterior: la grieta como desgarro
+**Nuevos**: `common/entities/RiftTear`, `common/entities/RiftTearState`, `common/lib/network/fx/PacketFXRiftDevour`, `client/renderers/entity/RiftTearRenderer`, `client/renderers/entity/RiftRenderTypes`.
+
+**Modificados**: `common/entities/EntityFluxRift`, `common/entities/EntityVoidRift`, `common/anomaly/AnomalyGiantRift`, `common/anomaly/AnomalyVoidCalling`, `common/registry/TCEntities`, `common/network/TCNetwork`, `client/renderers/entity/RenderFluxRift`.

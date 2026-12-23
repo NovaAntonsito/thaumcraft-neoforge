@@ -21,6 +21,14 @@ public interface IMazeWorld {
     boolean ownsChunk(int cx, int cz);
 
     /**
+     * Builds what goes in this chunk with the maze world's own generator, writing no further than the chunks beside it.
+     * With {@code false} Thaumcraft builds the maze cell of the chunk, if it has one, as in the Outer Lands.
+     */
+    default boolean generateChunk(WorldGenLevel level, RandomSource random, int cx, int cz) {
+        return false;
+    }
+
+    /**
      * The key room of a labyrinth was built, its tablet and guardians aside: a place for chests, pages and the like.
      * {@code center} is the floor of the room's middle.
      */

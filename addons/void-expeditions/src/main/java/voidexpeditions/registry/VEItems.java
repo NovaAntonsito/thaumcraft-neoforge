@@ -23,6 +23,8 @@ public final class VEItems {
     public static final DeferredItem<BlockItem> VOID_GATE_RING = ITEMS.registerSimpleBlockItem(VEBlocks.VOID_GATE_RING,
             new Item.Properties().rarity(Rarity.RARE));
 
+    public static final DeferredItem<BlockItem> CRACKED_ANCIENT_STONE = ITEMS.registerSimpleBlockItem(VEBlocks.CRACKED_ANCIENT_STONE);
+
     private VEItems() {
     }
 }

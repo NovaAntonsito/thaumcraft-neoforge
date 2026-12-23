@@ -38,11 +38,13 @@ Es opcional: se registra solo si Ponder está cargado (`VoidExpeditionsClient`).
 
 ## Cómo se juega
 
-- **Terminal:** clic derecho. Se elige la dificultad (**Inquieto**, **Abismal** o **Primordial**) y el largo (**3, 5 o 7** encuentros). También tiene la tienda.
+- **Terminal:** clic derecho. Se elige la dificultad (**Inquieto**, **Abismal** o **Primordial**) y el largo (**3, 5 o 7** encuentros). La pantalla es la Puerta vista de frente:
+  - Cada uno de los 16 segmentos del anillo es un perk inicial; el centro muestra el que está encendido y lo vende.
+  - A la izquierda van la dificultad, el largo, el premio y las salidas que quedan hoy. A la derecha, tus fragmentos, lo ya comprado y el botón de la **tienda**, que tiene su propia vista.
 - **Horizonte:** al entrar, empieza una corrida con la configuración de su Terminal.
 - **Límite:** **2 corridas por día de Minecraft** (`Expeditions.RUNS_PER_DAY`).
 - **Cada encuentro** es un laberinto del Outer Lands en la dimensión `voidexpeditions:expedition`.
-  - El tamaño va de 9 celdas a 15.
+  - El tamaño va de 7 celdas a 11, cada una de 32×32 bloques (ver [El laberinto](#el-laberinto)).
   - En la sala de la llave hay un **Sello del Vacío**, la tablilla rúnica de TC4 y un cofre con el loot de los encuentros del vacío. La profundidad del loot sube con el encuentro y la dificultad.
   - Los guardianes y campeones aumentan con la dificultad y el encuentro.
 - **Portal del centro:**
@@ -51,6 +53,30 @@ Es opcional: se registra solo si Ponder está cargado (`VoidExpeditionsClient`).
   - **Agachado y con el portal cerrado:** abandonás la corrida.
 - **Muerte:** se pierde la corrida y los perks, pero se conserva el inventario. Si compraste vida extra, la primera muerte la gasta en vez de terminar la corrida.
 - Las expediciones **no suman warp**.
+
+## El laberinto
+
+El plano lo dibuja el generador de Thaumcraft, pero lo construye el addon (`voidexpeditions.maze`), más grande que el del Outer Lands:
+
+- **Pasillos:** abovedados, de 9 bloques de ancho y 8 de alto, con curvas suaves y arcos de roca.
+- **Salas** (portal, llave, nido y biblioteca): octogonales, de 22 de ancho y 13 de alto.
+- **Arena del jefe:** de 44 de ancho y 19 de alto, con cúpula. La puerta y la cerradura funcionan igual que antes.
+
+**Grietas:** el vacío rompe paredes, bóveda y bordes del piso.
+
+- Por los boquetes se ve la nada, que lastima al tocarla. El centro de los pasillos y de las salas nunca se rompe.
+- Alrededor hay **piedra antigua agrietada**, con venas que brillan y laten y partículas que salen de ella. Adentro flotan escombros.
+- Cuanto más avanzada la corrida (y más alta la dificultad), más boquetes y más grandes: de 25 a 100 (`VoidMazes.layOut`).
+
+**Cómo está hecho:**
+
+- `VoidMazes` guarda el plano en el mapa de laberintos de Thaumcraft, corrido 500000 chunks. En su lugar real solo marca la arena del jefe, que es lo que buscan la cerradura y la regla de no construir.
+- `VoidMazeBuilder` calcula cada bloque a partir de su posición, así los chunks encajan en cualquier orden.
+- Todo lo que queda contra el laberinto por fuera es nada, así que no hay forma de salir.
+- Los laberintos empezados antes de este cambio siguen con el generador viejo.
+- Texturas de la piedra agrietada: `addons/void-expeditions/tools/gen_cracked_stone.py`.
+
+**Próximas etapas:** el Laberinto vivo (túneles de carne y hueso) para la mitad de la corrida y las Islas a la deriva para el final.
 
 ## Tienda (Terminal, con Fragmentos del Vacío)
 
@@ -83,13 +109,20 @@ Los numéricos se acumulan si salen de nuevo. Los que hacen algo especial no se 
 
 ## Lo que se agregó a Thaumcraft
 
-- **`thaumcraft.api.maze`** (`MazeWorlds` e `IMazeWorld`): una dimensión puede reutilizar los laberintos del Outer Lands. Decide qué celdas son suyas, qué va en la sala de la llave y adónde lleva el portal.
+- **`thaumcraft.api.maze`** (`MazeWorlds` e `IMazeWorld`): una dimensión puede reutilizar los laberintos del Outer Lands. Decide qué celdas son suyas, qué va en la sala de la llave y adónde lleva el portal. También puede construir sus chunks con un generador propio (`generateChunk`).
   - El vacío de Susurros ahora se registra por acá (`VoidMazeWorld`).
   - Los addons usan las celdas desde `MazeWorlds.ADDON_START`.
 - **`thaumcraft.api.casters.CasterModifiers`:** descuento de vis, multiplicador de poder y de enfriamiento que no vienen del equipo.
 - **`thaumcraft.api.events.WarpEventCheck`:** un evento cancelable antes de cada chequeo de eventos de warp.
 - **Investigaciones de otros mods:** `ResearchManager` ahora encuentra los archivos de investigación de otros mods (antes solo veía los de Thaumcraft).
 - **Arreglo:** `PacketWarpMessage` impedía arrancar un servidor dedicado (nombraba al jugador del cliente).
+
+## Pantallas
+
+- **`GateScreen`:** la base de las tres (`TerminalScreen`, `ShopScreen` y `PerkChoiceScreen`). Dibujan sobre un lienzo de 480×270 que se achica si la ventana es más chica.
+- **Texturas:** `tools/gen_gate_gui.py` las arma con el obsidiantile, el metal del vacío y el cielo de investigación de Thaumcraft.
+- **Íconos de los perks:** cada `Perk` tiene un aspecto, y se dibuja su símbolo.
+- **Límite:** el anillo tiene 16 lugares. Con más de 16 perks no malditos, los que sobran no se ofrecen como inicial.
 
 ## Lo que falta
 

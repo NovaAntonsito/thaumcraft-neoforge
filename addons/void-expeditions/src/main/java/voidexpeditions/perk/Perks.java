@@ -18,6 +18,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
+import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.casters.ICasterModifier;
 import voidexpeditions.VoidExpeditions;
 import voidexpeditions.registry.VEAttachments;
@@ -30,33 +31,33 @@ public final class Perks implements ICasterModifier {
     private static final Map<String, Perk> ALL = new LinkedHashMap<>();
 
     // Player
-    public static final Perk VITALITY = add(Perk.builder("vitality", Perk.Category.PLAYER).add(Attributes.MAX_HEALTH, 4.0));
-    public static final Perk BULWARK = add(Perk.builder("bulwark", Perk.Category.PLAYER).add(Attributes.ARMOR, 3.0));
-    public static final Perk SWIFTNESS = add(Perk.builder("swiftness", Perk.Category.PLAYER)
+    public static final Perk VITALITY = add(Perk.builder("vitality", Perk.Category.PLAYER, Aspect.LIFE).add(Attributes.MAX_HEALTH, 4.0));
+    public static final Perk BULWARK = add(Perk.builder("bulwark", Perk.Category.PLAYER, Aspect.PROTECT).add(Attributes.ARMOR, 3.0));
+    public static final Perk SWIFTNESS = add(Perk.builder("swiftness", Perk.Category.PLAYER, Aspect.MOTION)
             .boost(Attributes.MOVEMENT_SPEED, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, 0.12));
-    public static final Perk MIGHT = add(Perk.builder("might", Perk.Category.PLAYER).add(Attributes.ATTACK_DAMAGE, 2.0));
-    public static final Perk STEADFAST = add(Perk.builder("steadfast", Perk.Category.PLAYER).add(Attributes.KNOCKBACK_RESISTANCE, 0.25));
-    public static final Perk FORTUNE = add(Perk.builder("fortune", Perk.Category.PLAYER).add(Attributes.LUCK, 1.0));
+    public static final Perk MIGHT = add(Perk.builder("might", Perk.Category.PLAYER, Aspect.AVERSION).add(Attributes.ATTACK_DAMAGE, 2.0));
+    public static final Perk STEADFAST = add(Perk.builder("steadfast", Perk.Category.PLAYER, Aspect.EARTH).add(Attributes.KNOCKBACK_RESISTANCE, 0.25));
+    public static final Perk FORTUNE = add(Perk.builder("fortune", Perk.Category.PLAYER, Aspect.DESIRE).add(Attributes.LUCK, 1.0));
     // Caster
-    public static final Perk VIS_THRIFT = add(Perk.builder("vis_thrift", Perk.Category.CASTER).visDiscount(15));
-    public static final Perk POTENCY = add(Perk.builder("potency", Perk.Category.CASTER).power(0.25f));
-    public static final Perk QUICKCAST = add(Perk.builder("quickcast", Perk.Category.CASTER).cooldown(0.2f));
+    public static final Perk VIS_THRIFT = add(Perk.builder("vis_thrift", Perk.Category.CASTER, Aspect.ORDER).visDiscount(15));
+    public static final Perk POTENCY = add(Perk.builder("potency", Perk.Category.CASTER, Aspect.ENERGY).power(0.25f));
+    public static final Perk QUICKCAST = add(Perk.builder("quickcast", Perk.Category.CASTER, Aspect.FLIGHT).cooldown(0.2f));
     // Aura
-    public static final Perk VIS_SIPHON = add(Perk.builder("vis_siphon", Perk.Category.AURA).unique());
-    public static final Perk FLUX_WARD = add(Perk.builder("flux_ward", Perk.Category.AURA).unique());
+    public static final Perk VIS_SIPHON = add(Perk.builder("vis_siphon", Perk.Category.AURA, Aspect.AURA).unique());
+    public static final Perk FLUX_WARD = add(Perk.builder("flux_ward", Perk.Category.AURA, Aspect.FLUX).unique());
     // Warp
-    public static final Perk WARP_WARD = add(Perk.builder("warp_ward", Perk.Category.WARP).unique());
-    public static final Perk CLEAR_MIND = add(Perk.builder("clear_mind", Perk.Category.WARP).unique());
+    public static final Perk WARP_WARD = add(Perk.builder("warp_ward", Perk.Category.WARP, Aspect.MIND).unique());
+    public static final Perk CLEAR_MIND = add(Perk.builder("clear_mind", Perk.Category.WARP, Aspect.SOUL).unique());
     // Utility
-    public static final Perk NIGHT_EYE = add(Perk.builder("night_eye", Perk.Category.UTILITY).unique());
-    public static final Perk SIGIL_SENSE = add(Perk.builder("sigil_sense", Perk.Category.UTILITY).unique());
-    public static final Perk VOID_COMPASS = add(Perk.builder("void_compass", Perk.Category.UTILITY).unique());
+    public static final Perk NIGHT_EYE = add(Perk.builder("night_eye", Perk.Category.UTILITY, Aspect.LIGHT).unique());
+    public static final Perk SIGIL_SENSE = add(Perk.builder("sigil_sense", Perk.Category.UTILITY, Aspect.SENSES).unique());
+    public static final Perk VOID_COMPASS = add(Perk.builder("void_compass", Perk.Category.UTILITY, Aspect.VOID).unique());
     // Cursed
-    public static final Perk BLOOD_PACT = add(Perk.builder("blood_pact", Perk.Category.CURSED).power(0.5f)
+    public static final Perk BLOOD_PACT = add(Perk.builder("blood_pact", Perk.Category.CURSED, Aspect.DEATH).power(0.5f)
             .add(Attributes.MAX_HEALTH, -4.0));
-    public static final Perk GLASS_CANNON = add(Perk.builder("glass_cannon", Perk.Category.CURSED)
+    public static final Perk GLASS_CANNON = add(Perk.builder("glass_cannon", Perk.Category.CURSED, Aspect.CRYSTAL)
             .add(Attributes.ATTACK_DAMAGE, 4.0).add(Attributes.ARMOR, -4.0));
-    public static final Perk FRENZY = add(Perk.builder("frenzy", Perk.Category.CURSED).cooldown(0.35f).visDiscount(-20));
+    public static final Perk FRENZY = add(Perk.builder("frenzy", Perk.Category.CURSED, Aspect.FIRE).cooldown(0.35f).visDiscount(-20));
 
     private Perks() {
     }

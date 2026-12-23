@@ -6,7 +6,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 import thaumcraft.common.lib.SoundsTC;
@@ -14,8 +13,8 @@ import thaumcraft.common.registry.TCEntities;
 import thaumcraft.common.world.voidrealm.VoidEncounters;
 
 /**
- * Dream branch: a void rift of the Whispers of the Void. It looks like a flux rift, but it is steady: it does not
- * eat blocks, grow, feed on flux or collapse. Walking into it takes a player into the labyrinth of its encounter.
+ * Dream branch: a void rift of the Whispers of the Void. It is a clean tear the size of a door, with the labyrinth
+ * in sight on the other side ({@link RiftTear}). Unlike a flux rift it is steady: it does not eat blocks, grow, feed on flux or collapse. Walking into it takes a player into the labyrinth of its encounter.
  * It closes once its owner has read that encounter's journal page.
  */
 public class EntityVoidRift extends EntityFluxRift {
@@ -57,14 +56,35 @@ public class EntityVoidRift extends EntityFluxRift {
     }
 
     @Override
+    public boolean isTear() {
+        return true;
+    }
+
+    /** Shuts the tear: it narrows for a moment and is gone. */
+    public void close() {
+        if (!getCollapse()) {
+            setCollapse(true);
+            playSound(SoundsTC.CRAFTFAIL.get(), 1.0f, 0.5f);
+        }
+    }
+
+    @Override
     public void tick() {
         baseTick();
         if (lastSize != getRiftSize()) setSize();
         Level level = level();
         if (level instanceof ServerLevel sl) {
             if (getRiftSeed() == 0) setRiftSeed(random.nextInt());
+            if (getCollapse()) {
+                if (getRiftSize() <= 3) {
+                    discard();
+                } else {
+                    setRiftSize(getRiftSize() - 3);
+                }
+                return;
+            }
             if (tickCount % 5 == 0) {
-                for (ServerPlayer p : sl.getEntitiesOfClass(ServerPlayer.class, getBoundingBox().inflate(0.5))) {
+                for (ServerPlayer p : sl.getEntitiesOfClass(ServerPlayer.class, getBoundingBox().inflate(0.2))) {
                     if (p.isPassenger() || p.isVehicle()) continue;
                     if (p.isOnPortalCooldown()) {
                         p.setPortalCooldown(100);
@@ -76,18 +96,19 @@ public class EntityVoidRift extends EntityFluxRift {
             }
             if (tickCount % 100 == 0 && owner != null && VoidEncounters.isDone(sl, owner, encounter)) {
                 sl.sendParticles(ParticleTypes.REVERSE_PORTAL, getX(), getY(), getZ(), 80, 1.0, 1.0, 1.0, 0.3);
-                sl.playSound(null, blockPosition(), SoundsTC.CRAFTFAIL.get(), SoundSource.HOSTILE, 1.0f, 0.5f);
-                discard();
+                close();
                 return;
             }
             if (tickCount % 300 == 0) {
                 playSound(SoundsTC.WHISPERS.get(), 0.4f, 0.6f + random.nextFloat() * 0.2f);
             }
-        } else if (points.size() > 2 && random.nextInt(4) == 0) {
+        } else if (points.size() > 2) {
+            tearState().tick(this);
+            if (random.nextInt(6) != 0) return;
             int pi = 1 + random.nextInt(points.size() - 2);
             var v1 = points.get(pi).add(getX(), getY(), getZ());
-            thaumcraft.client.fx.FXDispatcher.drawCurlyWisp(v1.x, v1.y, v1.z, 0.0, 0.0, 0.0, 0.1f + pointsWidth.get(pi) * 3.0f,
-                    0.4f, 0.1f, 0.6f, 0.4f, null, 1, 0, 0);
+            thaumcraft.client.fx.FXDispatcher.drawCurlyWisp(v1.x, v1.y, v1.z, 0.0, 0.0, 0.0, 0.1f + Math.min(pointsWidth.get(pi), 0.2f) * 3.0f,
+                    0.42f, 0.38f, 0.52f, 0.4f, null, 1, 0, 0);
         }
     }
 

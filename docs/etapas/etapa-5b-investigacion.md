@@ -27,12 +27,16 @@ Reemplaza el theorycraft de TC6 por el minijuego de hexágonos de Thaumcraft 4, 
   - Al ganar puntos aparece un aviso abajo a la derecha y los íconos vuelan al Thaumonomicon.
 - **Notas en el Thaumonomicon**: en la fila de conocimiento aparece la nota. Un clic te la da y gasta 1 de tinta y 1 papel (gratis en creativo).
 - **El minijuego**:
-  - A la izquierda están tus aspectos, cinco por columna, con flechas para paginar.
+  - La pantalla es un libro abierto con tres señaladores a la derecha:
+    - **Nota**: tus aspectos y el combinador a la izquierda, la nota a la derecha. Muestra la tinta que queda y cuántos aspectos del borde llevás enlazados.
+    - **Tienda de aspectos**: catálogo de los compuestos que conocés, con su receta. El sello combina los dos componentes (gasta 1 de cada uno, da 1).
+    - **Mochila**: tu inventario, para poner las herramientas y la nota. Se abre sola si falta alguna de las dos.
+  - Si la ventana es chica, el libro se achica para entrar entero.
   - Arrastrá un aspecto a un hexágono vacío para escribirlo. Gasta 1 de tinta y 1 punto (o el punto regalado de la mesa).
   - Un clic sobre un aspecto escrito lo borra (también gasta tinta).
   - Dos aspectos están unidos si uno es componente directo del otro. Dos aspectos iguales no se unen. La nota se resuelve cuando todos los aspectos del borde quedan unidos por una sola cadena de líneas.
   - Al pasar el cursor sobre un aspecto (en la lista, en los círculos de abajo o en la nota) se ven su nombre y sus dos componentes.
-  - Para combinar, arrastrá dos aspectos a los círculos de abajo y apretá el botón. Gastás 1 de cada uno y ganás 1 del resultado, o 3 si es nuevo.
+  - Para combinar, arrastrá dos aspectos a los círculos de abajo y apretá el sello de cera. El sello muestra el resultado solo si ya lo conocés. Gastás 1 de cada uno y ganás 1 del resultado, o 3 si es nuevo.
   - Resuelta, la nota pasa a ser un **Descubrimiento**. Clic derecho con él completa ese requisito.
   - Con Research Duplication aparece una estrella para copiarla. Cuesta papel, tinta y (copias+1) puntos de cada aspecto.
 

@@ -21,6 +21,7 @@ import thaumcraft.common.entities.EntityFluxRift;
  * Port of RenderFluxRift: a wobbling tube (gle polycone, 6 sides) through the rift's points, drawn four times.
  * The core uses the vanilla end portal render type in place of the original star shader; the three wider halos
  * are additive (dragon rays render type, no depth write).
+ * The tears (the giant rift and the void rifts of the encounters) are drawn by {@link RiftTearRenderer}.
  * TODO: with goggles of revealing the first halo ignored depth.
  */
 public class RenderFluxRift extends EntityRenderer<EntityFluxRift> {
@@ -32,11 +33,15 @@ public class RenderFluxRift extends EntityRenderer<EntityFluxRift> {
 
     @Override
     public boolean shouldRender(EntityFluxRift entity, Frustum frustum, double x, double y, double z) {
-        return frustum.isVisible(entity.getBoundingBox().inflate(0.5));
+        return frustum.isVisible(entity.getBoundingBox().inflate(entity.isTear() ? 4.0 : 0.5));
     }
 
     @Override
     public void render(EntityFluxRift rift, float yaw, float pt, PoseStack pose, MultiBufferSource buffers, int light) {
+        if (rift.isTear()) {
+            RiftTearRenderer.render(rift, pt, pose, buffers, light);
+            return;
+        }
         int n = rift.points.size();
         if (n <= 2) {
             return;

@@ -115,6 +115,14 @@ public class NodeSetting {
             this.max = max;
         }
 
+        public int getMin() {
+            return min;
+        }
+
+        public int getMax() {
+            return max;
+        }
+
         @Override
         public int getDefault() {
             return min;

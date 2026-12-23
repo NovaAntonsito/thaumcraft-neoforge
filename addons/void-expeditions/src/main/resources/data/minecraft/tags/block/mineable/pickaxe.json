@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
+    "voidexpeditions:cracked_ancient_stone",
     "voidexpeditions:expedition_terminal",
     "voidexpeditions:void_gate_ring"
   ]

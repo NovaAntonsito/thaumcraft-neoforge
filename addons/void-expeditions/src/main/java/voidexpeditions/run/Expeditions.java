@@ -30,8 +30,8 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 import thaumcraft.Thaumcraft;
-import thaumcraft.common.world.dim.MazeThread;
 import thaumcraft.common.world.dim.TeleporterThaumcraft;
+import voidexpeditions.maze.VoidMazes;
 import voidexpeditions.network.OpenPerkChoicePayload;
 import voidexpeditions.perk.Perk;
 import voidexpeditions.perk.PerkEffects;
@@ -122,12 +122,13 @@ public final class Expeditions extends SavedData {
         int size = ExpeditionDim.mazeSize(run.stage);
         // Small mazes are quick to lay out, so this runs here instead of on its own thread: the cells must be there
         // before the player arrives.
-        new MazeThread(cx, cz, size, size, target.random.nextLong()).run();
+        VoidMazes.layOut(cx, cz, size, run.difficulty, run.stage, run.length, target.random.nextLong());
+        BlockPos portal = VoidMazes.portal(cx, cz);
         CompoundTag home = player.getData(VEAttachments.HOME);
-        home.putInt("PortalX", cx * 16 + 8);
-        home.putInt("PortalZ", cz * 16 + 8);
+        home.putInt("PortalX", portal.getX());
+        home.putInt("PortalZ", portal.getZ());
         player.setPortalCooldown(100);
-        player.changeDimension(TeleporterThaumcraft.transitionTo(target, player, cx * 16 + 8, cz * 16 + 8));
+        player.changeDimension(TeleporterThaumcraft.transitionTo(target, player, portal.getX(), portal.getZ()));
         say(player, "voidexpeditions.run.encounter", run.stage, run.length);
     }
 
