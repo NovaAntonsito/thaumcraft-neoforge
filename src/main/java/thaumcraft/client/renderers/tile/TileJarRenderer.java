@@ -95,13 +95,17 @@ public class TileJarRenderer implements BlockEntityRenderer<TileJarFillable> {
     private void renderLiquid(TileJarFillable te, PoseStack pose, MultiBufferSource buffers) {
         float level = te.amount / (float) TileJarFillable.CAPACITY * 0.625f;
         int color = te.aspect != null ? te.aspect.getColor() : 0;
+        liquidBox(pose, buffers, color, 0.25f, 0.0625f, 0.25f, 0.75f, 0.0625f + level, 0.75f, 1.0f, level);
+    }
+
+    /** The glowing box of essentia; us and vs are how much of the texture its sides show, across and down. */
+    static void liquidBox(PoseStack pose, MultiBufferSource buffers, int color, float x0, float y0, float z0, float x1, float y1, float z1, float us, float vs) {
         float r = ((color >> 16) & 0xFF) / 255f, g = ((color >> 8) & 0xFF) / 255f, b = (color & 0xFF) / 255f;
         TextureAtlasSprite icon = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(GLOW);
         VertexConsumer vc = buffers.getBuffer(RenderType.entityTranslucentCull(InventoryMenu.BLOCK_ATLAS));
         PoseStack.Pose p = pose.last();
-        float x0 = 0.25f, x1 = 0.75f, y0 = 0.0625f, y1 = 0.0625f + level, z0 = 0.25f, z1 = 0.75f;
-        float u0 = icon.getU0(), u1 = icon.getU1(), v0 = icon.getV0(), v1 = icon.getV1();
-        float vh = icon.getV(level);
+        float u0 = icon.getU0(), u1 = icon.getU(us), v0 = icon.getV0(), v1 = icon.getV(us);
+        float vh = icon.getV(vs);
         // up, down
         quad(vc, p, x0, y1, z0, x0, y1, z1, x1, y1, z1, x1, y1, z0, u0, v0, u1, v1, r, g, b, 0, 1, 0);
         quad(vc, p, x0, y0, z1, x0, y0, z0, x1, y0, z0, x1, y0, z1, u0, v0, u1, v1, r, g, b, 0, -1, 0);

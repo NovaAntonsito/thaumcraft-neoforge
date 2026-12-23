@@ -36,6 +36,7 @@ import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
 import thaumcraft.common.aspects.ObjectAspects;
 import thaumcraft.common.config.ConfigItems;
@@ -113,6 +114,7 @@ public class ThaumcraftClient {
         event.registerBlockEntityRenderer(TCBlockEntities.ELDRITCH_LOCK.get(), thaumcraft.client.renderers.tile.TileEldritchLockRenderer::new);
         event.registerBlockEntityRenderer(TCBlockEntities.JAR.get(), TileJarRenderer::new);
         event.registerBlockEntityRenderer(TCBlockEntities.JAR_VOID.get(), TileJarRenderer::new);
+        event.registerBlockEntityRenderer(TCBlockEntities.ESSENTIA_TERMINAL.get(), thaumcraft.client.renderers.tile.TileEssentiaTerminalRenderer::new);
         event.registerBlockEntityRenderer(TCBlockEntities.ALEMBIC.get(), TileAlembicRenderer::new);
         event.registerBlockEntityRenderer(TCBlockEntities.RESEARCH_TABLE.get(), TileResearchTableRenderer::new);
         event.registerBlockEntityRenderer(TCBlockEntities.PEDESTAL.get(), TilePedestalRenderer::new);
@@ -322,6 +324,13 @@ public class ThaumcraftClient {
         event.register((stack, tintIndex) -> tintIndex == 1 ? 0xFF3A1060 : 0xFFFFFFFF, ConfigItems.voidJournalPage.get());
         // The aura atlas (dream branch): a research note whose overlay is vis violet.
         event.register((stack, tintIndex) -> tintIndex == 1 ? 0xFF9A60D0 : 0xFFFFFFFF, ConfigItems.auraAtlas.get());
+        // The essentia terminal: the three jars on the item hold ignis, aer and praecantatio.
+        event.register((stack, tintIndex) -> switch (tintIndex) {
+            case 1 -> 0xFF000000 | Aspect.FIRE.getColor();
+            case 2 -> 0xFF000000 | Aspect.AIR.getColor();
+            case 3 -> 0xFF000000 | Aspect.MAGIC.getColor();
+            default -> 0xFFFFFFFF;
+        }, ConfigBlocks.essentiaTerminal.get());
         // Phials and labels: the overlay layer. Jars: the essentia inside the item model (tintindex 1).
         event.register((stack, tintIndex) -> tintIndex == 1 ? aspectColor(ConfigItems.phial.get().getAspects(stack)) : -1,
                 ConfigItems.phial.get());
