@@ -83,6 +83,8 @@ public final class WorldEvents {
         if (level.dimension() == Level.OVERWORLD) {
             MazeData.unloadMaze();
         }
+        thaumcraft.common.blocks.world.taint.TaintHelper.clear(level);
+        thaumcraft.common.taint.TaintTerrain.clear(level);
         SealHandler.sealEntities.remove(level.dimension());
         TaskHandler.tasks.remove(level.dimension());
         thaumcraft.api.golems.GolemHelper.provisionRequests.remove(level.dimension());

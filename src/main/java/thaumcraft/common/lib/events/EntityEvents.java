@@ -107,6 +107,10 @@ public final class EntityEvents {
                 if (t >= 0) {
                     ChampionModifier.mods[t].effect.showFX(mob);
                 }
+            } else if (mob.getRemainingFireTicks() == 160 && mob.getPersistentData().contains(thaumcraft.common.taint.TaintBrood.TIER_TAG)
+                    && mob.level().isDay() && mob.level().canSeeSky(mob.blockPosition())) {
+                // The undead a taint structure brings do not burn in the sun, which sets them on fire for 160 ticks.
+                mob.clearFire();
             } else if (t >= 0 && ChampionModifier.mods[t].type == 0) {
                 ChampionModifier.mods[t].effect.performEffect(mob, null, null, 0.0f);
             }

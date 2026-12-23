@@ -220,6 +220,10 @@ public final class TCBlockEntities {
     @SuppressWarnings("DataFlowIssue")
     public static final Supplier<BlockEntityType<thaumcraft.common.tiles.essentia.TileEssentiaTerminal>> ESSENTIA_TERMINAL = BLOCK_ENTITIES.register("essentia_terminal",
             () -> BlockEntityType.Builder.of(thaumcraft.common.tiles.essentia.TileEssentiaTerminal::new, ConfigBlocks.essentiaTerminal.get()).build(null));
+    /** The cores of the taint structures, all with the same block entity. */
+    public static final Supplier<BlockEntityType<thaumcraft.common.tiles.taint.TileTaintStructure>> TAINT_STRUCTURE = BLOCK_ENTITIES.register("taint_structure",
+            () -> BlockEntityType.Builder.of(thaumcraft.common.tiles.taint.TileTaintStructure::new, ConfigBlocks.taintStructures.values().stream()
+                    .map(net.neoforged.neoforge.registries.DeferredBlock::get).toArray(net.minecraft.world.level.block.Block[]::new)).build(null));
     public static final Supplier<BlockEntityType<thaumcraft.common.tiles.misc.TileAuraNode>> AURA_NODE = BLOCK_ENTITIES.register("aura_node",
             () -> BlockEntityType.Builder.of(thaumcraft.common.tiles.misc.TileAuraNode::new, ConfigBlocks.auraNode.get()).build(null));
     public static final Supplier<BlockEntityType<thaumcraft.common.tiles.misc.TileJarNode>> JAR_NODE = BLOCK_ENTITIES.register("jar_node",

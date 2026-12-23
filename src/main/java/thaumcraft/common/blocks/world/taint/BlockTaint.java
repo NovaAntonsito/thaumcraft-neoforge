@@ -51,7 +51,7 @@ public class BlockTaint extends Block implements ITaintBlock {
     public void die(Level world, BlockPos pos, BlockState state) {
         if (state.is(ConfigBlocks.taintRock.get())) {
             world.setBlockAndUpdate(pos, ConfigBlocks.stonePorous.get().defaultBlockState());
-        } else if (state.is(ConfigBlocks.taintSoil.get())) {
+        } else if (state.is(ConfigBlocks.taintSoil.get()) || state.is(ConfigBlocks.taintVein.get())) {
             world.setBlockAndUpdate(pos, Blocks.DIRT.defaultBlockState());
         } else if (state.is(ConfigBlocks.taintCrust.get()) || state.is(ConfigBlocks.taintGeyser.get())) {
             world.setBlockAndUpdate(pos, ConfigBlocks.fluxGoo.get().defaultBlockState());
@@ -145,6 +145,10 @@ public class BlockTaint extends Block implements ITaintBlock {
     }
 
     private boolean tryToFall(Level world, BlockPos pos, BlockPos pos2) {
+        // The arches and roofs of the living structures hold.
+        if (thaumcraft.common.taint.TaintTerrain.isHeld(world, pos)) {
+            return false;
+        }
         if (!BlockTaintFibre.isOnlyAdjacentToTaint(world, pos)) {
             return false;
         }

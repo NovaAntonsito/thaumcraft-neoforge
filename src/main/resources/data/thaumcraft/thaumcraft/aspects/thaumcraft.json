@@ -300,6 +300,33 @@
     },
     {
       "items": [
+        "thaumcraft:taint_flesh",
+        "thaumcraft:taint_vein"
+      ],
+      "aspects": {
+        "victus": 5,
+        "bestia": 5,
+        "vitium": 5
+      }
+    },
+    {
+      "items": [
+        "thaumcraft:taint_mortar",
+        "thaumcraft:taint_siphon",
+        "thaumcraft:taint_womb",
+        "thaumcraft:taint_watcher",
+        "thaumcraft:taint_bellows",
+        "thaumcraft:taint_ribcage",
+        "thaumcraft:taint_heart"
+      ],
+      "aspects": {
+        "victus": 10,
+        "auram": 10,
+        "vitium": 20
+      }
+    },
+    {
+      "items": [
         "thaumcraft:taint_geyser"
       ],
       "aspects": {

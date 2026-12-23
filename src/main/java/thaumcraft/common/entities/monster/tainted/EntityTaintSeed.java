@@ -1,7 +1,9 @@
 package thaumcraft.common.entities.monster.tainted;
 
 import java.util.List;
+import java.util.Map;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -33,6 +35,9 @@ import thaumcraft.common.config.ConfigItems;
 import thaumcraft.common.lib.SoundsTC;
 import thaumcraft.common.lib.utils.EntityUtils;
 import thaumcraft.common.registry.TCEntities;
+import thaumcraft.common.taint.TaintColony;
+import thaumcraft.common.taint.TaintStructure;
+import thaumcraft.common.tiles.taint.TileTaintStructure;
 import thaumcraft.common.registry.TCMobEffects;
 import thaumcraft.common.world.aura.AuraHandler;
 
@@ -46,6 +51,8 @@ public class EntityTaintSeed extends Monster implements ITaintedMob {
     public int boost = 0;
     boolean firstRun = false;
     public float attackAnim = 0.0f;
+    /** The infestation around the seed: its tier and structures. Not in Thaumcraft. */
+    private final TaintColony colony = new TaintColony(this);
 
     public EntityTaintSeed(EntityType<? extends EntityTaintSeed> type, Level world) {
         super(type, world);
@@ -54,6 +61,10 @@ public class EntityTaintSeed extends Monster implements ITaintedMob {
 
     public EntityTaintSeed(Level world) {
         this(TCEntities.TAINT_SEED.get(), world);
+    }
+
+    public TaintColony getColony() {
+        return colony;
     }
 
     protected int getArea() {
@@ -76,12 +87,35 @@ public class EntityTaintSeed extends Monster implements ITaintedMob {
     public void readAdditionalSaveData(CompoundTag nbt) {
         super.readAdditionalSaveData(nbt);
         boost = nbt.getInt("boost");
+        if (nbt.contains("Colony")) {
+            colony.load(nbt.getCompound("Colony"));
+        }
     }
 
     @Override
     public void addAdditionalSaveData(CompoundTag nbt) {
         super.addAdditionalSaveData(nbt);
         nbt.putInt("boost", boost);
+        nbt.put("Colony", colony.save());
+    }
+
+    /** A living rib cage closes over the seed when something attacks it. */
+    @Override
+    public boolean hurt(DamageSource source, float amount) {
+        if (level() instanceof ServerLevel world && source.getEntity() != null && isGuarded(world)) {
+            playSound(SoundsTC.CLACK.get(), 1.0f, 0.6f);
+            return false;
+        }
+        return super.hurt(source, amount);
+    }
+
+    private boolean isGuarded(ServerLevel world) {
+        for (Map.Entry<BlockPos, TaintStructure> e : colony.getStructures().entrySet()) {
+            if (e.getValue() == TaintStructure.RIBCAGE && world.getBlockEntity(e.getKey()) instanceof TileTaintStructure cage) {
+                return cage.guardSeed(world);
+            }
+        }
+        return false;
     }
 
     @Override
@@ -132,10 +166,11 @@ public class EntityTaintSeed extends Monster implements ITaintedMob {
         if (!level().isClientSide) {
             if (!firstRun || tickCount % 1200 == 0) {
                 TaintHelper.removeTaintSeed(level(), blockPosition());
-                TaintHelper.addTaintSeed(level(), blockPosition());
+                TaintHelper.addTaintSeed(level(), blockPosition(), colony.getTier());
                 firstRun = true;
             }
             if (isAlive()) {
+                colony.tick((ServerLevel) level());
                 boolean tickFlag = tickCount % 20 == 0;
                 if (boost > 0 || tickFlag) {
                     float mod = (boost > 0) ? 1.0f : AuraHandler.getFluxSaturation(level(), blockPosition());

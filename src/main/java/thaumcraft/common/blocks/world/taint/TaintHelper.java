@@ -1,13 +1,13 @@
 package thaumcraft.common.blocks.world.taint;
 
-import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.CopyOnWriteArrayList;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -24,6 +24,7 @@ import thaumcraft.common.entities.monster.tainted.EntityTaintSeed;
 import thaumcraft.common.lib.utils.BlockUtils;
 import thaumcraft.common.lib.utils.EntityUtils;
 import thaumcraft.common.lib.utils.Utils;
+import thaumcraft.common.taint.TaintColony;
 import thaumcraft.common.world.aura.AuraHandler;
 
 /**
@@ -34,45 +35,60 @@ import thaumcraft.common.world.aura.AuraHandler;
  * old material (wood is the bass, rock the bass drum).
  */
 public class TaintHelper {
-    private static final ConcurrentHashMap<ResourceKey<Level>, List<BlockPos>> taintSeeds = new ConcurrentHashMap<>();
+    /** The seeds of each dimension with the tier of their infestation ({@link TaintColony}). */
+    private static final ConcurrentHashMap<ResourceKey<Level>, Map<BlockPos, Integer>> taintSeeds = new ConcurrentHashMap<>();
 
-    public static void addTaintSeed(Level world, BlockPos pos) {
-        taintSeeds.computeIfAbsent(world.dimension(), k -> new CopyOnWriteArrayList<>()).add(pos);
+    public static void addTaintSeed(Level world, BlockPos pos, int tier) {
+        taintSeeds.computeIfAbsent(world.dimension(), k -> new ConcurrentHashMap<>()).put(pos.immutable(), tier);
     }
 
     public static void removeTaintSeed(Level world, BlockPos pos) {
-        List<BlockPos> locs = taintSeeds.get(world.dimension());
-        if (locs != null && !locs.isEmpty()) {
+        Map<BlockPos, Integer> locs = taintSeeds.get(world.dimension());
+        if (locs != null) {
             locs.remove(pos);
         }
     }
 
+    public static void clear(Level world) {
+        taintSeeds.remove(world.dimension());
+    }
+
     public static boolean isNearTaintSeed(Level world, BlockPos pos) {
-        double area = Config.TAINT_SPREAD_AREA.get() * Config.TAINT_SPREAD_AREA.get();
-        List<BlockPos> locs = taintSeeds.get(world.dimension());
-        if (locs != null && !locs.isEmpty()) {
-            for (BlockPos p : locs) {
-                if (p.distSqr(pos) <= area) {
-                    if (EntityUtils.getEntitiesInRange(world, p, null, EntityTaintSeed.class, 1.0).isEmpty()) {
-                        removeTaintSeed(world, p);
-                        return false;
-                    }
-                    return true;
+        return getTier(world, pos) > 0;
+    }
+
+    /**
+     * The tier of the infestation at pos: 0 out of reach of every taint seed, otherwise 1 to 3, the highest of the
+     * seeds in range. The higher the tier of a seed, the further it reaches.
+     */
+    public static int getTier(Level world, BlockPos pos) {
+        Map<BlockPos, Integer> locs = taintSeeds.get(world.dimension());
+        int best = 0;
+        if (locs != null) {
+            for (Map.Entry<BlockPos, Integer> e : locs.entrySet()) {
+                BlockPos p = e.getKey();
+                int tier = e.getValue();
+                if (tier <= best || p.distSqr(pos) > Mth.square((double) TaintColony.range(tier))) {
+                    continue;
+                }
+                // A seed in an unloaded chunk still counts: its taint does not die because nobody is near it.
+                if (world.isLoaded(p) && EntityUtils.getEntitiesInRange(world, p, null, EntityTaintSeed.class, 1.0).isEmpty()) {
+                    locs.remove(p);
+                } else {
+                    best = tier;
                 }
             }
         }
-        return false;
+        return best;
     }
 
     public static boolean isAtTaintSeedEdge(Level world, BlockPos pos) {
-        int a = Config.TAINT_SPREAD_AREA.get();
-        double area = a * a;
-        double fringe = a * 0.8 * (a * 0.8);
-        List<BlockPos> locs = taintSeeds.get(world.dimension());
-        if (locs != null && !locs.isEmpty()) {
-            for (BlockPos p : locs) {
-                double d = p.distSqr(pos);
-                if (d < area && d > fringe) {
+        Map<BlockPos, Integer> locs = taintSeeds.get(world.dimension());
+        if (locs != null) {
+            for (Map.Entry<BlockPos, Integer> e : locs.entrySet()) {
+                double a = TaintColony.range(e.getValue());
+                double d = e.getKey().distSqr(pos);
+                if (d < a * a && d > a * 0.8 * (a * 0.8)) {
                     return true;
                 }
             }
@@ -103,10 +119,14 @@ public class TaintHelper {
             return;
         }
         float mod = 0.001f + AuraHandler.getFluxSaturation(world, pos) * 2.0f;
+        int tier = getTier(world, pos);
+        if (tier > 1) {
+            mod *= TaintColony.speed(tier);
+        }
         if (!ignore && world.random.nextFloat() > Config.TAINT_SPREAD_RATE.get() / 100.0f * mod) {
             return;
         }
-        if (isNearTaintSeed(world, pos)) {
+        if (tier > 0) {
             int xx = pos.getX() + world.random.nextInt(3) - 1;
             int yy = pos.getY() + world.random.nextInt(3) - 1;
             int zz = pos.getZ() + world.random.nextInt(3) - 1;

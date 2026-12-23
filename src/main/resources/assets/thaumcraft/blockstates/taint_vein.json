@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "thaumcraft:block/taint_vein"
+      },
+      {
+        "model": "thaumcraft:block/taint_vein",
+        "x": 90
+      },
+      {
+        "model": "thaumcraft:block/taint_vein",
+        "y": 90
+      },
+      {
+        "model": "thaumcraft:block/taint_vein",
+        "x": 90,
+        "y": 90
+      }
+    ]
+  }
+}
