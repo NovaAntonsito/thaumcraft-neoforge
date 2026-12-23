@@ -9,17 +9,21 @@ Tercer agregado del branch `sonada`. No está en Thaumcraft: es lo que daba Thau
   - Una válvula cerrada corta la red.
   - Busca como mucho 1024 tubos y frascos.
   - Nunca mueve esencia por los tubos solo: no tiene succión.
-- **Pantalla**: el mismo fondo y los mismos botones que la de logística de los gólems.
-  - Arriba están los aspectos que hay en la red, con el total de cada uno. Pasando el mouse ves cuánto hay y cuántas fiolas alcanza.
-  - El buscador filtra por nombre o por descripción del aspecto.
-  - Abajo a la izquierda dice cuántos frascos ve.
+- **Modelo**: una consola con la pantalla inclinada y tres frascos en 3D atrás.
+  - Los frascos muestran las tres esencias que más hay en la red, con su color y qué tan llenos están los frascos que las guardan. Se actualizan cada 2 segundos.
+  - Los tubitos de la base tienen relieve.
+- **Pantalla**: tres partes.
+  - Izquierda: las esencias de la red, con el total y una barra de qué tan llenos están sus frascos. El buscador filtra por nombre o descripción; clic derecho lo borra.
+  - Medio: la esencia elegida en un frasco grande, para cuántas fiolas alcanza y en cuántos frascos está.
+  - Derecha: llenar y vaciar fiolas.
+  - Si la ventana es chica, se achica entera para entrar.
 - **Llenar**:
   1. Hacé clic en un aspecto para elegirlo.
-  2. Elegí cuántas fiolas con la barra o con + y −.
+  2. Elegí cuántas fiolas con la barra, con + y −, o con **All**.
   3. Apretá **Fill**.
   - Las fiolas vacías salen de tu inventario y vuelven llenas (10 de esencia cada una).
   - Shift + Fill llena todas las que se pueda.
-- **Depositar**: el botón **Deposit** vacía en los frascos todas las fiolas llenas que tengas encima, y te devuelve las fiolas vacías. El orden para guardar es este:
+- **Depositar**: el botón **Empty all** vacía en los frascos todas las fiolas llenas que tengas encima, y te devuelve las fiolas vacías. El orden para guardar es este:
   1. los frascos que ya tienen esa esencia;
   2. los frascos vacíos con etiqueta de ese aspecto;
   3. los frascos vacíos sin etiqueta.
@@ -35,17 +39,17 @@ Tercer agregado del branch `sonada`. No está en Thaumcraft: es lo que daba Thau
 
 ## Assets
 
-No hay assets nuevos. El frente del bloque es la tapa del dióptra y los costados son los del auxiliar del fundidor. La pantalla usa `gui_logistics.png` y `gui_base.png`.
+- `models/block/essentia_terminal.json` y `models/item/essentia_terminal.json`: la consola. El del ítem trae las esencias pintadas; en el bloque las dibuja `TileEssentiaTerminalRenderer`.
+- `gui_essentia_terminal.png`: la arma `tools/gen_terminal_gui.py` con texturas del mod.
 
 ## Para tener en cuenta
 
 - Solo cuenta los frascos de esencia comunes y los del vacío. El frasco con cerebro no, porque guarda experiencia.
 - Los totales se actualizan dos veces por segundo.
-- Compila, pero no lo probé en el juego.
 
 ## Archivos
 
-- **Bloque y tile**: `BlockEssentiaTerminal` y `TileEssentiaTerminal`. La búsqueda por la red está en `findJars`.
+- **Bloque y tile**: `BlockEssentiaTerminal`, `TileEssentiaTerminal` y `TileEssentiaTerminalRenderer`. La búsqueda por la red está en `findJars`.
 - **Pantalla**: `ContainerEssentiaTerminal` (los botones llenar y depositar) y `GuiEssentiaTerminal`.
 - **Registros**: `ConfigBlocks`, `TCBlockEntities`, `TCMenus` y `ThaumcraftClient`.
 - **Datos**:
@@ -54,12 +58,12 @@ No hay assets nuevos. El frente del bloque es la tapa del dióptra y los costado
   - tag de pico;
   - receta `arcane/essentia_terminal.json`;
   - la entrada en `research/alchemy.json`;
-  - los textos en `en_us.json`.
+  - los textos en `en_us.json` y `es_es.json`.
 
 ## Cómo probarlo
 
 1. Poné dos frascos con esencia, un tubo encima de cada uno y conectalos con tubos hasta la terminal.
 2. Abrila: aparecen los dos aspectos con su cantidad.
 3. Llevá fiolas vacías, elegí un aspecto y apretá Fill.
-4. Apretá Deposit: las fiolas llenas vuelven a los frascos.
+4. Apretá Empty all: las fiolas llenas vuelven a los frascos.
 5. Cerrá una válvula del medio: la terminal deja de ver los frascos del otro lado.

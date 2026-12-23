@@ -4,6 +4,8 @@ import java.util.List;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -40,6 +42,8 @@ public class ContainerEssentiaTerminal extends AbstractContainerMenu {
     private final Player player;
     /** Totals per aspect in ORDER; each goes over the network as two 15-bit halves. */
     public final int[] amounts = new int[ORDER.size()];
+    /** How many jars hold each aspect, in ORDER. */
+    public final int[] jars = new int[ORDER.size()];
     public final DataSlot jarCount = DataSlot.standalone();
     private int ticks;
 
@@ -77,6 +81,9 @@ public class ContainerEssentiaTerminal extends AbstractContainerMenu {
                 }
             });
         }
+        for (int i = 0; i < jars.length; i++) {
+            addDataSlot(DataSlot.shared(jars, i));
+        }
         addDataSlot(jarCount);
         if (!level.isClientSide) refresh();
     }
@@ -86,14 +93,17 @@ public class ContainerEssentiaTerminal extends AbstractContainerMenu {
     }
 
     private void refresh() {
-        List<TileJarFillable> jars = jars();
+        List<TileJarFillable> found = jars();
         java.util.Arrays.fill(amounts, 0);
-        for (TileJarFillable jar : jars) {
+        java.util.Arrays.fill(jars, 0);
+        for (TileJarFillable jar : found) {
             if (jar.aspect != null && jar.amount > 0) {
-                amounts[ORDER.indexOf(jar.aspect)] += jar.amount;
+                int i = ORDER.indexOf(jar.aspect);
+                amounts[i] += jar.amount;
+                jars[i]++;
             }
         }
-        jarCount.set(jars.size());
+        jarCount.set(found.size());
     }
 
     @Override
@@ -115,8 +125,18 @@ public class ContainerEssentiaTerminal extends AbstractContainerMenu {
         if (done) {
             level.playSound(null, pos, SoundsTC.BUBBLE.get(), SoundSource.BLOCKS, 0.2f, 1.0f + level.random.nextFloat() * 0.4f);
             refresh();
+            syncInventory();
         }
         return true;
+    }
+
+    /** There are no slots here to carry the phials that changed to the client, so the inventory is sent directly. */
+    private void syncInventory() {
+        if (!(player instanceof ServerPlayer sp)) return;
+        Inventory inv = sp.getInventory();
+        for (int i = 0; i < inv.getContainerSize(); i++) {
+            sp.connection.send(new ClientboundContainerSetSlotPacket(ClientboundContainerSetSlotPacket.PLAYER_INVENTORY, 0, i, inv.getItem(i).copy()));
+        }
     }
 
     private static boolean isEmptyPhial(ItemStack stack) {
