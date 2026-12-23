@@ -8,17 +8,19 @@ import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import thaumcraft.api.aspects.Aspect;
 
 /**
  * A boon that lasts one expedition. Every pick adds its attribute boosts and caster bonuses again; a unique perk
  * (one that does something rather than adding numbers, see {@link PerkEffects}) is only offered while not held.
  * Cursed perks pay for a big bonus with a drawback.
  *
+ * @param aspect      whose symbol stands for the perk on screen
  * @param visDiscount percentage points off the vis cost of casting (negative costs more)
  * @param power       added to the power multiplier of foci
  * @param cooldown    taken off the cooldown multiplier of casting (negative is slower)
  */
-public record Perk(String id, Category category, List<Boost> boosts, int visDiscount, float power, float cooldown,
+public record Perk(String id, Category category, Aspect aspect, List<Boost> boosts, int visDiscount, float power, float cooldown,
                    boolean unique) {
 
     public enum Category {
@@ -48,22 +50,24 @@ public record Perk(String id, Category category, List<Boost> boosts, int visDisc
         return Component.translatable("voidexpeditions.perk." + id + ".desc");
     }
 
-    public static Builder builder(String id, Category category) {
-        return new Builder(id, category);
+    public static Builder builder(String id, Category category, Aspect aspect) {
+        return new Builder(id, category, aspect);
     }
 
     public static final class Builder {
         private final String id;
         private final Category category;
+        private final Aspect aspect;
         private final List<Boost> boosts = new ArrayList<>();
         private int visDiscount;
         private float power;
         private float cooldown;
         private boolean unique;
 
-        private Builder(String id, Category category) {
+        private Builder(String id, Category category, Aspect aspect) {
             this.id = id;
             this.category = category;
+            this.aspect = aspect;
         }
 
         public Builder boost(Holder<Attribute> attribute, AttributeModifier.Operation operation, double amount) {
@@ -96,7 +100,7 @@ public record Perk(String id, Category category, List<Boost> boosts, int visDisc
         }
 
         public Perk build() {
-            return new Perk(id, category, List.copyOf(boosts), visDiscount, power, cooldown, unique);
+            return new Perk(id, category, aspect, List.copyOf(boosts), visDiscount, power, cooldown, unique);
         }
     }
 }
