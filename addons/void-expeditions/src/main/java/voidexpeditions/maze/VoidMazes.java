@@ -48,10 +48,10 @@ public final class VoidMazes {
     public static void layOut(int cx, int cz, int size, Difficulty difficulty, int encounter, int length, long seed) {
         new MazeThread(cx + PLAN, cz, size, size, seed).run();
         // From 1 (barely cracked) to 100: with how far the run is, and a little with its difficulty.
-        float progress = length <= 1 ? 1.0f : (encounter - 1) / (float) (length - 1);
+        float progress = VoidStyle.progress(encounter, length);
         int ruin = Math.min(100, 25 + Math.round(55 * progress) + 10 * difficulty.ordinal());
         MazeHandler.putToHashMapRaw(new CellLoc(cx + PLAN, cz + RUIN_OFFSET), (short) ruin);
-        MazeHandler.putToHashMapRaw(new CellLoc(cx + PLAN, cz + STYLE_OFFSET), (short) (VoidStyle.at(progress).ordinal() + 1));
+        MazeHandler.putToHashMapRaw(new CellLoc(cx + PLAN, cz + STYLE_OFFSET), (short) (VoidStyle.at(encounter, length).ordinal() + 1));
         for (int a = -size; a <= size; a++) {
             for (int b = -size; b <= size; b++) {
                 Cell c = cell(cx + a, cz + b);
@@ -101,12 +101,43 @@ public final class VoidMazes {
         return new BlockPos(cx * 16 + CELL / 2, VoidMazeBuilder.FLOOR + 1, cz * 16 + CELL / 2);
     }
 
+    /** The middle chunk of the labyrinth a chunk is part of. */
+    private static int middleX(int chunkX) {
+        return ExpeditionDim.START + Math.round((chunkX - ExpeditionDim.START) / (float) ExpeditionDim.SPACING) * ExpeditionDim.SPACING;
+    }
+
+    private static int middleZ(int chunkZ) {
+        return Math.round(chunkZ / (float) ExpeditionDim.SPACING) * ExpeditionDim.SPACING;
+    }
+
+    /** The middle of the boss arena of the labyrinth this block is part of, on its floor; null if it has none. */
+    @Nullable
+    public static BlockPos arena(BlockPos pos) {
+        int cx = middleX(pos.getX() >> 4);
+        int cz = middleZ(pos.getZ() >> 4);
+        for (int a = -RUIN_OFFSET + 1; a < RUIN_OFFSET; a++) {
+            for (int b = -RUIN_OFFSET + 1; b < RUIN_OFFSET; b++) {
+                Cell c = cell(cx + a, cz + b);
+                // The first of its four cells is the north-western one.
+                if (c != null && c.feature == BOSS) {
+                    return new BlockPos(cx * 16 + (a + 1) * CELL, VoidMazeBuilder.FLOOR + 1, cz * 16 + (b + 1) * CELL);
+                }
+            }
+        }
+        return null;
+    }
+
+    /** The portal of the labyrinth this block is part of. */
+    public static BlockPos portalNear(BlockPos pos) {
+        return portal(middleX(pos.getX() >> 4), middleZ(pos.getZ() >> 4));
+    }
+
     /** Builds a chunk of an expedition labyrinth; false if its labyrinth is one of the old, small ones. */
     public static boolean generate(WorldGenLevel level, RandomSource random, int chunkX, int chunkZ) {
         // The plans' own place in the map is not built.
         if (chunkX >= ExpeditionDim.START + PLAN / 2) return true;
-        int cx = ExpeditionDim.START + Math.round((chunkX - ExpeditionDim.START) / (float) ExpeditionDim.SPACING) * ExpeditionDim.SPACING;
-        int cz = Math.round(chunkZ / (float) ExpeditionDim.SPACING) * ExpeditionDim.SPACING;
+        int cx = middleX(chunkX);
+        int cz = middleZ(chunkZ);
         short ruin = MazeHandler.getFromHashMapRaw(new CellLoc(cx + PLAN, cz + RUIN_OFFSET));
         if (ruin <= 0) return false;
         int style = MazeHandler.getFromHashMapRaw(new CellLoc(cx + PLAN, cz + STYLE_OFFSET));

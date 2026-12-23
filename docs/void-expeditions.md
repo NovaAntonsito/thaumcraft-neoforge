@@ -83,7 +83,12 @@ El plano lo dibuja el generador de Thaumcraft, pero lo construye el addon (`void
 - El jefe pelea bajo un ojo enorme. El piso de su arena y el de la sala del portal siguen siendo de piedra, para que ahí no aparezcan criaturas.
 - Bloques nuevos: carne del vacío, carne del vacío con venas, hueso del vacío y nódulo del vacío, que da luz. Texturas: `addons/void-expeditions/tools/gen_living_blocks.py`.
 
-**Próxima etapa:** las Islas a la deriva para el final.
+**Islas a la deriva:** al final de la corrida (desde el 80 %) el laberinto ya se desarmó.
+
+- Con 3 o 5 encuentros, es el último; con 7, los dos últimos.
+- Mismo recorrido, sin paredes ni techo: islas y puentes con arcos rotos, columnas en ruinas e islotes alrededor. El jefe pelea bajo un agujero negro.
+- Caerse devuelve al último bloque firme que se pisó, con 5 de daño que ignora la armadura. Si se cae un jefe, vuelve al centro de su arena (`VoidFalls`).
+- El cielo de nubes y estrellas lo dibuja `VoidSky` con el shader `void_sky`, solo en este estilo, que también aleja la niebla.
 
 ## Tienda (Terminal, con Fragmentos del Vacío)
 
