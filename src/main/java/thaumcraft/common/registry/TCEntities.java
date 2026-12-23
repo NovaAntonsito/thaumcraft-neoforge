@@ -201,6 +201,17 @@ public final class TCEntities {
             () -> EntityType.Builder.<thaumcraft.common.entities.monster.boss.EntityEldritchGolem>of(thaumcraft.common.entities.monster.boss.EntityEldritchGolem::new, MobCategory.MONSTER)
                     .sized(1.75f, 3.5f).eyeHeight(3.0f).fireImmune().clientTrackingRange(4).updateInterval(3).build("eldritch_golem"));
 
+    // Tainted hosts: vanilla mobs the taint has torn open. They come from converting the original (TaintedHosts).
+    public static final Supplier<EntityType<thaumcraft.common.entities.monster.tainted.host.EntityTaintedZombie>> TAINTED_ZOMBIE = ENTITY_TYPES.register("tainted_zombie",
+            () -> EntityType.Builder.<thaumcraft.common.entities.monster.tainted.host.EntityTaintedZombie>of(thaumcraft.common.entities.monster.tainted.host.EntityTaintedZombie::new, MobCategory.MONSTER)
+                    .sized(0.6f, 1.95f).eyeHeight(1.74f).passengerAttachments(2.0125f).ridingOffset(-0.7f).clientTrackingRange(8).build("tainted_zombie"));
+    public static final Supplier<EntityType<thaumcraft.common.entities.monster.tainted.host.EntityTaintedSilverfish>> TAINTED_SILVERFISH = ENTITY_TYPES.register("tainted_silverfish",
+            () -> EntityType.Builder.<thaumcraft.common.entities.monster.tainted.host.EntityTaintedSilverfish>of(thaumcraft.common.entities.monster.tainted.host.EntityTaintedSilverfish::new, MobCategory.MONSTER)
+                    .sized(0.6f, 0.45f).eyeHeight(0.2f).clientTrackingRange(8).build("tainted_silverfish"));
+    public static final Supplier<EntityType<thaumcraft.common.entities.monster.tainted.host.EntityTaintedSpider>> TAINTED_SPIDER = ENTITY_TYPES.register("tainted_spider",
+            () -> EntityType.Builder.<thaumcraft.common.entities.monster.tainted.host.EntityTaintedSpider>of(thaumcraft.common.entities.monster.tainted.host.EntityTaintedSpider::new, MobCategory.MONSTER)
+                    .sized(1.4f, 0.9f).eyeHeight(0.65f).clientTrackingRange(8).build("tainted_spider"));
+
     /** Attributes of the living entities above. */
     public static void registerAttributes(net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent event) {
         event.put(GOLEM.get(), thaumcraft.common.golems.EntityThaumcraftGolem.createAttributes().build());
@@ -229,6 +240,9 @@ public final class TCEntities {
         event.put(CULTIST_LEADER.get(), thaumcraft.common.entities.monster.boss.EntityCultistLeader.createAttributes().build());
         event.put(ELDRITCH_WARDEN.get(), thaumcraft.common.entities.monster.boss.EntityEldritchWarden.createAttributes().build());
         event.put(ELDRITCH_GOLEM.get(), thaumcraft.common.entities.monster.boss.EntityEldritchGolem.createAttributes().build());
+        event.put(TAINTED_ZOMBIE.get(), thaumcraft.common.entities.monster.tainted.host.EntityTaintedZombie.createAttributes().build());
+        event.put(TAINTED_SILVERFISH.get(), thaumcraft.common.entities.monster.tainted.host.EntityTaintedSilverfish.createAttributes().build());
+        event.put(TAINTED_SPIDER.get(), thaumcraft.common.entities.monster.tainted.host.EntityTaintedSpider.createAttributes().build());
     }
 
     /** Where the mobs that spawn on their own may appear (getCanSpawnHere of the original). */

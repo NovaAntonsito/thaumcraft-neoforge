@@ -2450,5 +2450,12 @@
   "research.VOIDPAGE4.title": "Página de diario IV",
   "research.VOIDPAGE4.stage.1": "",
   "research.VOIDPAGE5.title": "Página de diario V",
-  "research.VOIDPAGE5.stage.1": ""
+  "research.VOIDPAGE5.stage.1": "",
+  "entity.thaumcraft.tainted_zombie": "Zombie partido",
+  "entity.thaumcraft.tainted_silverfish": "Lepisma ciempiés",
+  "entity.thaumcraft.tainted_spider": "Araña con brazos",
+  "item.thaumcraft.tainted_zombie_spawn_egg": "Huevo generador de zombie partido",
+  "item.thaumcraft.tainted_silverfish_spawn_egg": "Huevo generador de lepisma ciempiés",
+  "item.thaumcraft.tainted_spider_spawn_egg": "Huevo generador de araña con brazos",
+  "effect.thaumcraft.taint_hold": "Atrapado por el Taint"
 }

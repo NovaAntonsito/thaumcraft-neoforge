@@ -138,12 +138,16 @@ neoForge {
         }
     }
 
+    addModdingDependenciesTo(sourceSets.test)
+
     mods {
         // define mod <-> source bindings
         // these are used to tell the game which sources are for which mod
         // multi mod projects should define one per mod
         "${mod_id}" {
             sourceSet(sourceSets.main)
+            // The game tests (src/test) run with the mod but do not go into its jar.
+            sourceSet(sourceSets.test)
         }
     }
 }
@@ -154,6 +158,11 @@ neoForge {
 // "optional", meaning it will not be pulled by dependents of this mod.
 configurations {
     runtimeClasspath.extendsFrom localRuntime
+}
+
+// src/test only holds game tests, which run in the game (runGameTestServer): there is no JUnit test to find.
+tasks.named('test') {
+    failOnNoDiscoveredTests = false
 }
 
 dependencies {
