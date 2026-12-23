@@ -13,11 +13,16 @@ import thaumcraft.common.registry.TCMenus;
 import thaumcraft.common.tiles.crafting.TileFocalManipulator;
 
 /**
- * Port of ContainerFocalManipulator: the focus slot and the player inventory, laid out sideways on the left of the
- * GUI (three columns of nine, and the hotbar as a 3x3 block).
+ * Port of ContainerFocalManipulator: the focus slot and the player inventory, which the GUI shows in place of the
+ * spell while its backpack is open.
  */
 public class ContainerFocalManipulator extends AbstractContainerMenu {
+    private static final int INVENTORY_X = 141;
+    private static final int INVENTORY_Y = 96;
+
     private final TileFocalManipulator table;
+    /** Client side: whether the GUI has the backpack open. */
+    public boolean showInventory = true;
 
     /** Client side: the manipulator position comes from the open packet. */
     public ContainerFocalManipulator(int id, Inventory inventory, RegistryFriendlyByteBuf buf) {
@@ -28,7 +33,7 @@ public class ContainerFocalManipulator extends AbstractContainerMenu {
         super(TCMenus.FOCAL_MANIPULATOR.get(), id);
         table = tileEntity;
         // SlotFocus
-        addSlot(new Slot(tileEntity, 0, 31, 191) {
+        addSlot(new Slot(tileEntity, 0, 18, 18) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return stack.getItem() instanceof ItemFocus;
@@ -41,13 +46,22 @@ public class ContainerFocalManipulator extends AbstractContainerMenu {
         });
         for (int i = 0; i < 3; ++i) {
             for (int j = 0; j < 9; ++j) {
-                addSlot(new Slot(inventoryPlayer, j + i * 9 + 9, i * 18 - 62, 64 + j * 18));
+                addSlot(new InventorySlot(inventoryPlayer, j + i * 9 + 9, INVENTORY_X + j * 18, INVENTORY_Y + i * 18));
             }
         }
-        for (int i = 0; i < 3; ++i) {
-            for (int j = 0; j < 3; ++j) {
-                addSlot(new Slot(inventoryPlayer, i + j * 3, i * 18 - 62, j * 18 + 7));
-            }
+        for (int i = 0; i < 9; ++i) {
+            addSlot(new InventorySlot(inventoryPlayer, i, INVENTORY_X + i * 18, INVENTORY_Y + 60));
+        }
+    }
+
+    private class InventorySlot extends Slot {
+        InventorySlot(Inventory inventory, int index, int x, int y) {
+            super(inventory, index, x, y);
+        }
+
+        @Override
+        public boolean isActive() {
+            return showInventory;
         }
     }
 
