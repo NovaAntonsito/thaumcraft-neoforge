@@ -13,6 +13,8 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.phys.Vec3;
+import thaumcraft.api.entities.ITaintedMob;
+import thaumcraft.common.entities.monster.tainted.host.TaintedHosts;
 import thaumcraft.common.lib.utils.EntityUtils;
 import thaumcraft.common.registry.TCEntities;
 
@@ -70,15 +72,19 @@ public final class TaintBrood {
         mob.setYHeadRot(yaw);
         mob.finalizeSpawn(world, world.getCurrentDifficultyAt(mob.blockPosition()), MobSpawnType.MOB_SUMMONED, null);
         // After finalizeSpawn, which sets the health and the equipment.
-        EntityUtils.makeTainted(mob);
+        // A tainted host has its own strength already.
+        if (!(mob instanceof ITaintedMob)) {
+            EntityUtils.makeTainted(mob);
+        }
         if (mob.isRemoved()) return null;
         mob.getPersistentData().putInt(TIER_TAG, tier);
         return world.addFreshEntity(mob) ? mob : null;
     }
 
-    /** The tainted form of a mob. For now the mob itself, which {@link EntityUtils#makeTainted} marks. */
+    /** The tainted host of a mob, if it has one at that tier; otherwise the mob itself, which makeTainted marks. */
     @Nullable
     public static Mob create(ServerLevel world, EntityType<? extends Mob> type, int tier) {
-        return type.create(world);
+        Mob host = TaintedHosts.create(world, type, tier);
+        return host != null ? host : type.create(world);
     }
 }

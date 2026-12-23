@@ -29,6 +29,8 @@ import thaumcraft.common.entities.monster.tainted.host.TaintedHosts;
 import thaumcraft.common.lib.utils.EntityUtils;
 import thaumcraft.common.registry.TCEntities;
 import thaumcraft.common.registry.TCMobEffects;
+import thaumcraft.common.taint.TaintBrood;
+import thaumcraft.common.taint.TaintColony;
 
 /** Game tests of the tainted hosts: ./gradlew runGameTestServer */
 @GameTestHolder(Thaumcraft.MODID)
@@ -130,10 +132,33 @@ public class TaintedHostTests {
         });
     }
 
+    /** What the taint structures bring comes out as a host if the mob has one, and as the old tainted mob if not. */
+    @GameTest(template = ARENA, batch = "taint_near", timeoutTicks = 60)
+    public static void theBroodIsMadeOfHosts(GameTestHelper helper) {
+        withSeed(helper, () -> {
+            int hosts = 0;
+            int others = 0;
+            for (int i = 0; i < 40; i++) {
+                Mob mob = TaintBrood.crawlOut(helper.getLevel(), helper.absolutePos(new BlockPos(5, 2, 5)));
+                helper.assertTrue(mob != null && mob.isAlive() && mob.getPersistentData().getInt(TaintBrood.TIER_TAG) == 1, "a mob of tier 1 must come out");
+                helper.assertTrue(TaintColony.isRoaming(mob), mob.getType() + " must count for the cap");
+                if (mob instanceof EntityTaintedSilverfish) {
+                    hosts++;
+                    helper.assertTrue(mob.getMaxHealth() == 10.0f, "a host keeps its own health, not " + mob.getMaxHealth());
+                } else {
+                    others++;
+                    helper.assertTrue(mob.getType() == EntityType.ENDERMITE && EntityUtils.getChampionMod(mob) == 13, mob.getType() + " must be a marked endermite");
+                }
+                mob.discard();
+            }
+            helper.assertTrue(hosts > 0 && others > 0, hosts + " hosts and " + others + " others of 40");
+        });
+    }
+
     private static void spawnSeed(GameTestHelper helper) {
         EntityTaintSeed seed = helper.spawn(TCEntities.TAINT_SEED.get(), new BlockPos(12, 2, 12));
         seed.setNoAi(true);
-        thaumcraft.common.blocks.world.taint.TaintHelper.addTaintSeed(helper.getLevel(), seed.blockPosition());
+        thaumcraft.common.blocks.world.taint.TaintHelper.addTaintSeed(helper.getLevel(), seed.blockPosition(), 1);
     }
 
     private static void withSeed(GameTestHelper helper, Runnable test) {

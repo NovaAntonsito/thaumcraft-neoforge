@@ -29,7 +29,7 @@ Cada una es un plano de bloques de taint (`TaintStructure`) con un núcleo que b
 |---|---|---|
 | Raíz sorbedora (`siphon`) | 1 | Chupa vis del chunk vecino que más tiene y la devuelve como flux. Si hay un cristal de vis cerca crece encima y se lo come. |
 | Mortero de esporas (`mortar`) | 1 | Tira 5 esporas a terreno sano, a entre 8 y 24 bloques. No infecta madera ni nada construido. A veces sale una lepisma o un endermite. |
-| Vientre incubador (`womb`) | 2 | Pare mobs infestados del tier de la zona, con jugadores cerca. |
+| Vientre incubador (`womb`) | 2 | Pare mobs infestados del tier de la zona, con jugadores cerca. Zombi, araña y lepisma nacen ya transformados. |
 | Ojo vigía (`watcher`) | 2 | Ve jugadores a 24 bloques (32 en tier 3), alerta a los mobs, marca el piso y 1,4 s después saca tentáculos. |
 | Costillar guardián (`ribcage`) | 3 | Se cierra 5 s cuando atacan a la semilla y frena el daño. Después queda abierto 5 s. |
 | Fuelle de miasma (`bellows`) | 3 | Reparte flux por los chunks de alrededor y envenena a quien esté a menos de 11 bloques. |
