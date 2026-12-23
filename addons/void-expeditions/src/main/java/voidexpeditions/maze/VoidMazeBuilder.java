@@ -39,7 +39,8 @@ import voidexpeditions.registry.VEBlocks;
  * Builds the labyrinths of the expeditions, a chunk at a time: vaulted passages nine blocks wide, eight-sided rooms and
  * a domed arena, all torn open by breaches where the void shows. The more ruined the labyrinth, the more breaches and
  * the larger. In the {@link VoidStyle#LIVING living} ones the walls swell, most of the stone is flesh held up by ribs,
- * and an eye watches the arena.
+ * and an eye watches the arena. The {@link VoidStyle#DRIFTING drifting} ones have lost their walls: the same way through,
+ * on islands and bridges in the open void, with a black hole over the arena.
  * <p>
  * Every block is worked out from its position alone: {@link #inside} says how far it is from the space inside the
  * labyrinth and {@link #breach} from the nearest breach, so chunks fit together whatever order they are made in.
@@ -47,9 +48,7 @@ import voidexpeditions.registry.VEBlocks;
 final class VoidMazeBuilder {
     /** The top layer of the floor, as in Thaumcraft's boss rooms, whose bosses are placed by it. */
     static final int FLOOR = 51;
-    private static final int MIN_Y = 46;
     private static final int MAX_Y = 88;
-    private static final int HEIGHT = MAX_Y - MIN_Y + 1;
     /** How thick the walls are. */
     private static final float WALL = 1.9f;
     private static final float PASSAGE = 4.6f;
@@ -57,6 +56,8 @@ final class VoidMazeBuilder {
     private static final float ARENA = 22.0f;
     /** The arena's door, across the passage of its cell at this distance from the cell's middle. */
     private static final int DOOR = 8;
+    /** The middle of the black hole over a drifting arena. */
+    private static final double HOLE_Y = FLOOR + 27.0;
     private static final int SIDE = 20;
     private static final int HALF = VoidMazes.CELL / 2;
 
@@ -76,6 +77,7 @@ final class VoidMazeBuilder {
     private static final byte FLESH = 12;
     private static final byte BONE = 13;
     private static final byte NODULE = 14;
+    private static final byte HOLE = 15;
 
     /** The eye in the arena's vault: how high its middle is over the floor, and its size. */
     private static final double EYE_HEIGHT = 17.0;
@@ -91,6 +93,10 @@ final class VoidMazeBuilder {
     private final int cz;
     private final float ruin;
     private final boolean living;
+    private final boolean drifting;
+    /** The lowest layer built and how many there are: the islands hang well below the floor. */
+    private final int minY;
+    private final int height;
     private final long seed;
     private final BlockPos.MutableBlockPos mpos = new BlockPos.MutableBlockPos();
 
@@ -101,6 +107,9 @@ final class VoidMazeBuilder {
         this.cz = cz;
         this.ruin = ruin;
         this.living = style == VoidStyle.LIVING;
+        this.drifting = style == VoidStyle.DRIFTING;
+        this.minY = drifting ? 32 : 46;
+        this.height = MAX_Y - minY + 1;
         this.seed = level.getSeed() ^ (cx * 341873128712L + cz * 132897987541L);
     }
 
@@ -150,7 +159,8 @@ final class VoidMazeBuilder {
         for (int a = 0; a < 3; a++) {
             for (int b = 0; b < 3; b++) {
                 near[a][b] = place(cellX + a - 1, cellZ + b - 1);
-                if (near[a][b] != null) addBreaches(near[a][b], breaches);
+                if (drifting) addIslets(cellX + a - 1, cellZ + b - 1, near[a][b], breaches);
+                else if (near[a][b] != null) addBreaches(near[a][b], breaches);
             }
         }
         // Flesh closes over half of them.
@@ -158,19 +168,20 @@ final class VoidMazeBuilder {
         breaches.removeIf(b -> b.x < x0 - 14 || b.x > x0 + 30 || b.z < z0 - 14 || b.z > z0 + 30);
 
         // The chunk and two blocks around it: one for the void behind the walls, and one for that void's neighbours.
-        byte[] blocks = new byte[SIDE * SIDE * HEIGHT];
+        byte[] blocks = new byte[SIDE * SIDE * height];
         for (int x = -2; x < 18; x++) {
             for (int z = -2; z < 18; z++) {
                 int wx = x0 + x;
                 int wz = z0 + z;
                 Place p = near[1 + Math.floorDiv(wx - cx * 16, VoidMazes.CELL) - (cellX - cx)]
                         [1 + Math.floorDiv(wz - cz * 16, VoidMazes.CELL) - (cellZ - cz)];
-                for (int y = 0; y < HEIGHT; y++) {
-                    blocks[index(x, y, z)] = blockAt(p, breaches, wx, y + MIN_Y, wz);
+                for (int y = 0; y < height; y++) {
+                    blocks[index(x, y, z)] = drifting ? adrift(p, breaches, wx, y + minY, wz)
+                            : blockAt(p, breaches, wx, y + minY, wz);
                 }
             }
         }
-        for (int y = 1; y < HEIGHT - 1; y++) {
+        for (int y = 1; y < height - 1 && !drifting; y++) {
             for (int x = -1; x < 17; x++) {
                 for (int z = -1; z < 17; z++) {
                     if (blocks[index(x, y, z)] == OUTSIDE && besideLabyrinth(blocks, x, y, z)) blocks[index(x, y, z)] = NOTHING;
@@ -179,7 +190,7 @@ final class VoidMazeBuilder {
         }
 
         Place here = near[1][1];
-        for (int y = 1; y < HEIGHT - 1; y++) {
+        for (int y = 1; y < height - 1; y++) {
             for (int x = 0; x < 16; x++) {
                 for (int z = 0; z < 16; z++) {
                     byte b = blocks[index(x, y, z)];
@@ -189,7 +200,7 @@ final class VoidMazeBuilder {
         }
         if (here != null) furnish(here, blocks, chunkX, chunkZ);
         for (Breach b : breaches) {
-            if (Mth.floor(b.x) >> 4 == chunkX && Mth.floor(b.z) >> 4 == chunkZ) scatter(b);
+            if (Mth.floor(b.x) >> 4 == chunkX && Mth.floor(b.z) >> 4 == chunkZ && (!drifting || b.seed % 3 == 0)) scatter(b);
         }
     }
 
@@ -509,6 +520,118 @@ final class VoidMazeBuilder {
         return AIR;
     }
 
+    // ---- The drifting labyrinths
+
+    /** Pieces of the labyrinth floating around it, by cell; none are needed far from its ways. */
+    private void addIslets(int cellX, int cellZ, Place p, List<Breach> out) {
+        boolean beside = p != null;
+        for (int a = -1; a <= 1 && !beside; a++) {
+            for (int b = -1; b <= 1 && !beside; b++) beside = VoidMazes.cell(cellX + a, cellZ + b) != null;
+        }
+        if (!beside) return;
+        RandomSource r = RandomSource.create(seed ^ (cellX * 0x9E3779B97F4A7C15L + cellZ * 0xC2B2AE3D27D4EB4FL));
+        double x0 = cx * 16 + (cellX - cx) * (double) VoidMazes.CELL;
+        double z0 = cz * 16 + (cellZ - cz) * (double) VoidMazes.CELL;
+        for (int i = 0; i < 5; i++) {
+            Breach islet = new Breach(x0 + r.nextDouble() * VoidMazes.CELL, FLOOR - 11 + r.nextInt(33), z0 + r.nextDouble() * VoidMazes.CELL,
+                    1.6f + 2.6f * r.nextFloat(), r.nextLong());
+            if (edge(p, islet.x, islet.z) > islet.radius + 3.0f) out.add(islet);
+        }
+    }
+
+    /** How far a point is from the edge of the ways through the labyrinth, seen from above: below 0 on them. */
+    private float edge(Place p, double x, double z) {
+        return walls(p, x, FLOOR + 1.5, z);
+    }
+
+    private byte adrift(Place p, List<Breach> islets, int bx, int by, int bz) {
+        double x = bx + 0.5;
+        double y = by + 0.5;
+        double z = bz + 0.5;
+        float edge = edge(p, x, z);
+        if (edge > 3.5f) {
+            if (breach(islets, x, y, z) >= 0.0f) return AIR;
+            float kind = VoidNoise.hash(bx, by, bz, seed + 30);
+            return kind < 0.55f ? ROCK : kind < 0.8f ? STONE : CRACKED;
+        }
+        boolean arch = rib(p, x, z);
+        boolean ground = edge < -0.7f + 1.2f * VoidNoise.smooth(x * 0.22, 0.0, z * 0.22, seed + 31) || arch && edge < 0.6f || walked(p, x, z);
+        if (by <= FLOOR) return ground ? island(p, x, z, edge, bx, by, bz) : AIR;
+        if (p.boss()) {
+            byte hole = blackHole(x - p.arenaX(), y - HOLE_Y, z - p.arenaZ());
+            if (hole != AIR) return hole;
+        }
+        float wall = walls(p, x, y, z);
+        if (wall < 0.0f) {
+            byte door = doorAt(p, bx, by, bz);
+            if (door != AIR) return door;
+        }
+        if (!ground) {
+            // The top of an arch leans out over nothing.
+            if (!arch) return AIR;
+        }
+        if (arch && Math.abs(wall) < 0.65f && archStands(p, x, y, z)
+                || ruin(p, bx, by, bz) || p.boss() && by == FLOOR + 1 && edge > -2.0f && edge < -0.9f
+                && VoidNoise.smooth(x * 0.3, 0.0, z * 0.3, seed + 32) > -0.35f) {
+            float kind = VoidNoise.hash(bx, by, bz, seed + 30);
+            return kind < 0.2f ? CRACKED : p.boss() ? ROCK : STONE;
+        }
+        return AIR;
+    }
+
+    /** The ground of an island: deeper the further from its edge, and rough underneath. */
+    private byte island(Place p, double x, double z, float edge, int bx, int by, int bz) {
+        int down = FLOOR - by;
+        double deep = 1.3 + 2.0 * Math.pow(Math.max(0.0f, -edge), 0.72) * (0.8 + 0.5 * VoidNoise.smooth(x * 0.3, 0.0, z * 0.3, seed + 33));
+        if (down > deep) return AIR;
+        float kind = VoidNoise.hash(bx, by, bz, seed + 30);
+        if (down > 0) return kind < (down > deep - 1.0 ? 0.4f : 0.08f) ? CRACKED : down > 2 ? ROCK : STONE;
+        if (kind < (edge > -1.5f ? 0.4f : 0.05f)) return CRACKED;
+        return switch (p.cell.feature) {
+            case VoidMazes.NEST, VoidMazes.CRUST -> CRUST;
+            default -> p.boss() || p.cell.feature == VoidMazes.PORTAL ? NO_SPAWN : STONE;
+        };
+    }
+
+    /** Whether an arch still stands at a point: a few are whole, and of the others each leg is broken at its own height. */
+    private boolean archStands(Place p, double x, double y, double z) {
+        double u = x - p.midX - 0.5;
+        double w = z - p.midZ - 0.5;
+        for (Direction d : Direction.Plane.HORIZONTAL) {
+            double along = u * d.getStepX() + w * d.getStepZ();
+            if (!p.open(d) || along < 8.0) continue;
+            if (VoidNoise.hash(p.cellX, 40 + d.ordinal(), p.cellZ, seed) < 0.35f) return true;
+            int leg = across(p, d, u, w, along) < 0.0 ? 50 : 60;
+            return y - FLOOR - 1 < 1.5 + 6.5 * VoidNoise.hash(p.cellX, leg + d.ordinal(), p.cellZ, seed);
+        }
+        return false;
+    }
+
+    /** The stumps of pillars around rooms and the arena. */
+    private boolean ruin(Place p, int bx, int by, int bz) {
+        if (!p.boss() && !p.room()) return false;
+        int n = p.boss() ? 16 : 8;
+        double midX = p.boss() ? p.arenaX() : p.midX + 0.5;
+        double midZ = p.boss() ? p.arenaZ() : p.midZ + 0.5;
+        double reach = p.boss() ? 19.0 : 8.8;
+        double step = Math.PI * 2.0 / n;
+        int i = Math.floorMod(Mth.floor(Math.atan2(bz + 0.5 - midZ, bx + 0.5 - midX) / step), n);
+        double a = (i + 0.5) * step;
+        if (Mth.floor(midX + Math.cos(a) * reach) != bx || Mth.floor(midZ + Math.sin(a) * reach) != bz) return false;
+        float tall = VoidNoise.hash(Mth.floor(midX), 70 + i, Mth.floor(midZ), seed);
+        return by - FLOOR <= (p.boss() ? 3 + 8 * tall : 1 + 6 * tall);
+    }
+
+    /** A black ball with a tilted, broken disc of light turning around it. */
+    private byte blackHole(double dx, double dy, double dz) {
+        double d = Math.sqrt(dx * dx + dy * dy + dz * dz);
+        if (d < 5.3) return HOLE;
+        if (d < 7.0 || d > 14.5 || Math.abs(dy - 0.3 * dx - 0.2 * dz) > 0.55) return AIR;
+        // Two arms that wind outwards, thinner the further out.
+        double arm = Math.sin(2.0 * Math.atan2(dz, dx) + d * 0.55) * 0.5 + 0.5;
+        return arm > (d - 7.0) / 8.5 ? NODULE : AIR;
+    }
+
     // ---- The blocks
 
     private void set(int x, int y, int z, BlockState state) {
@@ -525,7 +648,7 @@ final class VoidMazeBuilder {
 
     private void place(Place p, byte[] blocks, byte b, int x, int y, int z, int x0, int z0) {
         int wx = x0 + x;
-        int wy = y + MIN_Y;
+        int wy = y + minY;
         int wz = z0 + z;
         Direction open = null;
         int openSides = 0;
@@ -544,6 +667,7 @@ final class VoidMazeBuilder {
             case CRUST -> ConfigBlocks.crustedStone.get().defaultBlockState();
             case FLESH -> VEBlocks.VOID_FLESH.get().defaultBlockState();
             case BONE -> VEBlocks.VOID_BONE.get().defaultBlockState();
+            case HOLE -> Blocks.BLACK_CONCRETE.defaultBlockState();
             case NODULE -> VEBlocks.VOID_NODULE.get().defaultBlockState();
             case NO_SPAWN -> ConfigBlocks.ancientStoneNospawn.get().defaultBlockState();
             case NOTHING -> (exposed ? ConfigBlocks.eldritchNothingExposed : ConfigBlocks.eldritchNothing).get().defaultBlockState();
@@ -634,8 +758,8 @@ final class VoidMazeBuilder {
             case VoidMazes.TAINT -> {
                 for (int x = 0; x < 16; x++) {
                     for (int z = 0; z < 16; z++) {
-                        for (int y = 1; y < HEIGHT - 1; y++) {
-                            BlockPos at = new BlockPos(chunkX * 16 + x, y + MIN_Y, chunkZ * 16 + z);
+                        for (int y = 1; y < height - 1; y++) {
+                            BlockPos at = new BlockPos(chunkX * 16 + x, y + minY, chunkZ * 16 + z);
                             if (blocks[index(x, y, z)] == AIR && random.nextInt(3) != 0 && level.isEmptyBlock(at)
                                     && world.isAdjacentToSolidBlock(at.getX(), at.getY(), at.getZ())) {
                                 level.setBlock(at, BlockTaintFibre.getActualState(ConfigBlocks.taintFibre.get().defaultBlockState(),
@@ -674,7 +798,7 @@ final class VoidMazeBuilder {
         set(x, y + 2, z, slab.setValue(SlabBlock.TYPE, SlabType.BOTTOM));
         set(x, y + 5, z, slab.setValue(SlabBlock.TYPE, SlabType.TOP));
         set(x, y + 6, z, ConfigBlocks.eldritchStoneGlyphed.get().defaultBlockState());
-        for (int up = y + 7; up < MAX_Y && level.isEmptyBlock(mpos.set(x, up, z)); up++) {
+        for (int up = y + 7; up < (drifting ? y + 9 : MAX_Y) && level.isEmptyBlock(mpos.set(x, up, z)); up++) {
             set(x, up, z, ConfigBlocks.ancientPedestal.get().defaultBlockState());
         }
     }
@@ -684,8 +808,9 @@ final class VoidMazeBuilder {
         int n = 2 + random.nextInt(3);
         for (int i = 0; i < n; i++) {
             double x = b.x + (random.nextDouble() - 0.5) * b.radius * 2.2;
-            double y = Math.max(FLOOR + 2.5, b.y + (random.nextDouble() - 0.4) * b.radius * 2.0);
+            double y = b.y + (random.nextDouble() - 0.4) * b.radius * 2.0;
             double z = b.z + (random.nextDouble() - 0.5) * b.radius * 2.2;
+            if (!drifting) y = Math.max(FLOOR + 2.5, y);
             if (!level.hasChunk(Mth.floor(x) >> 4, Mth.floor(z) >> 4) || !level.isEmptyBlock(BlockPos.containing(x, y, z))) continue;
             Display.BlockDisplay piece = EntityType.BLOCK_DISPLAY.create(level.getLevel());
             if (piece == null) return;
