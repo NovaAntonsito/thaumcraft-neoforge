@@ -8,6 +8,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -21,8 +22,12 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import thaumcraft.Thaumcraft;
 import thaumcraft.common.config.ConfigBlocks;
 import thaumcraft.common.entities.monster.tainted.EntityTaintSeed;
+import thaumcraft.common.entities.monster.tainted.host.EntityTaintedEndermite;
 import thaumcraft.common.entities.monster.tainted.host.EntityTaintedHost;
+import thaumcraft.common.entities.monster.tainted.host.EntityTaintedHusk;
+import thaumcraft.common.entities.monster.tainted.host.EntityTaintedLarva;
 import thaumcraft.common.entities.monster.tainted.host.EntityTaintedSilverfish;
+import thaumcraft.common.entities.monster.tainted.host.EntityTaintedSkeleton;
 import thaumcraft.common.entities.monster.tainted.host.EntityTaintedSpider;
 import thaumcraft.common.entities.monster.tainted.host.EntityTaintedZombie;
 import thaumcraft.common.entities.monster.tainted.host.TaintedHosts;
@@ -59,6 +64,9 @@ public class TaintedHostTests {
             convertAndCheck(helper, EntityType.ZOMBIE, TCEntities.TAINTED_ZOMBIE.get(), 25.0f);
             convertAndCheck(helper, EntityType.SILVERFISH, TCEntities.TAINTED_SILVERFISH.get(), 10.0f);
             convertAndCheck(helper, EntityType.SPIDER, TCEntities.TAINTED_SPIDER.get(), 20.0f);
+            convertAndCheck(helper, EntityType.HUSK, TCEntities.TAINTED_HUSK.get(), 25.0f);
+            convertAndCheck(helper, EntityType.SKELETON, TCEntities.TAINTED_SKELETON.get(), 25.0f);
+            convertAndCheck(helper, EntityType.ENDERMITE, TCEntities.TAINTED_ENDERMITE.get(), 10.0f);
         });
     }
 
@@ -136,22 +144,21 @@ public class TaintedHostTests {
     @GameTest(template = ARENA, batch = "taint_near", timeoutTicks = 60)
     public static void theBroodIsMadeOfHosts(GameTestHelper helper) {
         withSeed(helper, () -> {
-            int hosts = 0;
-            int others = 0;
+            java.util.Set<EntityType<?>> seen = new java.util.HashSet<>();
             for (int i = 0; i < 40; i++) {
                 Mob mob = TaintBrood.crawlOut(helper.getLevel(), helper.absolutePos(new BlockPos(5, 2, 5)));
                 helper.assertTrue(mob != null && mob.isAlive() && mob.getPersistentData().getInt(TaintBrood.TIER_TAG) == 1, "a mob of tier 1 must come out");
                 helper.assertTrue(TaintColony.isRoaming(mob), mob.getType() + " must count for the cap");
-                if (mob instanceof EntityTaintedSilverfish) {
-                    hosts++;
-                    helper.assertTrue(mob.getMaxHealth() == 10.0f, "a host keeps its own health, not " + mob.getMaxHealth());
-                } else {
-                    others++;
-                    helper.assertTrue(mob.getType() == EntityType.ENDERMITE && EntityUtils.getChampionMod(mob) == 13, mob.getType() + " must be a marked endermite");
-                }
+                helper.assertTrue(mob instanceof EntityTaintedHost && mob.getMaxHealth() == 10.0f, mob.getType() + " must be a host with its own health");
+                seen.add(mob.getType());
                 mob.discard();
             }
-            helper.assertTrue(hosts > 0 && others > 0, hosts + " hosts and " + others + " others of 40");
+            helper.assertTrue(seen.equals(java.util.Set.of(TCEntities.TAINTED_SILVERFISH.get(), TCEntities.TAINTED_ENDERMITE.get())), "came out: " + seen);
+            Mob creeper = TaintBrood.create(helper.getLevel(), EntityType.CREEPER, 2);
+            helper.assertTrue(creeper != null && creeper.getType() == EntityType.CREEPER, "a creeper has no host yet");
+            for (EntityType<? extends Mob> type : java.util.List.of(EntityType.ZOMBIE, EntityType.HUSK, EntityType.SKELETON, EntityType.SPIDER)) {
+                helper.assertTrue(TaintBrood.create(helper.getLevel(), type, 1) instanceof EntityTaintedHost, type + " must be born as a host");
+            }
         });
     }
 
@@ -196,8 +203,9 @@ public class TaintedHostTests {
     private static <T extends EntityTaintedHost> void duel(GameTestHelper helper, EntityType<T> type, Consumer<T> each, LivingEntity victim,
             java.util.function.BiConsumer<T, Watch> check) {
         T host = helper.spawn(type, HOST_AT);
-        // Only the special attack: no bites in between.
-        host.goalSelector.removeAllGoals(g -> g instanceof net.minecraft.world.entity.ai.goal.MeleeAttackGoal);
+        // Only the special attack: no bites in between, nor walks out of its reach.
+        host.goalSelector.removeAllGoals(g -> g instanceof net.minecraft.world.entity.ai.goal.MeleeAttackGoal
+                || g instanceof net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal);
         host.targetSelector.removeAllGoals(g -> true);
         Watch w = new Watch();
         w.lastHealth = victim.getHealth();
@@ -329,6 +337,148 @@ public class TaintedHostTests {
                 victim.teleportTo(victim.getX() + 2.5, victim.getY(), victim.getZ());
             }
         }, victim, (z, w) -> near(helper, "silverfish hits on a dodge", w.hits, 0, 0));
+    }
+
+    @GameTest(template = ARENA, batch = "attacks", timeoutTicks = 400)
+    public static void huskBlindsAndPushesWhoStays(GameTestHelper helper) {
+        Mob victim = victim(helper);
+        victim.teleportTo(victim.getX() - 1.5, victim.getY(), victim.getZ());
+        double start = victim.getX();
+        duel(helper, TCEntities.TAINTED_HUSK.get(), z -> {
+            if (z.getPhase() == EntityTaintedHusk.BREATH && z.getPhaseTicks() == 10) {
+                helper.assertTrue(victim.hasEffect(MobEffects.BLINDNESS) && victim.hasEffect(MobEffects.HUNGER), "the cloud must blind and starve");
+            }
+        }, victim, (z, w) -> {
+            near(helper, "husk first damage tick", w.firstDamage, EntityTaintedHusk.WARN_TICKS, 36);
+            near(helper, "husk hits", w.hits, 3, 4);
+            near(helper, "husk damage", 100.0f - victim.getHealth(), 5.5, 8.0);
+            near(helper, "husk push", victim.getX() - start, 0.8, 6.0);
+        });
+    }
+
+    @GameTest(template = ARENA, batch = "attacks", timeoutTicks = 400)
+    public static void huskMissesWhoGetsBehind(GameTestHelper helper) {
+        Mob victim = victim(helper);
+        victim.teleportTo(victim.getX() - 1.5, victim.getY(), victim.getZ());
+        duel(helper, TCEntities.TAINTED_HUSK.get(), z -> {
+            if (z.getPhase() == EntityTaintedHost.WARN && z.getPhaseTicks() == 20) {
+                victim.teleportTo(z.getX() - 1.5, z.getY(), z.getZ());
+            }
+        }, victim, (z, w) -> near(helper, "husk hits on a dodge", w.hits, 0, 0));
+    }
+
+    @GameTest(template = ARENA, batch = "attacks", timeoutTicks = 400)
+    public static void skeletonHeadBitesWhoStays(GameTestHelper helper) {
+        Mob victim = victim(helper);
+        boolean[] seen = new boolean[6];
+        duel(helper, TCEntities.TAINTED_SKELETON.get(), z -> {
+            seen[z.getPhase()] = true;
+            if (z.getPhase() == EntityTaintedSkeleton.BITE && z.getPhaseTicks() == 5) {
+                double d = z.getParts()[0].position().distanceTo(victim.getEyePosition());
+                helper.assertTrue(d < 1.2, "the skull must be on the face, not " + d + " away");
+            }
+        }, victim, (z, w) -> {
+            near(helper, "skeleton first damage tick", w.firstDamage, EntityTaintedSkeleton.WARN_TICKS, 40);
+            near(helper, "skeleton bites", w.hits, 4, 4);
+            near(helper, "skeleton damage", 100.0f - victim.getHealth(), 6.5, 9.0);
+            helper.assertTrue(seen[EntityTaintedSkeleton.RETURN] && !seen[EntityTaintedSkeleton.STAGGER], "it must come back whole");
+        });
+    }
+
+    /** Something as tall as a ducking player: the skull aimed at a standing one passes over. */
+    @GameTest(template = ARENA, batch = "attacks", timeoutTicks = 400)
+    public static void skeletonHeadPassesOverWhoDucks(GameTestHelper helper) {
+        var player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        player.setPos(helper.absoluteVec(VICTIM_AT));
+        helper.getLevel().addFreshEntity(player);
+        boolean[] seen = new boolean[6];
+        duel(helper, TCEntities.TAINTED_SKELETON.get(), z -> {
+            seen[z.getPhase()] = true;
+            if (z.getPhase() == EntityTaintedHost.WARN && z.getPhaseTicks() == 20) {
+                player.setShiftKeyDown(true);
+            }
+        }, player, (z, w) -> {
+            player.discard();
+            near(helper, "skeleton hits on a duck", w.hits, 0, 0);
+            helper.assertTrue(seen[EntityTaintedSkeleton.LEAP] && seen[EntityTaintedSkeleton.STAGGER], "it must leap, miss and stagger");
+        });
+    }
+
+    @GameTest(template = ARENA, batch = "attacks", timeoutTicks = 400)
+    public static void hittingTheSkullBreaksTheAttack(GameTestHelper helper) {
+        Mob victim = victim(helper);
+        boolean[] seen = new boolean[6];
+        duel(helper, TCEntities.TAINTED_SKELETON.get(), z -> {
+            seen[z.getPhase()] = true;
+            if (z.getPhase() == EntityTaintedSkeleton.BITE && z.getPhaseTicks() == 3) {
+                float before = z.getHealth();
+                var skull = z.getParts()[0];
+                helper.assertTrue(skull.isPickable() && helper.getLevel().getEntities(victim, victim.getBoundingBox().inflate(0.6)).contains(skull),
+                        "the skull must be there to be hit");
+                skull.hurt(helper.getLevel().damageSources().generic(), 2.0f);
+                helper.assertTrue(z.getHealth() < before, "a blow to the skull must hurt it");
+            }
+        }, victim, (z, w) -> {
+            near(helper, "skeleton bites when hit", w.hits, 1, 1);
+            helper.assertTrue(seen[EntityTaintedSkeleton.STAGGER] && !z.getParts()[0].isPickable(), "it must be stunned, with the skull back");
+        });
+    }
+
+    @GameTest(template = ARENA, batch = "attacks", timeoutTicks = 600)
+    public static void endermiteLarvaeClimbAndComeBack(GameTestHelper helper) {
+        Mob victim = victim(helper);
+        victim.teleportTo(victim.getX() - 1.0, victim.getY(), victim.getZ());
+        int[] most = new int[2];
+        duel(helper, TCEntities.TAINTED_ENDERMITE.get(), z -> {
+            var larvae = helper.getEntities(TCEntities.TAINTED_LARVA.get());
+            most[0] = Math.max(most[0], larvae.size());
+            most[1] = Math.max(most[1], (int) larvae.stream().filter(l -> l.getPhase() == EntityTaintedLarva.CLING).count());
+        }, victim, (z, w) -> {
+            near(helper, "endermite first damage tick", w.firstDamage, EntityTaintedEndermite.WARN_TICKS + 5, 80);
+            near(helper, "endermite larvae", most[0], 5, 5);
+            near(helper, "endermite larvae clinging at once", most[1], 4, 5);
+            near(helper, "endermite damage", 100.0f - victim.getHealth(), 5.0, 8.0);
+            helper.assertTrue(z.getHealth() == z.getMaxHealth(), "it loses nothing if they all come back");
+            helper.assertTrue(helper.getEntities(TCEntities.TAINTED_LARVA.get()).isEmpty(), "no larva may be left over");
+        });
+    }
+
+    @GameTest(template = ARENA, batch = "attacks", timeoutTicks = 600)
+    public static void killingLarvaeHurtsTheBody(GameTestHelper helper) {
+        Mob victim = victim(helper);
+        int[] killed = new int[1];
+        duel(helper, TCEntities.TAINTED_ENDERMITE.get(), z -> {
+            if (z.getPhase() == EntityTaintedEndermite.SPLIT && z.getPhaseTicks() == 8) {
+                for (EntityTaintedLarva larva : helper.getEntities(TCEntities.TAINTED_LARVA.get()).subList(0, 3)) {
+                    larva.hurt(helper.getLevel().damageSources().generic(), 5.0f);
+                    killed[0]++;
+                }
+            }
+        }, victim, (z, w) -> {
+            near(helper, "larvae killed", killed[0], 3, 3);
+            near(helper, "endermite health after losing three", z.getHealth(), 5.4, 5.6);
+        });
+    }
+
+    /** Killing the body takes its larvae with it. */
+    @GameTest(template = ARENA, batch = "attacks", timeoutTicks = 400)
+    public static void larvaeDieWithTheirBody(GameTestHelper helper) {
+        Mob victim = victim(helper);
+        EntityTaintedEndermite body = helper.spawn(TCEntities.TAINTED_ENDERMITE.get(), HOST_AT);
+        body.targetSelector.removeAllGoals(g -> true);
+        body.goalSelector.removeAllGoals(g -> g instanceof net.minecraft.world.entity.ai.goal.MeleeAttackGoal);
+        boolean[] killed = new boolean[1];
+        helper.onEachTick(() -> {
+            body.setTarget(victim);
+            if (!killed[0] && body.getPhase() == EntityTaintedEndermite.SPLIT && body.getPhaseTicks() == 10) {
+                killed[0] = true;
+                body.kill();
+                helper.runAfterDelay(5, () -> {
+                    helper.assertTrue(helper.getEntities(TCEntities.TAINTED_LARVA.get()).isEmpty(), "larvae left without a body");
+                    helper.succeed();
+                });
+            }
+        });
     }
 
     /** Biting does not keep it from its special attack: face to face it still warns and strikes. */

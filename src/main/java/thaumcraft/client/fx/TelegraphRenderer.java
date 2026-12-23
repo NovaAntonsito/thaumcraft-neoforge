@@ -74,6 +74,12 @@ public final class TelegraphRenderer {
                         float across = Math.abs(x * dz - z * dx);
                         edge = Math.min(Math.min(along, m.length() - along), half - across);
                         order = along / m.length();
+                    } else if (m.shape() == PacketFXTelegraph.Shape.CONE) {
+                        float along = x * dx + z * dz;
+                        float across = Math.abs(x * dz - z * dx);
+                        float r = Mth.sqrt(x * x + z * z);
+                        edge = Math.min(Math.min(along, m.length() - r), PacketFXTelegraph.coneHalfWidth(along, m.length(), m.width()) - across);
+                        order = r / m.length();
                     } else {
                         float r = Mth.sqrt(x * x + z * z);
                         edge = m.length() - r;

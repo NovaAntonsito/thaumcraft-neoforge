@@ -25,6 +25,9 @@ public final class TaintedHosts {
         HOSTS.put(EntityType.ZOMBIE, new Host(TCEntities.TAINTED_ZOMBIE, 1));
         HOSTS.put(EntityType.SILVERFISH, new Host(TCEntities.TAINTED_SILVERFISH, 1));
         HOSTS.put(EntityType.SPIDER, new Host(TCEntities.TAINTED_SPIDER, 1));
+        HOSTS.put(EntityType.HUSK, new Host(TCEntities.TAINTED_HUSK, 1));
+        HOSTS.put(EntityType.SKELETON, new Host(TCEntities.TAINTED_SKELETON, 1));
+        HOSTS.put(EntityType.ENDERMITE, new Host(TCEntities.TAINTED_ENDERMITE, 1));
     }
 
     private TaintedHosts() {
