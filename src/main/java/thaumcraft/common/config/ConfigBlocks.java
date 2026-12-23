@@ -143,6 +143,10 @@ public final class ConfigBlocks {
     public static final DeferredBlock<Block> taintGeyser = register("taint_geyser", thaumcraft.common.blocks.world.taint.BlockTaint::new);
     public static final DeferredBlock<Block> taintLog = register("taint_log", thaumcraft.common.blocks.world.taint.BlockTaintLog::new);
     public static final DeferredBlock<Block> taintFeature = register("taint_feature", thaumcraft.common.blocks.world.taint.BlockTaintFeature::new);
+    /** Not in Thaumcraft: what the structures of the tainted seeds are made of, and their cores (taint_mortar, taint_siphon...). */
+    public static final DeferredBlock<Block> taintFlesh = register("taint_flesh", thaumcraft.common.blocks.world.taint.BlockTaint::new);
+    public static final DeferredBlock<Block> taintVein = register("taint_vein", thaumcraft.common.blocks.world.taint.BlockTaint::new);
+    public static final Map<thaumcraft.common.taint.TaintStructure, DeferredBlock<Block>> taintStructures = taintStructures();
     public static final DeferredBlock<Block> fluxGoo = register("flux_goo", thaumcraft.common.blocks.world.taint.BlockFluxGoo::new);
     public static final DeferredBlock<Block> stonePorous = register("stone_porous", thaumcraft.common.blocks.basic.BlockStonePorous::new);
     public static final DeferredBlock<Block> plankGreatwood = register("plank_greatwood", () -> planks(MapColor.WOOD));
@@ -170,6 +174,8 @@ public final class ConfigBlocks {
     public static final DeferredBlock<Block> pedestalArcane = register("pedestal_arcane", BlockPedestal::new);
     public static final DeferredBlock<Block> pillarArcane = register("pillar_arcane", BlockPillar::new);
     public static final DeferredBlock<Block> infusionMatrix = register("infusion_matrix", BlockInfusionMatrix::new);
+    /** Not in Thaumcraft: a floating book that lists the infusions and puts the ingredients on the pedestals. */
+    public static final DeferredBlock<Block> infusionGuide = register("infusion_guide", thaumcraft.common.blocks.crafting.BlockInfusionGuide::new);
     /** One candle and one nitor per dye color, as in the original BlocksTC.candles and BlocksTC.nitor maps. */
     public static final Map<DyeColor, DeferredBlock<Block>> candles = dyed("candle_", BlockCandle::new);
     public static final Map<DyeColor, DeferredBlock<Block>> nitor = dyed("nitor_", BlockNitor::new);
@@ -396,6 +402,14 @@ public final class ConfigBlocks {
         DeferredBlock<Block> holder = BLOCKS.register(name, () -> new thaumcraft.common.blocks.basic.BlockBannerTC(dye));
         ConfigItems.ITEMS.register(name, () -> new thaumcraft.common.blocks.basic.BlockBannerTCItem(holder.get(), new Item.Properties()));
         return holder;
+    }
+
+    private static Map<thaumcraft.common.taint.TaintStructure, DeferredBlock<Block>> taintStructures() {
+        Map<thaumcraft.common.taint.TaintStructure, DeferredBlock<Block>> out = new EnumMap<>(thaumcraft.common.taint.TaintStructure.class);
+        for (thaumcraft.common.taint.TaintStructure kind : thaumcraft.common.taint.TaintStructure.values()) {
+            out.put(kind, register("taint_" + kind.id(), () -> new thaumcraft.common.blocks.world.taint.BlockTaintStructure(kind)));
+        }
+        return out;
     }
 
     private static Map<DyeColor, DeferredBlock<Block>> bannersDyed() {

@@ -11,6 +11,10 @@ import thaumcraft.api.research.ResearchCategory;
 import thaumcraft.api.research.ResearchEntry;
 import thaumcraft.api.research.ResearchStage;
 import thaumcraft.api.research.ScanningManager;
+import thaumcraft.common.entities.monster.tainted.EntityTaintSeed;
+import thaumcraft.common.taint.TaintColony;
+import thaumcraft.common.taint.TaintStructure;
+import thaumcraft.common.taint.TaintTerrain;
 import thaumcraft.common.lib.network.playerdata.PacketSyncKnowledge;
 import thaumcraft.common.lib.research.ResearchManager;
 import thaumcraft.common.lib.research.ResearchNoteManager;
@@ -64,6 +68,9 @@ import thaumcraft.common.lib.network.playerdata.PacketAspectPool;
  * <li>/thaumcraft findore &lt;amber|cinnabar|quartz&gt; [radius in chunks]: teleports to the nearest one.</li>
  * <li>/thaumcraft research list | &lt;player&gt; &lt;list|all|reset|&lt;research&gt;&gt; | &lt;player&gt; revoke &lt;research&gt; (original)</li>
  * <li>/thaumcraft locate barrow: the nearest known barrow, with a link to teleport there (not in the original)</li>
+ * <li>/thaumcraft taint info: the infestation of the nearest taint seed (not in the original)</li>
+ * <li>/thaumcraft taint tier &lt;1-3&gt;: brings it to that tier at once, structures included; plants a seed if there is none near</li>
+ * <li>/thaumcraft taint grow &lt;structure&gt;: grows one structure around it at once</li>
  * <li>/thaumcraft reload: re-reads the research files (original)</li>
  * <li>/thaumcraft maze export: the maze cells as structure templates (not in the original)</li>
  * <li>/thaumcraft aspects &lt;player&gt; research &lt;aspect|all&gt; | add|set &lt;aspect|all&gt; &lt;amount&gt;: the aspect pool (Reborn's /oldresearch)</li>
@@ -102,6 +109,57 @@ public final class ThaumcraftCommand {
         return dist;
     }
 
+    private static final double TAINT_RANGE = 64.0;
+
+    /** Tier, infected blocks, flux, mobs and structures of the nearest infestation. */
+    private static int taintInfo(CommandSourceStack source) {
+        ServerLevel level = source.getLevel();
+        TaintColony colony = TaintColony.nearest(level, BlockPos.containing(source.getPosition()), TAINT_RANGE);
+        if (colony == null) {
+            source.sendFailure(Component.translatable("commands.thaumcraft.taint.none"));
+            return 0;
+        }
+        BlockPos pos = colony.getSeed().blockPosition();
+        source.sendSuccess(() -> Component.translatable("commands.thaumcraft.taint.info", colony.getTier(), pos.getX(), pos.getY(), pos.getZ(),
+                colony.getInfected(), Math.round(colony.getFlux() * 100.0f), colony.countMobs(level)), false);
+        colony.getStructures().forEach((p, kind) -> source.sendSuccess(() -> Component.literal("- ").append(kind.block().getName())
+                .append(" (" + p.getX() + ", " + p.getY() + ", " + p.getZ() + ")"), false));
+        return colony.getTier();
+    }
+
+    /** Simulates an infestation of the tier around the nearest seed, or a new one in front of whoever asks. */
+    private static int taintTier(CommandSourceStack source, int tier) {
+        ServerLevel level = source.getLevel();
+        BlockPos from = BlockPos.containing(source.getPosition());
+        TaintColony colony = TaintColony.nearest(level, from, TAINT_RANGE);
+        if (colony == null) {
+            net.minecraft.world.phys.Vec3 look = net.minecraft.world.phys.Vec3.directionFromRotation(0.0f, source.getRotation().y);
+            BlockPos ground = TaintTerrain.surface(level, from.offset(net.minecraft.util.Mth.floor(look.x * 12.0), 0, net.minecraft.util.Mth.floor(look.z * 12.0)), 16);
+            EntityTaintSeed seed = new EntityTaintSeed(level);
+            if (ground != null) seed.moveTo(ground.getX() + 0.5, ground.getY() + 1, ground.getZ() + 0.5, 0.0f, 0.0f);
+            if (ground == null || !level.addFreshEntity(seed)) {
+                source.sendFailure(Component.translatable("commands.thaumcraft.taint.no_room"));
+                return 0;
+            }
+            colony = seed.getColony();
+        }
+        int grown = colony.growTo(level, tier);
+        source.sendSuccess(() -> Component.translatable("commands.thaumcraft.taint.tier", tier, grown), true);
+        return tier;
+    }
+
+    private static int taintGrow(CommandSourceStack source, String id) {
+        ServerLevel level = source.getLevel();
+        TaintStructure kind = Arrays.stream(TaintStructure.values()).filter(k -> k.id().equals(id)).findFirst().orElse(null);
+        TaintColony colony = TaintColony.nearest(level, BlockPos.containing(source.getPosition()), TAINT_RANGE);
+        if (kind == null || colony == null || !colony.growNow(level, kind)) {
+            source.sendFailure(Component.translatable(colony == null ? "commands.thaumcraft.taint.none" : "commands.thaumcraft.taint.no_room"));
+            return 0;
+        }
+        source.sendSuccess(() -> Component.translatable("commands.thaumcraft.taint.grown", kind.block().getName()), true);
+        return 1;
+    }
+
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("thaumcraft")
                 .then(Commands.literal("maze")
@@ -110,6 +168,15 @@ public final class ThaumcraftCommand {
                 .then(Commands.literal("locate")
                         .requires(src -> src.hasPermission(2))
                         .then(Commands.literal("barrow").executes(ctx -> locateBarrow(ctx.getSource()))))
+                .then(Commands.literal("taint")
+                        .requires(src -> src.hasPermission(2))
+                        .then(Commands.literal("info").executes(ctx -> taintInfo(ctx.getSource())))
+                        .then(Commands.literal("tier").then(Commands.argument("tier", IntegerArgumentType.integer(1, TaintColony.MAX_TIER))
+                                .executes(ctx -> taintTier(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "tier")))))
+                        .then(Commands.literal("grow").then(Commands.argument("structure", StringArgumentType.word())
+                                .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
+                                        Arrays.stream(TaintStructure.values()).map(TaintStructure::id), builder))
+                                .executes(ctx -> taintGrow(ctx.getSource(), StringArgumentType.getString(ctx, "structure"))))))
                 .then(Commands.literal("findore")
                         .requires(src -> src.hasPermission(2))
                         .then(Commands.argument("ore", StringArgumentType.word())

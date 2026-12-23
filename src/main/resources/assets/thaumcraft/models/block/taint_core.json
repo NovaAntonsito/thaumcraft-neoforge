@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "thaumcraft:blocks/taint_flesh",
+    "bottom": "thaumcraft:blocks/taint_flesh",
+    "side": "thaumcraft:blocks/taint_core"
+  }
+}

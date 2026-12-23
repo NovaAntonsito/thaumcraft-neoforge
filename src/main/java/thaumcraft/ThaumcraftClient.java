@@ -115,11 +115,13 @@ public class ThaumcraftClient {
         event.registerBlockEntityRenderer(TCBlockEntities.JAR.get(), TileJarRenderer::new);
         event.registerBlockEntityRenderer(TCBlockEntities.JAR_VOID.get(), TileJarRenderer::new);
         event.registerBlockEntityRenderer(TCBlockEntities.ESSENTIA_TERMINAL.get(), thaumcraft.client.renderers.tile.TileEssentiaTerminalRenderer::new);
+        event.registerBlockEntityRenderer(TCBlockEntities.TAINT_STRUCTURE.get(), thaumcraft.client.renderers.tile.TileTaintStructureRenderer::new);
         event.registerBlockEntityRenderer(TCBlockEntities.ALEMBIC.get(), TileAlembicRenderer::new);
         event.registerBlockEntityRenderer(TCBlockEntities.RESEARCH_TABLE.get(), TileResearchTableRenderer::new);
         event.registerBlockEntityRenderer(TCBlockEntities.PEDESTAL.get(), TilePedestalRenderer::new);
         event.registerBlockEntityRenderer(TCBlockEntities.DECONSTRUCTION_TABLE.get(), TileDeconstructionTableRenderer::new);
         event.registerBlockEntityRenderer(TCBlockEntities.INFUSION_MATRIX.get(), TileInfusionMatrixRenderer::new);
+        event.registerBlockEntityRenderer(TCBlockEntities.INFUSION_GUIDE.get(), thaumcraft.client.renderers.tile.TileInfusionGuideRenderer::new);
         event.registerBlockEntityRenderer(TCBlockEntities.TUBE_VALVE.get(), TileTubeValveRenderer::new);
         event.registerBlockEntityRenderer(TCBlockEntities.TUBE_ONEWAY.get(), TileTubeOnewayRenderer::new);
         event.registerBlockEntityRenderer(TCBlockEntities.TUBE_BUFFER.get(), TileTubeBufferRenderer::new);
@@ -150,6 +152,8 @@ public class ThaumcraftClient {
         event.registerEntityRenderer(TCEntities.GOLEM_DART.get(), thaumcraft.client.renderers.entity.projectile.RenderDart::new);
         event.registerEntityRenderer(TCEntities.FALLING_TAINT.get(), thaumcraft.client.renderers.entity.RenderFallingTaint::new);
         event.registerEntityRenderer(TCEntities.BOTTLE_TAINT.get(), ThrownItemRenderer::new);
+        event.registerEntityRenderer(TCEntities.TAINT_SPORE.get(), thaumcraft.client.renderers.entity.projectile.RenderTaintSpore::new);
+        event.registerEntityRenderer(TCEntities.TAINT_HEART.get(), thaumcraft.client.renderers.entity.mob.RenderTaintHeart::new);
         event.registerEntityRenderer(TCEntities.TAINT_SEED.get(), thaumcraft.client.renderers.entity.mob.RenderTaintSeed::new);
         event.registerEntityRenderer(TCEntities.TAINT_SEED_PRIME.get(), thaumcraft.client.renderers.entity.mob.RenderTaintSeed::new);
         event.registerEntityRenderer(TCEntities.TAINT_CRAWLER.get(), thaumcraft.client.renderers.entity.mob.RenderTaintCrawler::new);
@@ -178,6 +182,13 @@ public class ThaumcraftClient {
         event.registerEntityRenderer(TCEntities.CULTIST_LEADER.get(), thaumcraft.client.renderers.entity.mob.RenderCultistLeader::new);
         event.registerEntityRenderer(TCEntities.ELDRITCH_WARDEN.get(), thaumcraft.client.renderers.entity.mob.RenderEldritchGuardian::new);
         event.registerEntityRenderer(TCEntities.ELDRITCH_GOLEM.get(), thaumcraft.client.renderers.entity.mob.RenderEldritchGolem::new);
+        event.registerEntityRenderer(TCEntities.TAINTED_ZOMBIE.get(), thaumcraft.client.renderers.entity.mob.RenderTaintedZombie::new);
+        event.registerEntityRenderer(TCEntities.TAINTED_SILVERFISH.get(), thaumcraft.client.renderers.entity.mob.RenderTaintedSilverfish::new);
+        event.registerEntityRenderer(TCEntities.TAINTED_SPIDER.get(), thaumcraft.client.renderers.entity.mob.RenderTaintedSpider::new);
+        event.registerEntityRenderer(TCEntities.TAINTED_HUSK.get(), thaumcraft.client.renderers.entity.mob.RenderTaintedHusk::new);
+        event.registerEntityRenderer(TCEntities.TAINTED_SKELETON.get(), thaumcraft.client.renderers.entity.mob.RenderTaintedSkeleton::new);
+        event.registerEntityRenderer(TCEntities.TAINTED_ENDERMITE.get(), thaumcraft.client.renderers.entity.mob.RenderTaintedEndermite::new);
+        event.registerEntityRenderer(TCEntities.TAINTED_LARVA.get(), thaumcraft.client.renderers.entity.mob.RenderTaintedLarva::new);
     }
 
     /** The Outer Lands sky and fog (dimension_type effects "thaumcraft:outer_lands"). */
@@ -215,6 +226,7 @@ public class ThaumcraftClient {
         event.register(TCMenus.FOCAL_MANIPULATOR.get(), GuiFocalManipulator::new);
         event.register(TCMenus.FOCUS_POUCH.get(), thaumcraft.client.gui.GuiFocusPouch::new);
         event.register(TCMenus.POTION_SPRAYER.get(), GuiPotionSprayer::new);
+        event.register(TCMenus.INFUSION_GUIDE.get(), thaumcraft.client.gui.GuiInfusionGuide::new);
         event.register(TCMenus.ESSENTIA_TERMINAL.get(), thaumcraft.client.gui.GuiEssentiaTerminal::new);
         event.register(TCMenus.GOLEM_BUILDER.get(), thaumcraft.client.gui.GuiGolemBuilder::new);
         event.register(TCMenus.SEAL.get(), thaumcraft.common.golems.client.gui.SealBaseGUI::new);

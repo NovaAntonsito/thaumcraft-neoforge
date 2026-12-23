@@ -21,6 +21,7 @@ import thaumcraft.common.lib.network.misc.PacketCopyPlayerNoteToServer;
 import thaumcraft.common.lib.network.playerdata.PacketSyncKnowledge;
 import thaumcraft.common.lib.network.playerdata.PacketSyncProgressToServer;
 import thaumcraft.common.lib.network.playerdata.PacketSyncResearchFlagsToServer;
+import thaumcraft.common.lib.network.misc.PacketPlaceArcaneRecipeToServer;
 import thaumcraft.common.lib.network.misc.PacketSelectThaumotoriumRecipeToServer;
 
 /** Packet registration. Replaces the SimpleNetworkWrapper in PacketHandler. */
@@ -42,6 +43,10 @@ public final class TCNetwork {
                         thaumcraft.common.lib.network.fx.PacketFXShield::handle)
                 .playToClient(thaumcraft.common.lib.network.fx.PacketFXSlash.TYPE, thaumcraft.common.lib.network.fx.PacketFXSlash.STREAM_CODEC,
                         thaumcraft.common.lib.network.fx.PacketFXSlash::handle)
+                .playToClient(thaumcraft.common.lib.network.fx.PacketFXTelegraph.TYPE, thaumcraft.common.lib.network.fx.PacketFXTelegraph.STREAM_CODEC,
+                        thaumcraft.common.lib.network.fx.PacketFXTelegraph::handle)
+                .playToClient(thaumcraft.common.lib.network.misc.PacketTaintZone.TYPE, thaumcraft.common.lib.network.misc.PacketTaintZone.STREAM_CODEC,
+                        thaumcraft.common.lib.network.misc.PacketTaintZone::handle)
                 .playToClient(PacketFXInfusionSource.TYPE, PacketFXInfusionSource.STREAM_CODEC, PacketFXInfusionSource::handle)
                 .playToClient(PacketFXBlockArc.TYPE, PacketFXBlockArc.STREAM_CODEC, PacketFXBlockArc::handle)
                 .playToClient(thaumcraft.common.lib.network.fx.PacketFXBlockSparkle.TYPE, thaumcraft.common.lib.network.fx.PacketFXBlockSparkle.STREAM_CODEC,
@@ -83,8 +88,12 @@ public final class TCNetwork {
                         thaumcraft.common.lib.network.misc.PacketLogisticsRequestToServer::handle)
                 .playToServer(thaumcraft.common.lib.network.misc.PacketMiscStringToServer.TYPE, thaumcraft.common.lib.network.misc.PacketMiscStringToServer.STREAM_CODEC,
                         thaumcraft.common.lib.network.misc.PacketMiscStringToServer::handle)
+                .playToServer(PacketPlaceArcaneRecipeToServer.TYPE, PacketPlaceArcaneRecipeToServer.STREAM_CODEC,
+                        PacketPlaceArcaneRecipeToServer::handle)
                 .playToServer(PacketSelectThaumotoriumRecipeToServer.TYPE, PacketSelectThaumotoriumRecipeToServer.STREAM_CODEC,
                         PacketSelectThaumotoriumRecipeToServer::handle)
+                .playToServer(thaumcraft.common.lib.network.misc.PacketInfusionGuideToServer.TYPE, thaumcraft.common.lib.network.misc.PacketInfusionGuideToServer.STREAM_CODEC,
+                        thaumcraft.common.lib.network.misc.PacketInfusionGuideToServer::handle)
                 .playToClient(thaumcraft.common.lib.network.fx.PacketFXFocusEffect.TYPE, thaumcraft.common.lib.network.fx.PacketFXFocusEffect.STREAM_CODEC,
                         thaumcraft.common.lib.network.fx.PacketFXFocusEffect::handle)
                 .playToClient(thaumcraft.common.lib.network.fx.PacketFXFocusPartImpact.TYPE, thaumcraft.common.lib.network.fx.PacketFXFocusPartImpact.STREAM_CODEC,

@@ -8,10 +8,13 @@ import java.util.Map;
 
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
+import mezz.jei.api.gui.handlers.IGuiContainerHandler;
+import mezz.jei.api.registration.IGuiHandlerRegistration;
 import mezz.jei.api.registration.IModIngredientRegistration;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
+import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
@@ -20,6 +23,7 @@ import net.minecraft.world.item.Items;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
+import thaumcraft.client.gui.GuiArcaneWorkbench;
 import thaumcraft.common.aspects.ObjectAspects;
 import thaumcraft.common.config.ConfigItems;
 
@@ -66,6 +70,20 @@ public class ThaumcraftJeiPlugin implements IModPlugin {
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
         registration.addRecipeCatalyst(new ItemStack(ConfigItems.thaumometer.get()), AspectSourcesCategory.TYPE);
         registration.addRecipeCatalyst(new ItemStack(ConfigItems.thaumonomicon.get()), AspectCombinationCategory.TYPE);
+    }
+
+    /** Keeps the bookmarks out of the arcane workbench's recipe book. */
+    @Override
+    public void registerGuiHandlers(IGuiHandlerRegistration registration) {
+        registration.addGuiContainerHandler(GuiArcaneWorkbench.class, new IGuiContainerHandler<GuiArcaneWorkbench>() {
+            @Override
+            public List<Rect2i> getGuiExtraAreas(GuiArcaneWorkbench screen) {
+                var book = screen.getRecipeBookComponent();
+                if (!book.isVisible()) return List.of();
+                int[] b = book.bounds();
+                return List.of(new Rect2i(b[0], b[1], b[2], b[3]));
+            }
+        });
     }
 
     /** Every item's aspects, grouped by aspect and sorted by how much each item holds; split into pages. */

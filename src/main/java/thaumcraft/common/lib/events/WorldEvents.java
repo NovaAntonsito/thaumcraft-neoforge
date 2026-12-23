@@ -1,9 +1,12 @@
 package thaumcraft.common.lib.events;
 
 import java.util.List;
+import java.util.Map;
+import java.util.WeakHashMap;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -12,9 +15,13 @@ import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.level.NoteBlockEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
 import thaumcraft.Thaumcraft;
+import thaumcraft.common.blocks.world.taint.TaintHelper;
 import thaumcraft.common.golems.seals.SealHandler;
 import thaumcraft.common.golems.tasks.TaskHandler;
+import thaumcraft.common.lib.network.misc.PacketTaintZone;
 import thaumcraft.common.tiles.devices.TileArcaneEar;
 import thaumcraft.common.entities.monster.boss.EntityThaumcraftBoss;
 import thaumcraft.common.world.dim.Cell;
@@ -29,6 +36,9 @@ import thaumcraft.common.world.dim.OuterLands;
  */
 @EventBusSubscriber(modid = Thaumcraft.MODID)
 public final class WorldEvents {
+    /** The tier each player was last told. A player who respawns or comes back is a new one, and is told again. */
+    private static final Map<ServerPlayer, Integer> TAINT_ZONES = new WeakHashMap<>();
+
     private WorldEvents() {
     }
 
@@ -83,9 +93,23 @@ public final class WorldEvents {
         if (level.dimension() == Level.OVERWORLD) {
             MazeData.unloadMaze();
         }
+        thaumcraft.common.blocks.world.taint.TaintHelper.clear(level);
+        thaumcraft.common.taint.TaintTerrain.clear(level);
         SealHandler.sealEntities.remove(level.dimension());
         TaskHandler.tasks.remove(level.dimension());
         thaumcraft.api.golems.GolemHelper.provisionRequests.remove(level.dimension());
+    }
+
+    /** Tells each player the tier of the infestation around them, once a second and only when it changes. */
+    @SubscribeEvent
+    public static void taintZone(PlayerTickEvent.Post event) {
+        if (event.getEntity() instanceof ServerPlayer player && player.tickCount % 20 == 0) {
+            int tier = TaintHelper.getTier(player.level(), player.blockPosition());
+            Integer last = TAINT_ZONES.put(player, tier);
+            if (last == null || last != tier) {
+                PacketDistributor.sendToPlayer(player, new PacketTaintZone(tier));
+            }
+        }
     }
 
     @SubscribeEvent

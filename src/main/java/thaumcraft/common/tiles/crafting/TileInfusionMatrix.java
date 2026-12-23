@@ -533,6 +533,12 @@ public class TileInfusionMatrix extends TileThaumcraft implements thaumcraft.api
         level.playSound(null, worldPosition, SoundsTC.WAND.get(), SoundSource.BLOCKS, 0.5f, 1.0f);
     }
 
+    /** The pedestals this matrix takes ingredients from (not the central one), searched again now. */
+    public List<BlockPos> findPedestals() {
+        getSurroundings();
+        return List.copyOf(pedestals);
+    }
+
     private void getSurroundings() {
         Set<Long> stuff = new HashSet<>();
         pedestals.clear();
