@@ -115,6 +115,7 @@ public class ThaumcraftClient {
         event.registerBlockEntityRenderer(TCBlockEntities.JAR.get(), TileJarRenderer::new);
         event.registerBlockEntityRenderer(TCBlockEntities.JAR_VOID.get(), TileJarRenderer::new);
         event.registerBlockEntityRenderer(TCBlockEntities.ESSENTIA_TERMINAL.get(), thaumcraft.client.renderers.tile.TileEssentiaTerminalRenderer::new);
+        event.registerBlockEntityRenderer(TCBlockEntities.TAINT_STRUCTURE.get(), thaumcraft.client.renderers.tile.TileTaintStructureRenderer::new);
         event.registerBlockEntityRenderer(TCBlockEntities.ALEMBIC.get(), TileAlembicRenderer::new);
         event.registerBlockEntityRenderer(TCBlockEntities.RESEARCH_TABLE.get(), TileResearchTableRenderer::new);
         event.registerBlockEntityRenderer(TCBlockEntities.PEDESTAL.get(), TilePedestalRenderer::new);
@@ -151,6 +152,8 @@ public class ThaumcraftClient {
         event.registerEntityRenderer(TCEntities.GOLEM_DART.get(), thaumcraft.client.renderers.entity.projectile.RenderDart::new);
         event.registerEntityRenderer(TCEntities.FALLING_TAINT.get(), thaumcraft.client.renderers.entity.RenderFallingTaint::new);
         event.registerEntityRenderer(TCEntities.BOTTLE_TAINT.get(), ThrownItemRenderer::new);
+        event.registerEntityRenderer(TCEntities.TAINT_SPORE.get(), thaumcraft.client.renderers.entity.projectile.RenderTaintSpore::new);
+        event.registerEntityRenderer(TCEntities.TAINT_HEART.get(), thaumcraft.client.renderers.entity.mob.RenderTaintHeart::new);
         event.registerEntityRenderer(TCEntities.TAINT_SEED.get(), thaumcraft.client.renderers.entity.mob.RenderTaintSeed::new);
         event.registerEntityRenderer(TCEntities.TAINT_SEED_PRIME.get(), thaumcraft.client.renderers.entity.mob.RenderTaintSeed::new);
         event.registerEntityRenderer(TCEntities.TAINT_CRAWLER.get(), thaumcraft.client.renderers.entity.mob.RenderTaintCrawler::new);

@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "thaumcraft:block/taint_flesh"
+      },
+      {
+        "model": "thaumcraft:block/taint_flesh",
+        "x": 90
+      },
+      {
+        "model": "thaumcraft:block/taint_flesh",
+        "y": 90
+      },
+      {
+        "model": "thaumcraft:block/taint_flesh",
+        "x": 90,
+        "y": 90
+      }
+    ]
+  }
+}

@@ -197,6 +197,42 @@ public class Config {
             .defineInRange("taintSpreadArea", 32, 8, 256);
 
     static {
+        BUILDER.comment("Tiers of infestation: the structures and mobs a taint seed gets as it grows. Not in Thaumcraft.").push("taint_tiers");
+    }
+
+    public static final ModConfigSpec.BooleanValue TAINT_TIERS = BUILDER
+            .comment("Taint seeds go up tiers and grow structures. Off, they stay as in the original.")
+            .define("enabled", true);
+    public static final ModConfigSpec.IntValue TAINT_TIER2_BLOCKS = BUILDER
+            .comment("Infected blocks around a seed to reach tier 2.")
+            .defineInRange("tier2Blocks", 400, 0, 100000);
+    public static final ModConfigSpec.IntValue TAINT_TIER2_FLUX = BUILDER
+            .comment("Flux around the seed to reach tier 2, as a % of the base aura.")
+            .defineInRange("tier2Flux", 12, 0, 100);
+    public static final ModConfigSpec.IntValue TAINT_TIER3_BLOCKS = BUILDER
+            .comment("Infected blocks around a seed to reach tier 3. It also needs a living womb and watcher.")
+            .defineInRange("tier3Blocks", 2000, 0, 100000);
+    public static final ModConfigSpec.IntValue TAINT_TIER3_FLUX = BUILDER
+            .comment("Flux around the seed to reach tier 3, as a % of the base aura.")
+            .defineInRange("tier3Flux", 30, 0, 100);
+    public static final ModConfigSpec.IntValue TAINT_TIER_MINUTES = BUILDER
+            .comment("Minutes a seed stays in a tier, at least, before it goes up to the next.")
+            .defineInRange("tierMinutes", 10, 0, 1440);
+    public static final ModConfigSpec.IntValue TAINT_STRUCTURE_INTERVAL = BUILDER
+            .comment("Seconds between one structure and the next. Higher tiers are faster.")
+            .defineInRange("structureInterval", 120, 5, 36000);
+    public static final ModConfigSpec.IntValue TAINT_HEART_HEALTH = BUILDER
+            .comment("Health of the mother heart.")
+            .defineInRange("heartHealth", 300, 10, 1000);
+    public static final ModConfigSpec.IntValue TAINT_HEART_COOLDOWN = BUILDER
+            .comment("Minutes before an infestation can grow another heart after losing one.")
+            .defineInRange("heartCooldownMinutes", 20, 0, 1440);
+
+    static {
+        BUILDER.pop();
+    }
+
+    static {
         BUILDER.pop();
         BUILDER.comment("Dream branch: the Whispers of the Void event.").push("void");
     }

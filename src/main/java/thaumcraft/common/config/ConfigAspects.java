@@ -107,6 +107,7 @@ public final class ConfigAspects {
         ThaumcraftApi.registerEntityTag(thaumcraft.common.registry.TCEntities.TAINT_SWARM.get(), new AspectList().add(Aspect.FLUX, 15).add(Aspect.AIR, 5));
         ThaumcraftApi.registerEntityTag(thaumcraft.common.registry.TCEntities.TAINT_SEED.get(), new AspectList().add(Aspect.PLANT, 20).add(Aspect.BEAST, 20).add(Aspect.FLUX, 20));
         ThaumcraftApi.registerEntityTag(thaumcraft.common.registry.TCEntities.TAINT_SEED_PRIME.get(), new AspectList().add(Aspect.PLANT, 30).add(Aspect.BEAST, 30).add(Aspect.FLUX, 30));
+        ThaumcraftApi.registerEntityTag(thaumcraft.common.registry.TCEntities.TAINT_HEART.get(), new AspectList().add(Aspect.LIFE, 40).add(Aspect.AURA, 40).add(Aspect.FLUX, 60));
         ThaumcraftApi.registerEntityTag(thaumcraft.common.registry.TCEntities.TAINTACLE_GIANT.get(), new AspectList().add(Aspect.ELDRITCH, 40).add(Aspect.BEAST, 40).add(Aspect.FLUX, 40));
         ThaumcraftApi.registerEntityTag(thaumcraft.common.registry.TCEntities.FIRE_BAT.get(), new AspectList().add(Aspect.BEAST, 5).add(Aspect.FLIGHT, 5).add(Aspect.FIRE, 10));
         ThaumcraftApi.registerEntityTag(thaumcraft.common.registry.TCEntities.THAUMIC_SLIME.get(), new AspectList().add(Aspect.LIFE, 5).add(Aspect.WATER, 5).add(Aspect.FLUX, 5).add(Aspect.ALCHEMY, 5));

@@ -68,6 +68,14 @@ public final class TCEntities {
             () -> EntityType.Builder.<thaumcraft.common.entities.EntityFallingTaint>of(thaumcraft.common.entities.EntityFallingTaint::new, MobCategory.MISC)
                     .sized(0.98f, 0.98f).clientTrackingRange(4).updateInterval(3).build("falling_taint"));
 
+    /** Not in Thaumcraft: what a spore mortar throws, and the heart of a tier 3 infestation. */
+    public static final Supplier<EntityType<thaumcraft.common.entities.projectile.EntityTaintSpore>> TAINT_SPORE = ENTITY_TYPES.register("taint_spore",
+            () -> EntityType.Builder.<thaumcraft.common.entities.projectile.EntityTaintSpore>of(thaumcraft.common.entities.projectile.EntityTaintSpore::new, MobCategory.MISC)
+                    .sized(0.5f, 0.5f).clientTrackingRange(6).updateInterval(10).build("taint_spore"));
+    public static final Supplier<EntityType<thaumcraft.common.entities.monster.boss.EntityTaintHeart>> TAINT_HEART = ENTITY_TYPES.register("taint_heart",
+            () -> EntityType.Builder.<thaumcraft.common.entities.monster.boss.EntityTaintHeart>of(thaumcraft.common.entities.monster.boss.EntityTaintHeart::new, MobCategory.MONSTER)
+                    .sized(2.6f, 4.4f).fireImmune().clientTrackingRange(6).updateInterval(3).build("taint_heart"));
+
     /** ConfigEntities: "BottleTaint", tracked up to 64 blocks, updates every 20 ticks (10 here, like vanilla throwables). */
     public static final Supplier<EntityType<thaumcraft.common.entities.projectile.EntityBottleTaint>> BOTTLE_TAINT = ENTITY_TYPES.register("bottle_taint",
             () -> EntityType.Builder.<thaumcraft.common.entities.projectile.EntityBottleTaint>of(thaumcraft.common.entities.projectile.EntityBottleTaint::new, MobCategory.MISC)
@@ -218,6 +226,7 @@ public final class TCEntities {
         event.put(SPELL_BAT.get(), thaumcraft.common.entities.monster.EntitySpellBat.createAttributes().build());
         event.put(TAINT_SEED.get(), thaumcraft.common.entities.monster.tainted.EntityTaintSeed.createAttributes().build());
         event.put(TAINT_SEED_PRIME.get(), thaumcraft.common.entities.monster.tainted.EntityTaintSeedPrime.createAttributes().build());
+        event.put(TAINT_HEART.get(), thaumcraft.common.entities.monster.boss.EntityTaintHeart.createAttributes().build());
         event.put(TAINT_CRAWLER.get(), thaumcraft.common.entities.monster.tainted.EntityTaintCrawler.createAttributes().build());
         event.put(TAINTACLE.get(), thaumcraft.common.entities.monster.tainted.EntityTaintacle.createAttributes().build());
         event.put(TAINTACLE_SMALL.get(), thaumcraft.common.entities.monster.tainted.EntityTaintacleSmall.createAttributes().build());

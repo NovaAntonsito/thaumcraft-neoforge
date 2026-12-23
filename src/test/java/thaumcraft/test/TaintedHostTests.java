@@ -29,6 +29,8 @@ import thaumcraft.common.entities.monster.tainted.host.TaintedHosts;
 import thaumcraft.common.lib.utils.EntityUtils;
 import thaumcraft.common.registry.TCEntities;
 import thaumcraft.common.registry.TCMobEffects;
+import thaumcraft.common.taint.TaintBrood;
+import thaumcraft.common.taint.TaintColony;
 
 /** Game tests of the tainted hosts: ./gradlew runGameTestServer */
 @GameTestHolder(Thaumcraft.MODID)
@@ -130,10 +132,33 @@ public class TaintedHostTests {
         });
     }
 
+    /** What the taint structures bring comes out as a host if the mob has one, and as the old tainted mob if not. */
+    @GameTest(template = ARENA, batch = "taint_near", timeoutTicks = 60)
+    public static void theBroodIsMadeOfHosts(GameTestHelper helper) {
+        withSeed(helper, () -> {
+            int hosts = 0;
+            int others = 0;
+            for (int i = 0; i < 40; i++) {
+                Mob mob = TaintBrood.crawlOut(helper.getLevel(), helper.absolutePos(new BlockPos(5, 2, 5)));
+                helper.assertTrue(mob != null && mob.isAlive() && mob.getPersistentData().getInt(TaintBrood.TIER_TAG) == 1, "a mob of tier 1 must come out");
+                helper.assertTrue(TaintColony.isRoaming(mob), mob.getType() + " must count for the cap");
+                if (mob instanceof EntityTaintedSilverfish) {
+                    hosts++;
+                    helper.assertTrue(mob.getMaxHealth() == 10.0f, "a host keeps its own health, not " + mob.getMaxHealth());
+                } else {
+                    others++;
+                    helper.assertTrue(mob.getType() == EntityType.ENDERMITE && EntityUtils.getChampionMod(mob) == 13, mob.getType() + " must be a marked endermite");
+                }
+                mob.discard();
+            }
+            helper.assertTrue(hosts > 0 && others > 0, hosts + " hosts and " + others + " others of 40");
+        });
+    }
+
     private static void spawnSeed(GameTestHelper helper) {
         EntityTaintSeed seed = helper.spawn(TCEntities.TAINT_SEED.get(), new BlockPos(12, 2, 12));
         seed.setNoAi(true);
-        thaumcraft.common.blocks.world.taint.TaintHelper.addTaintSeed(helper.getLevel(), seed.blockPosition());
+        thaumcraft.common.blocks.world.taint.TaintHelper.addTaintSeed(helper.getLevel(), seed.blockPosition(), 1);
     }
 
     private static void withSeed(GameTestHelper helper, Runnable test) {
@@ -342,7 +367,7 @@ public class TaintedHostTests {
         });
     }
 
-    /** Every sound of the hosts is registered, has its files in the mod and a subtitle in both languages. */
+    /** Every sound of the hosts, the structures and the land is registered, has its files in the mod and a subtitle in both languages. */
     @GameTest(template = ARENA, batch = "attacks")
     public static void everySoundIsThere(GameTestHelper helper) {
         com.google.gson.JsonObject sounds = json("sounds.json");
@@ -350,20 +375,23 @@ public class TaintedHostTests {
         com.google.gson.JsonObject es = json("lang/es_es.json");
         int count = 0;
         for (var id : net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.keySet()) {
-            if (!id.getNamespace().equals(Thaumcraft.MODID) || !id.getPath().startsWith("tainted_")) {
+            if (!id.getNamespace().equals(Thaumcraft.MODID) || !id.getPath().startsWith("taint")) {
                 continue;
             }
             count++;
             helper.assertTrue(sounds.has(id.getPath()), id + " is not in sounds.json");
             var entry = sounds.getAsJsonObject(id.getPath());
-            String subtitle = entry.get("subtitle").getAsString();
-            helper.assertTrue(en.has(subtitle) && es.has(subtitle), subtitle + " is not translated");
+            // The loops of the land are the only ones without a subtitle, like those of the biomes.
+            if (!id.getPath().matches("taint_zone\\d")) {
+                String subtitle = entry.get("subtitle").getAsString();
+                helper.assertTrue(en.has(subtitle) && es.has(subtitle), subtitle + " is not translated");
+            }
             for (var file : entry.getAsJsonArray("sounds")) {
-                String path = "/assets/thaumcraft/sounds/" + file.getAsString().substring("thaumcraft:".length()) + ".ogg";
+                String path = "/assets/thaumcraft/sounds/" + (file.isJsonObject() ? file.getAsJsonObject().get("name") : file).getAsString().substring("thaumcraft:".length()) + ".ogg";
                 helper.assertTrue(Thaumcraft.class.getResource(path) != null, path + " is missing");
             }
         }
-        near(helper, "host sounds", count, 21, 1000);
+        near(helper, "taint sounds", count, 50, 1000);
         helper.succeed();
     }
 

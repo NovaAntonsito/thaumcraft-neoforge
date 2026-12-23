@@ -66,8 +66,8 @@ public final class TaintedHosts {
         return true;
     }
 
-    /** The infestation tier of a place. Near a taint seed it is the first one until the seeds grow in tiers. */
+    /** The infestation tier of a place, 0 out of reach of every taint seed. */
     private static int tierAt(Level world, BlockPos pos) {
-        return TaintHelper.isNearTaintSeed(world, pos) ? 1 : 0;
+        return TaintHelper.getTier(world, pos);
     }
 }
