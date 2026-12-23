@@ -1,7 +1,7 @@
 name: Release
 
-# Builds both mods (Thaumcraft and the Void Expeditions addon) with the same version and
-# attaches the two jars to one GitHub release. Two ways to publish:
+# Builds the mods (Thaumcraft and the Void Expeditions and Create Compat addons) with the same
+# version and attaches the three jars to one GitHub release. Two ways to publish:
 #  - push a tag such as v6.1.1 (or create the release with that tag on GitHub)
 #  - run it by hand from the Actions tab; the tag is created for you
 on:
@@ -59,12 +59,13 @@ jobs:
       - name: Build jars
         env:
           VERSION: ${{ steps.version.outputs.version }}
-        # -P overrides mod_version in the root project and in the addon.
+        # -P overrides mod_version in the root project and in the addons.
         run: |
           ./gradlew build "-Pmod_version=$VERSION" --no-configuration-cache
           mkdir dist
           cp "build/libs/thaumcraft-$VERSION.jar" \
-             "addons/void-expeditions/build/libs/voidexpeditions-$VERSION.jar" dist/
+             "addons/void-expeditions/build/libs/voidexpeditions-$VERSION.jar" \
+             "addons/create-compat/build/libs/thaumcraftcreate-$VERSION.jar" dist/
 
       - name: Publish release
         env:
