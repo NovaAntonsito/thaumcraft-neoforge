@@ -40,6 +40,10 @@ public class VoidExpeditions {
                     out.accept(VEItems.EXPEDITION_TERMINAL.get());
                     out.accept(VEItems.VOID_GATE_RING.get());
                     out.accept(VEItems.CRACKED_ANCIENT_STONE.get());
+                    out.accept(VEItems.VOID_FLESH.get());
+                    out.accept(VEItems.VEINED_VOID_FLESH.get());
+                    out.accept(VEItems.VOID_BONE.get());
+                    out.accept(VEItems.VOID_NODULE.get());
                     out.accept(VEItems.VOID_SIGIL.get());
                     out.accept(VEItems.VOID_SHARD.get());
                 })

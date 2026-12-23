@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "voidexpeditions:block/void_flesh_4"
+  }
+}

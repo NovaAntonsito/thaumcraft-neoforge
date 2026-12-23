@@ -76,7 +76,14 @@ El plano lo dibuja el generador de Thaumcraft, pero lo construye el addon (`void
 - Los laberintos empezados antes de este cambio siguen con el generador viejo.
 - Texturas de la piedra agrietada: `addons/void-expeditions/tools/gen_cracked_stone.py`.
 
-**Próximas etapas:** el Laberinto vivo (túneles de carne y hueso) para la mitad de la corrida y las Islas a la deriva para el final.
+**Laberinto vivo:** desde la mitad de la corrida, el vacío ya digirió la piedra.
+
+- El primer encuentro es siempre de Grietas. Cambia al pasar el 40 % de la corrida: con 3 encuentros, en el segundo; con 5, en el tercero; con 7, en el cuarto (`VoidStyle`).
+- Es el mismo laberinto, con paredes que se hinchan, costillas de hueso, tentáculos alrededor de las salas y la mitad de los boquetes. Quedan restos de piedra antigua.
+- El jefe pelea bajo un ojo enorme. El piso de su arena y el de la sala del portal siguen siendo de piedra, para que ahí no aparezcan criaturas.
+- Bloques nuevos: carne del vacío, carne del vacío con venas, hueso del vacío y nódulo del vacío, que da luz. Texturas: `addons/void-expeditions/tools/gen_living_blocks.py`.
+
+**Próxima etapa:** las Islas a la deriva para el final.
 
 ## Tienda (Terminal, con Fragmentos del Vacío)
 

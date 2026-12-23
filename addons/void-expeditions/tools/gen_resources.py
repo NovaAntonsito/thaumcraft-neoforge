@@ -38,7 +38,7 @@ w(D + 'recipe/void_gate_ring.json', {
             "S": {"item": "thaumcraft:void_seed"}},
     "result": {"id": "voidexpeditions:void_gate_ring", "count": 4}})
 
-for b in ("expedition_terminal", "void_gate_ring", "cracked_ancient_stone"):
+for b in ("expedition_terminal", "void_gate_ring", "cracked_ancient_stone", "void_flesh", "veined_void_flesh", "void_bone", "void_nodule"):
     w(D + 'loot_table/blocks/' + b + '.json', {"type": "minecraft:block", "pools": [{
         "rolls": 1, "entries": [{"type": "minecraft:item", "name": "voidexpeditions:" + b}],
         "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
@@ -49,7 +49,10 @@ w(A + 'models/item/void_gate_ring.json', {"parent": "voidexpeditions:block/void_
 w(A + 'blockstates/void_horizon.json', {"variants": {"": {"model": "voidexpeditions:block/void_horizon"}}})
 
 w('data/minecraft/tags/block/mineable/pickaxe.json',
-  {"replace": False, "values": ["voidexpeditions:cracked_ancient_stone", "voidexpeditions:expedition_terminal", "voidexpeditions:void_gate_ring"]})
+  {"replace": False, "values": ["voidexpeditions:cracked_ancient_stone", "voidexpeditions:expedition_terminal", "voidexpeditions:void_bone",
+                               "voidexpeditions:void_gate_ring"]})
+w('data/minecraft/tags/block/mineable/hoe.json',
+  {"replace": False, "values": ["voidexpeditions:veined_void_flesh", "voidexpeditions:void_flesh", "voidexpeditions:void_nodule"]})
 
 w(A + 'research/expeditions.json', {"entries": [{
     "key": "VOIDGATE", "name": "research.VOIDGATE.title", "icons": ["voidexpeditions:void_gate_ring"],
@@ -181,6 +184,34 @@ for n in STONES:
              "faces": {d: {"uv": [0, 0, 16, 16], "texture": "#veins", "cullface": d, "neoforge_data": GLOW} for d in SIDES}},
         ]})
 w(A + 'models/item/cracked_ancient_stone.json', {"parent": "voidexpeditions:block/cracked_ancient_stone_1"})
+# The living labyrinths' blocks, from gen_living_blocks.py.
+FLESH, VEINS, TURNS = range(1, 5), range(1, 4), (0, 90, 180, 270)
+w(A + 'blockstates/void_flesh.json', {"variants": {"": [
+    {"model": "voidexpeditions:block/void_flesh_%d" % n, "y": y} for n in FLESH for y in TURNS]}})
+for n in FLESH:
+    w(A + 'models/block/void_flesh_%d.json' % n,
+      {"parent": "minecraft:block/cube_all", "textures": {"all": "voidexpeditions:block/void_flesh_%d" % n}})
+w(A + 'blockstates/veined_void_flesh.json', {"variants": {"": [
+    {"model": "voidexpeditions:block/veined_void_flesh_%d" % n, "y": y} for n in VEINS for y in TURNS]}})
+for n in VEINS:
+    t = "voidexpeditions:block/void_flesh_%d" % n
+    w(A + 'models/block/veined_void_flesh_%d.json' % n, {
+        "parent": "minecraft:block/block", "render_type": "minecraft:cutout",
+        "textures": {"particle": t, "flesh": t, "veins": "voidexpeditions:block/void_flesh_veins_%d" % n},
+        "elements": [
+            {"name": "flesh", "from": [0, 0, 0], "to": [16, 16, 16], "faces": cube_faces("#flesh", True)},
+            {"name": "veins", "from": [0, 0, 0], "to": [16, 16, 16], "shade": False, "faces": cube_faces("#veins", True, True)},
+        ]})
+w(A + 'blockstates/void_bone.json', {"variants": {"": [{"model": "voidexpeditions:block/void_bone", "y": y} for y in TURNS]}})
+w(A + 'models/block/void_bone.json', {"parent": "minecraft:block/cube_all", "textures": {"all": "voidexpeditions:block/void_bone"}})
+w(A + 'blockstates/void_nodule.json', {"variants": {"": {"model": "voidexpeditions:block/void_nodule"}}})
+w(A + 'models/block/void_nodule.json', {
+    "parent": "minecraft:block/block",
+    "textures": {"particle": "voidexpeditions:block/void_nodule", "all": "voidexpeditions:block/void_nodule"},
+    "elements": [{"from": [0, 0, 0], "to": [16, 16, 16], "shade": False, "faces": cube_faces("#all", True, True)}]})
+for b, m in (("void_flesh", "void_flesh_1"), ("veined_void_flesh", "veined_void_flesh_1"), ("void_bone", "void_bone"),
+             ("void_nodule", "void_nodule")):
+    w(A + 'models/item/' + b + '.json', {"parent": "voidexpeditions:block/" + m})
 w(A + 'models/item/void_sigil.json',
   {"parent": "minecraft:item/generated", "textures": {"layer0": "thaumcraft:items/eldritch_object_2"}})
 w(A + 'models/item/void_shard.json',
@@ -192,6 +223,10 @@ en = {
     "block.voidexpeditions.void_gate_ring": "Void Gate Ring",
     "block.voidexpeditions.void_horizon": "Void Horizon",
     "block.voidexpeditions.cracked_ancient_stone": "Cracked Ancient Stone",
+    "block.voidexpeditions.void_flesh": "Void Flesh",
+    "block.voidexpeditions.veined_void_flesh": "Veined Void Flesh",
+    "block.voidexpeditions.void_bone": "Void Bone",
+    "block.voidexpeditions.void_nodule": "Void Nodule",
     "voidexpeditions.gate.incomplete": "The ring is not whole: sixteen segments in a circle seven blocks across, empty inside.",
     "voidexpeditions.gate.no_ring": "There is no whole ring before this terminal.",
     "voidexpeditions.gate.no_terminal_slot": "The ring needs its terminal: on the ground, two blocks in front of or behind its lowest segment.",
@@ -234,6 +269,10 @@ es = {
     "block.voidexpeditions.void_gate_ring": "Segmento de la Puerta del Vacío",
     "block.voidexpeditions.void_horizon": "Horizonte del vacío",
     "block.voidexpeditions.cracked_ancient_stone": "Piedra antigua agrietada",
+    "block.voidexpeditions.void_flesh": "Carne del vacío",
+    "block.voidexpeditions.veined_void_flesh": "Carne del vacío con venas",
+    "block.voidexpeditions.void_bone": "Hueso del vacío",
+    "block.voidexpeditions.void_nodule": "Nódulo del vacío",
     "voidexpeditions.gate.incomplete": "El anillo no está completo: dieciséis segmentos en un círculo de siete bloques, vacío por dentro.",
     "voidexpeditions.gate.no_ring": "No hay un anillo completo frente a esta terminal.",
     "voidexpeditions.gate.no_terminal_slot": "El anillo necesita su terminal: en el suelo, a dos bloques delante o detrás de su segmento más bajo.",

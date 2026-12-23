@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "voidexpeditions:veined_void_flesh",
+    "voidexpeditions:void_flesh",
+    "voidexpeditions:void_nodule"
+  ]
+}
