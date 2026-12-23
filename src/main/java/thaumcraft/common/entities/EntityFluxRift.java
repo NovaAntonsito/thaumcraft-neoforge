@@ -52,6 +52,9 @@ public class EntityFluxRift extends Entity {
     private static final EntityDataAccessor<Float> STABILITY = SynchedEntityData.defineId(EntityFluxRift.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Boolean> COLLAPSE = SynchedEntityData.defineId(EntityFluxRift.class, EntityDataSerializers.BOOLEAN);
 
+    /** Set on the giant rift of the anomaly: a tear pried open from the inside that devours the land around it. */
+    private static final EntityDataAccessor<Boolean> GIANT = SynchedEntityData.defineId(EntityFluxRift.class, EntityDataSerializers.BOOLEAN);
+
     /** event, weight, stability cost, allowed near a taint seed. */
     private static final int[][] EVENTS = {{0, 50, 5, 1}, {1, 10, 0, 0}, {2, 20, 10, 1}, {3, 20, 10, 1}, {4, 1, 0, 1}};
 
@@ -59,6 +62,8 @@ public class EntityFluxRift extends Entity {
     int lastSize = -1;
     public final List<Vec3> points = new ArrayList<>();
     public final List<Float> pointsWidth = new ArrayList<>();
+    /** How the tear looks right now (client side); null for the ordinary rifts and on the server. */
+    private RiftTearState tearState;
 
     public EntityFluxRift(EntityType<? extends EntityFluxRift> type, Level world) {
         super(type, world);
@@ -74,6 +79,7 @@ public class EntityFluxRift extends Entity {
         builder.define(SIZE, 5);
         builder.define(STABILITY, 0.0f);
         builder.define(COLLAPSE, false);
+        builder.define(GIANT, false);
     }
 
     public boolean getCollapse() {
@@ -112,17 +118,46 @@ public class EntityFluxRift extends Entity {
         entityData.set(SEED, s);
     }
 
+    /** The giant rift of the anomaly. Set it before the size, since it changes the shape. */
+    public boolean isGiant() {
+        return entityData.get(GIANT);
+    }
+
+    public void setGiant(boolean giant) {
+        entityData.set(GIANT, giant);
+        setSize();
+    }
+
+    /** Whether this rift is a tear standing on the ground ({@link RiftTear}) instead of a floating thread. */
+    public boolean isTear() {
+        return isGiant();
+    }
+
+    /** Client side: the animation of the tear, created on first use. */
+    public RiftTearState tearState() {
+        if (tearState == null) tearState = new RiftTearState();
+        return tearState;
+    }
+
     /** The points (and so the bounding box) change with the seed and the size, on both sides. */
     @Override
     public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
         super.onSyncedDataUpdated(key);
-        if (SEED.equals(key) || SIZE.equals(key)) {
+        if (level().isClientSide && isTear()) {
+            if (SIZE.equals(key)) tearState().sizeChanged(lastSize, getRiftSize());
+            if (COLLAPSE.equals(key) && getCollapse()) tearState().flash();
+        }
+        if (SEED.equals(key) || SIZE.equals(key) || GIANT.equals(key)) {
             setSize();
         }
     }
 
     protected void setSize() {
-        calcSteps(points, pointsWidth, new Random(getRiftSeed()));
+        if (isTear()) {
+            RiftTear.fillPoints(this, points, pointsWidth);
+        } else {
+            calcSteps(points, pointsWidth, new Random(getRiftSeed()));
+        }
         lastSize = getRiftSize();
         setBoundingBox(makeBoundingBox());
     }
@@ -143,6 +178,14 @@ public class EntityFluxRift extends Entity {
             z0 = Math.min(z0, v.z);
             z2 = Math.max(z2, v.z);
         }
+        if (isTear()) {
+            double w = RiftTear.halfWidth(this), yaw = Math.toRadians(getYRot());
+            double dx = w * Math.max(Math.abs(Math.cos(yaw)), RiftTear.DEPTH), dz = w * Math.max(Math.abs(Math.sin(yaw)), RiftTear.DEPTH);
+            x0 -= dx;
+            x2 += dx;
+            z0 -= dz;
+            z2 += dz;
+        }
         return new AABB(getX() + x0, getY() + y0, getZ() + z0, getX() + x2, getY() + y2, getZ() + z2);
     }
 
@@ -153,11 +196,13 @@ public class EntityFluxRift extends Entity {
         tag.putInt("RiftSeed", getRiftSeed());
         tag.putFloat("Stability", getRiftStability());
         tag.putBoolean("collapse", getCollapse());
+        tag.putBoolean("Giant", isGiant());
     }
 
     @Override
     protected void readAdditionalSaveData(CompoundTag tag) {
         maxSize = tag.getInt("MaxSize");
+        entityData.set(GIANT, tag.getBoolean("Giant"));
         setRiftSeed(tag.getInt("RiftSeed"));
         setRiftSize(tag.getInt("RiftSize"));
         // The original read the stability back with getInteger, dropping the fraction.
@@ -193,7 +238,9 @@ public class EntityFluxRift extends Entity {
                         level.removeBlock(p, false);
                     }
                 }
-                for (Entity e : level.getEntities(this, new AABB(v1, v1).inflate(0.5), e -> e.distanceToSqr(v1) < 0.25)) {
+                // A tear is as wide as it looks; the ordinary rifts hurt half a block around their thread.
+                double reach = isTear() ? Math.max(0.5, pointsWidth.get(pi) * 0.8) : 0.5;
+                for (Entity e : level.getEntities(this, new AABB(v1, v1).inflate(reach), e -> e.distanceToSqr(v1) < reach * reach)) {
                     if (!e.isAlive() || (e instanceof Player player && player.isCreative())) {
                         continue;
                     }
@@ -202,6 +249,9 @@ public class EntityFluxRift extends Entity {
                         e.discard();
                     }
                 }
+            }
+            if (isGiant() && !getCollapse() && tickCount % 3 == 0) {
+                RiftTear.devour(this);
             }
             if (points.size() < 3 && !getCollapse()) {
                 setCollapse(true);
@@ -240,16 +290,17 @@ public class EntityFluxRift extends Entity {
                 playSound(SoundsTC.EVILPORTAL.get(), (float) (0.15 + random.nextGaussian() * 0.066), (float) (0.75 + random.nextGaussian() * 0.1));
             }
         } else if (points.size() > 2) {
+            if (isTear()) tearState().tick(this);
             if (!getCollapse() && getRiftStability() < 0.0f && random.nextInt(150) < Math.abs(getRiftStability())) {
                 int pi = 1 + random.nextInt(points.size() - 2);
                 Vec3 v1 = points.get(pi).add(getX(), getY(), getZ());
-                thaumcraft.client.fx.FXDispatcher.drawCurlyWisp(v1.x, v1.y, v1.z, 0.0, 0.0, 0.0, 0.1f + pointsWidth.get(pi) * 3.0f, 1.0f, 1.0f, 1.0f, 0.25f, null,
+                thaumcraft.client.fx.FXDispatcher.drawCurlyWisp(v1.x, v1.y, v1.z, 0.0, 0.0, 0.0, 0.1f + Math.min(pointsWidth.get(pi), 0.4f) * 3.0f, 1.0f, 1.0f, 1.0f, 0.25f, null,
                         1, 0, 0);
             }
             if (getCollapse()) {
                 int pi = 1 + random.nextInt(points.size() - 2);
                 Vec3 v1 = points.get(pi).add(getX(), getY(), getZ());
-                thaumcraft.client.fx.FXDispatcher.drawCurlyWisp(v1.x, v1.y, v1.z, 0.0, 0.0, 0.0, 0.1f + pointsWidth.get(pi) * 3.0f, 1.0f,
+                thaumcraft.client.fx.FXDispatcher.drawCurlyWisp(v1.x, v1.y, v1.z, 0.0, 0.0, 0.0, 0.1f + Math.min(pointsWidth.get(pi), 0.4f) * 3.0f, 1.0f,
                         0.3f + random.nextFloat() * 0.1f, 0.3f + random.nextFloat() * 0.1f, 0.4f, null, 1, 0, 0);
             }
         }

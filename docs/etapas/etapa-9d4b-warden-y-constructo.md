@@ -37,6 +37,13 @@ Llegan los dos jefes eldritch. Los dos usan la base de jefes de la 9d-4a: barra 
 - El campo de savia ahora también se va cuando le toca un tick programado, no solo el aleatorio (lo usa el frenesí del warden).
 - Sonido nuevo `jacobs` (los arcos del constructo).
 
+## Texturas
+
+Las texturas de los dos jefes no estaban en los assets, así que son nuevas, con el estilo del guardián eldritch: placas oscuras con remaches, tela vino y un ojo violeta.
+
+- `eldritch_golem.png` y `eldritch_warden.png`: las texturas de los jefes.
+- `eldritch_golem_glow.png`: lo que brilla del constructo, el ojo y el cuello abierto cuando pierde la cabeza.
+
 ## Diferencias con el original
 
 - **Cabeza del constructo al despertar**: el modelo baja la cabeza mientras se despierta, pero el cliente nunca se entera del tiempo (el aviso se manda en 150 y el constructo cuenta desde 100). Así que en el original no se veía. Lo dejé igual.

@@ -34,6 +34,8 @@ public final class TCNetwork {
                 .playToClient(PacketFXEssentiaSource.TYPE, PacketFXEssentiaSource.STREAM_CODEC, PacketFXEssentiaSource::handle)
                 .playToClient(thaumcraft.common.lib.network.fx.PacketFXBlockBamf.TYPE, thaumcraft.common.lib.network.fx.PacketFXBlockBamf.STREAM_CODEC,
                         thaumcraft.common.lib.network.fx.PacketFXBlockBamf::handle)
+                .playToClient(thaumcraft.common.lib.network.fx.PacketFXRiftDevour.TYPE, thaumcraft.common.lib.network.fx.PacketFXRiftDevour.STREAM_CODEC,
+                        thaumcraft.common.lib.network.fx.PacketFXRiftDevour::handle)
                 .playToClient(thaumcraft.common.lib.network.fx.PacketFXPollute.TYPE, thaumcraft.common.lib.network.fx.PacketFXPollute.STREAM_CODEC,
                         thaumcraft.common.lib.network.fx.PacketFXPollute::handle)
                 .playToClient(thaumcraft.common.lib.network.fx.PacketFXShield.TYPE, thaumcraft.common.lib.network.fx.PacketFXShield.STREAM_CODEC,
