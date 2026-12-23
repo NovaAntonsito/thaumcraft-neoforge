@@ -21,6 +21,7 @@ import thaumcraft.common.lib.network.misc.PacketCopyPlayerNoteToServer;
 import thaumcraft.common.lib.network.playerdata.PacketSyncKnowledge;
 import thaumcraft.common.lib.network.playerdata.PacketSyncProgressToServer;
 import thaumcraft.common.lib.network.playerdata.PacketSyncResearchFlagsToServer;
+import thaumcraft.common.lib.network.misc.PacketPlaceArcaneRecipeToServer;
 import thaumcraft.common.lib.network.misc.PacketSelectThaumotoriumRecipeToServer;
 
 /** Packet registration. Replaces the SimpleNetworkWrapper in PacketHandler. */
@@ -83,6 +84,8 @@ public final class TCNetwork {
                         thaumcraft.common.lib.network.misc.PacketLogisticsRequestToServer::handle)
                 .playToServer(thaumcraft.common.lib.network.misc.PacketMiscStringToServer.TYPE, thaumcraft.common.lib.network.misc.PacketMiscStringToServer.STREAM_CODEC,
                         thaumcraft.common.lib.network.misc.PacketMiscStringToServer::handle)
+                .playToServer(PacketPlaceArcaneRecipeToServer.TYPE, PacketPlaceArcaneRecipeToServer.STREAM_CODEC,
+                        PacketPlaceArcaneRecipeToServer::handle)
                 .playToServer(PacketSelectThaumotoriumRecipeToServer.TYPE, PacketSelectThaumotoriumRecipeToServer.STREAM_CODEC,
                         PacketSelectThaumotoriumRecipeToServer::handle)
                 .playToClient(thaumcraft.common.lib.network.fx.PacketFXFocusEffect.TYPE, thaumcraft.common.lib.network.fx.PacketFXFocusEffect.STREAM_CODEC,

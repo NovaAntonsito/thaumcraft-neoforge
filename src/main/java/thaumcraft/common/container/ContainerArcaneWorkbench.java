@@ -10,9 +10,11 @@ import net.minecraft.world.Container;
 import net.minecraft.world.ContainerListener;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.entity.player.StackedContents;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.DataSlot;
+import net.minecraft.world.inventory.RecipeBookMenu;
+import net.minecraft.world.inventory.RecipeBookType;
 import net.minecraft.world.inventory.ResultContainer;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
@@ -27,6 +29,7 @@ import thaumcraft.api.crafting.IArcaneRecipe;
 import thaumcraft.common.config.ConfigBlocks;
 import thaumcraft.common.container.slot.SlotCraftingArcaneWorkbench;
 import thaumcraft.common.container.slot.SlotCrystal;
+import thaumcraft.common.lib.crafting.ArcaneRecipePlacer;
 import thaumcraft.common.lib.crafting.ThaumcraftCraftingManager;
 import thaumcraft.common.registry.TCMenus;
 import thaumcraft.common.tiles.crafting.TileArcaneWorkbench;
@@ -34,8 +37,9 @@ import thaumcraft.common.tiles.crafting.TileArcaneWorkbench;
 /**
  * Port of ContainerArcaneWorkbench. Slot order as in the original: 0 result, 1-9 grid, 10-15 crystals,
  * 16-42 player inventory, 43-51 hotbar. The available vis is synced as data slot 0.
+ * To the vanilla recipe book it is a crafting table: result and grid are slots 0 to 9 there too.
  */
-public class ContainerArcaneWorkbench extends AbstractContainerMenu implements ContainerListener {
+public class ContainerArcaneWorkbench extends RecipeBookMenu<CraftingInput, CraftingRecipe> implements ContainerListener {
     /** Crystal slot positions, in ShardType order: air, fire, water, earth, order, entropy. */
     public static final int[] xx = {64, 17, 112, 17, 112, 64};
     public static final int[] yy = {13, 35, 35, 93, 93, 115};
@@ -46,6 +50,8 @@ public class ContainerArcaneWorkbench extends AbstractContainerMenu implements C
     public final ResultContainer craftResult = new ResultContainer();
     private int lastVis = -1;
     private long lastCheck;
+    /** While a recipe is being laid out the result is not updated for every slot. */
+    private boolean placingRecipe;
 
     /** Client side: the workbench position comes from the open packet. */
     public ContainerArcaneWorkbench(int id, Inventory inventory, RegistryFriendlyByteBuf buf) {
@@ -115,6 +121,7 @@ public class ContainerArcaneWorkbench extends AbstractContainerMenu implements C
 
     @Override
     public void slotsChanged(Container container) {
+        if (placingRecipe) return;
         Level level = tileEntity.getLevel();
         if (level == null || level.isClientSide || !(player instanceof ServerPlayer serverPlayer)) return;
         ArcaneCraftingInput input = tileEntity.inventoryCraft.asInput();
@@ -137,6 +144,75 @@ public class ContainerArcaneWorkbench extends AbstractContainerMenu implements C
         craftResult.setItem(0, itemstack);
         setRemoteSlot(0, itemstack);
         serverPlayer.connection.send(new ClientboundContainerSetSlotPacket(containerId, incrementStateId(), 0, itemstack));
+    }
+
+    /** Lays out an arcane recipe the player has researched, with whatever ingredients and crystals they have. */
+    public void placeArcaneRecipe(IArcaneRecipe recipe, boolean all) {
+        if (!ThaumcraftCapabilities.getKnowledge(player).isResearchKnown(recipe.getResearch())) return;
+        beginPlacingRecipe();
+        try {
+            ArcaneRecipePlacer.place(player, tileEntity.inventoryCraft, recipe, all);
+        } finally {
+            finishPlacingRecipe(null);
+        }
+    }
+
+    @Override
+    protected void beginPlacingRecipe() {
+        placingRecipe = true;
+    }
+
+    @Override
+    protected void finishPlacingRecipe(@Nullable RecipeHolder<CraftingRecipe> recipe) {
+        placingRecipe = false;
+        slotsChanged(tileEntity.inventoryCraft);
+    }
+
+    @Override
+    public void fillCraftSlotsStackedContents(StackedContents contents) {
+        for (int i = 0; i < ArcaneCraftingInput.GRID; i++) contents.accountSimpleStack(tileEntity.inventoryCraft.getItem(i));
+    }
+
+    /** Only the grid: the crystals stay where they are. */
+    @Override
+    public void clearCraftingContent() {
+        for (int i = 0; i < ArcaneCraftingInput.GRID; i++) tileEntity.inventoryCraft.setItem(i, ItemStack.EMPTY);
+        craftResult.clearContent();
+    }
+
+    @Override
+    public boolean recipeMatches(RecipeHolder<CraftingRecipe> recipe) {
+        return recipe.value().matches(tileEntity.inventoryCraft.asInput().grid().input(), player.level());
+    }
+
+    @Override
+    public int getResultSlotIndex() {
+        return 0;
+    }
+
+    @Override
+    public int getGridWidth() {
+        return 3;
+    }
+
+    @Override
+    public int getGridHeight() {
+        return 3;
+    }
+
+    @Override
+    public int getSize() {
+        return 10;
+    }
+
+    @Override
+    public RecipeBookType getRecipeBookType() {
+        return RecipeBookType.CRAFTING;
+    }
+
+    @Override
+    public boolean shouldMoveToInventory(int slotIndex) {
+        return slotIndex != getResultSlotIndex();
     }
 
     /** The arcane recipe in the grid right now (client side too, for the screen), or null. */
