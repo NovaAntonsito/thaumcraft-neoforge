@@ -50,6 +50,8 @@ public class ContainerArcaneWorkbench extends RecipeBookMenu<CraftingInput, Craf
     public final ResultContainer craftResult = new ResultContainer();
     private int lastVis = -1;
     private long lastCheck;
+    /** Client side: whether the vis has arrived. It is the last thing the server sends when the workbench opens. */
+    private boolean synced;
     /** While a recipe is being laid out the result is not updated for every slot. */
     private boolean placingRecipe;
 
@@ -91,9 +93,14 @@ public class ContainerArcaneWorkbench extends RecipeBookMenu<CraftingInput, Craf
             @Override
             public void set(int value) {
                 tileEntity.auraVisClient = value;
+                synced = true;
             }
         });
         slotsChanged(tileEntity.inventoryCraft);
+    }
+
+    public boolean isSynced() {
+        return synced;
     }
 
     public TileArcaneWorkbench getTile() {

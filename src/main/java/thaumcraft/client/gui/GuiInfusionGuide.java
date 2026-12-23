@@ -27,6 +27,7 @@ import thaumcraft.api.crafting.InfusionRecipe;
 import thaumcraft.client.lib.UtilsFX;
 import thaumcraft.common.config.ConfigBlocks;
 import thaumcraft.common.container.ContainerInfusionGuide;
+import thaumcraft.common.items.armor.ItemFortressArmor;
 import thaumcraft.common.lib.SoundsTC;
 import thaumcraft.common.lib.crafting.InfusionEnchantmentRecipe;
 import thaumcraft.common.lib.crafting.InfusionPlan;
@@ -306,9 +307,16 @@ public class GuiInfusionGuide extends AbstractContainerScreen<ContainerInfusionG
             int w = font.width(count) + 5;
             int x = LEFT + PAGE - 3 - w;
             Component name = name(row);
+            // The fortress helm keeps its name whatever is added to it, so that goes in a line of its own.
+            Component addition = row.recipe().keepCentral ? ItemFortressArmor.getAddition(row.recipe().getRecipeOutput()) : null;
             int room = x - LEFT - 28;
-            boolean cut = font.width(name) > room;
-            g.drawString(font, cut(name, room), LEFT + 25, y + 7, on ? RED_INK : INK, false);
+            boolean cut;
+            if (addition == null) {
+                cut = UtilsFX.drawFitted(g, font, name.getString(), LEFT + 25, y + 11, room, 2, on ? RED_INK : INK);
+            } else {
+                cut = UtilsFX.drawFitted(g, font, name.getString(), LEFT + 25, y + 7, room, 1, on ? RED_INK : INK);
+                UtilsFX.drawFitted(g, font, addition.getString(), LEFT + 25, y + 16, room, 1, FADED);
+            }
             g.fill(x, y + 5, x + w, y + 16, color(row.plan.have(), row.plan.needed()));
             g.drawString(font, count, x + 3, y + 7, 0xFFFFFFFF, true);
             if (cut && over(mx, my, LEFT, y, PAGE, ROW - 1)) tip = List.of(name);
@@ -436,7 +444,7 @@ public class GuiInfusionGuide extends AbstractContainerScreen<ContainerInfusionG
             int size = wide ? 18 : 14;
             g.fill(x, y, x + size, y + size, color);
             g.fill(x + 1, y + 1, x + size - 1, y + size - 1, 0xFF1D1826);
-            int c = a.getColor();
+            int c = UtilsFX.legibleColor(a);
             g.setColor(((c >> 16) & 0xFF) / 255f, ((c >> 8) & 0xFF) / 255f, (c & 0xFF) / 255f, 1.0f);
             UtilsFX.quad(g, a.getImage(), x + 2, y + 2, x + size - 2, y + size - 2, 0, 1, 0, 1);
             g.setColor(1.0f, 1.0f, 1.0f, 1.0f);

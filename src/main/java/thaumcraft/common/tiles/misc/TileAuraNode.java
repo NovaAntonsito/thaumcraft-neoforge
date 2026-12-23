@@ -260,7 +260,8 @@ public class TileAuraNode extends TileThaumcraft implements INode, thaumcraft.ap
         net.minecraft.network.chat.MutableComponent name = net.minecraft.network.chat.Component.translatable("tc.node.name",
                 net.minecraft.network.chat.Component.translatable("nodetype." + type.name() + ".name"));
         if (mod != null) {
-            name = net.minecraft.network.chat.Component.translatable("nodemod." + mod.name() + ".name").append(" ").append(name);
+            name = net.minecraft.network.chat.Component.translatable("tc.node.modified",
+                    net.minecraft.network.chat.Component.translatable("nodemod." + mod.name() + ".name"), name);
         }
         return List.of(name.withStyle(net.minecraft.ChatFormatting.LIGHT_PURPLE));
     }

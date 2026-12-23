@@ -1,12 +1,15 @@
 package thaumcraft.client.renderers.tile;
 
-import java.util.HashMap;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
@@ -49,6 +52,7 @@ public class TileInfusionGuideRenderer implements BlockEntityRenderer<TileInfusi
     private static final List<Aspect> IDLE = List.of(Aspect.CRAFT, Aspect.MAGIC, Aspect.ENERGY);
     private static final int ENOUGH = 0xFF7CFF6B;
     private static final int LESS = 0xFFFF6A5C;
+    private static final float TEXT_SCALE = 0.025f;
 
     private final BookModel book;
     private final ModelPart cube = TileInfusionMatrixRenderer.cube(0);
@@ -180,33 +184,113 @@ public class TileInfusionGuideRenderer implements BlockEntityRenderer<TileInfusi
         pose.popPose();
     }
 
-    /** Over the nearest jar of each aspect, or over the book when there is none. Labels of one place stand side by side. */
+    /**
+     * Over the nearest jar of each aspect, or over the book when there is none. Labels that would cover each other on
+     * the screen are spread in a row, in the order they are seen.
+     */
     private void drawLabels(TileInfusionGuide tile, PoseStack pose, MultiBufferSource buffers) {
-        Map<BlockPos, Integer> count = new HashMap<>();
+        List<Label> labels = new ArrayList<>();
         for (TileInfusionGuide.Essentia e : tile.essentia) {
-            if (e.source() != null || e.have() < e.need()) count.merge(e.source() == null ? tile.getBlockPos() : e.source(), 1, Integer::sum);
+            if (e.source() == null && e.have() >= e.need()) continue;
+            Label label = new Label(e, tile.getBlockPos());
+            if (label.depth > 0.1f) labels.add(label);
         }
-        Map<BlockPos, Integer> drawn = new HashMap<>();
-        for (TileInfusionGuide.Essentia e : tile.essentia) {
-            BlockPos at = e.source() == null ? tile.getBlockPos() : e.source();
-            if (!count.containsKey(at)) continue;
-            int i = drawn.merge(at, 1, Integer::sum) - 1;
+        spread(labels);
+        Vec3 origin = Vec3.atLowerCornerOf(tile.getBlockPos());
+        for (Label l : labels) {
             pose.pushPose();
-            BlockPos d = at.subtract(tile.getBlockPos());
-            pose.translate(d.getX() + 0.5f, d.getY() + (e.source() == null ? 2.35f : 1.4f), d.getZ() + 0.5f);
+            Vec3 d = l.at.subtract(origin);
+            pose.translate(d.x, d.y, d.z);
             faceCamera(pose);
-            // Bigger from afar, so the numbers can be read from the other side of the altar.
-            float scale = Mth.clamp((float) Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().distanceTo(Vec3.atCenterOf(at)) / 5.0f, 1.0f, 2.2f);
-            pose.scale(scale, scale, scale);
-            pose.translate((i - (count.get(at) - 1) / 2.0f) * 0.75f, 0.0f, 0.0f);
-            boolean enough = e.have() >= e.need();
+            pose.translate((l.x - l.seenX) * l.depth, (l.y - l.seenY) * l.depth, 0.0f);
+            pose.scale(l.scale, l.scale, l.scale);
+            boolean enough = l.essentia.have() >= l.essentia.need();
             pose.pushPose();
             pose.translate(0.0f, 0.28f, 0.0f);
-            drawIcon(pose, buffers, e.aspect(), 0.34f);
+            drawIcon(pose, buffers, l.essentia.aspect(), 0.34f);
             pose.popPose();
-            text(pose, buffers, e.have() + "/" + e.need(), 0.0f, enough ? ENOUGH : LESS);
-            if (!enough) text(pose, buffers, "-" + (e.need() - e.have()), -0.23f, LESS);
+            text(pose, buffers, l.text, 0.0f, enough ? ENOUGH : LESS);
+            if (!enough) text(pose, buffers, "-" + (l.essentia.need() - l.essentia.have()), -0.23f, LESS);
             pose.popPose();
+        }
+    }
+
+    /** Joins the labels that overlap in rows until none does. */
+    private static void spread(List<Label> labels) {
+        List<List<Label>> rows = new ArrayList<>();
+        for (Label l : labels) rows.add(new ArrayList<>(List.of(l)));
+        for (int i = 0; i < rows.size(); i++) {
+            for (int j = i + 1; j < rows.size(); j++) {
+                List<Label> a = rows.get(i);
+                List<Label> b = rows.get(j);
+                if (a.stream().noneMatch(l -> b.stream().anyMatch(l::overlaps))) continue;
+                a.addAll(b);
+                rows.remove(j);
+                arrangeRow(a);
+                // The row grew, so it may reach others now.
+                i = -1;
+                break;
+            }
+        }
+    }
+
+    private static void arrangeRow(List<Label> row) {
+        row.sort(Comparator.comparingDouble(l -> l.seenX));
+        float x = 0.0f;
+        float y = 0.0f;
+        float width = 0.0f;
+        for (Label l : row) {
+            x += l.seenX / row.size();
+            y += l.seenY / row.size();
+            width += 2.0f * l.halfWidth;
+        }
+        x -= width / 2.0f;
+        for (Label l : row) {
+            l.x = x + l.halfWidth;
+            l.y = y;
+            x += 2.0f * l.halfWidth;
+        }
+    }
+
+    /** What the recipe needs of an aspect, with its place on the screen: right and up from the center, per block of depth. */
+    private class Label {
+        final TileInfusionGuide.Essentia essentia;
+        final String text;
+        final Vec3 at;
+        final float scale;
+        final float depth;
+        final float seenX;
+        final float seenY;
+        final float halfWidth;
+        float x;
+        float y;
+
+        Label(TileInfusionGuide.Essentia essentia, BlockPos guide) {
+            this.essentia = essentia;
+            text = essentia.have() + "/" + essentia.need();
+            Camera camera = Minecraft.getInstance().gameRenderer.getMainCamera();
+            BlockPos pos = essentia.source() == null ? guide : essentia.source();
+            // Bigger from afar, so the numbers can be read from the other side of the altar.
+            scale = Mth.clamp((float) camera.getPosition().distanceTo(Vec3.atCenterOf(pos)) / 5.0f, 1.0f, 2.2f);
+            // It grows upwards, so it never reaches down to the jar.
+            at = Vec3.atLowerCornerWithOffset(pos, 0.5, (essentia.source() == null ? 1.95 : 1.0) + 0.4 * scale, 0.5);
+            Vector3f seen = at.subtract(camera.getPosition()).toVector3f().rotate(camera.rotation().conjugate(new Quaternionf()));
+            depth = -seen.z;
+            seenX = x = seen.x / depth;
+            seenY = y = seen.y / depth;
+            halfWidth = (font.width(text) / 2.0f + 3.0f) * TEXT_SCALE * scale / depth;
+        }
+
+        boolean overlaps(Label o) {
+            return Math.abs(x - o.x) < halfWidth + o.halfWidth - 1.0e-4f && bottom() < o.top() && o.bottom() < top();
+        }
+
+        private float top() {
+            return y + 0.45f * scale / depth;
+        }
+
+        private float bottom() {
+            return y - 0.36f * scale / depth;
         }
     }
 
@@ -220,14 +304,16 @@ public class TileInfusionGuideRenderer implements BlockEntityRenderer<TileInfusi
         pose.pushPose();
         // The icon faces -Z.
         pose.mulPose(Axis.YP.rotationDegrees(180.0f));
-        UtilsFX.drawTag(pose, buffers, aspect, size, LightTexture.FULL_BRIGHT);
+        int c = UtilsFX.legibleColor(aspect);
+        UtilsFX.renderQuadCentered(pose, buffers, aspect.getImage(), size,
+                ((c >> 16) & 0xFF) / 255f, ((c >> 8) & 0xFF) / 255f, (c & 0xFF) / 255f, 1.0f, LightTexture.FULL_BRIGHT);
         pose.popPose();
     }
 
     private void text(PoseStack pose, MultiBufferSource buffers, String text, float y, int color) {
         pose.pushPose();
         pose.translate(0.0f, y, 0.0f);
-        pose.scale(0.025f, -0.025f, 0.025f);
+        pose.scale(TEXT_SCALE, -TEXT_SCALE, TEXT_SCALE);
         // The background goes in a batch of its own: the text's batch is sorted by distance, which would put it over some letters.
         float w = font.width(text) / 2.0f;
         VertexConsumer back = buffers.getBuffer(RenderType.textBackgroundSeeThrough());
