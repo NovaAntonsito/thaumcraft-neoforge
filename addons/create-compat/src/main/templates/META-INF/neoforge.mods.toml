@@ -7,7 +7,8 @@ modId="${mod_id}"
 version="${mod_version}"
 displayName="${mod_name}"
 description='''
-Makes Thaumcraft and Create work together. The goggles of revealing also show Create's stress and speed.
+Makes Thaumcraft and Create work together. Each mod's goggles show what the other's do, mechanical arms
+serve infusion pedestals, display links read essentia and the aura, and essentia travels through fluid pipes.
 '''
 
 [[dependencies.${mod_id}]]

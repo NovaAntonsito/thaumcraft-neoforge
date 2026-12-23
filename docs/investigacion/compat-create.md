@@ -1,5 +1,11 @@
 # Compatibilidad con Create: investigación
 
+> **Actualización:** la integración vive en un addon aparte, `addons/create-compat`. Tiene los lentes en los dos
+> sentidos, los pedestales para brazos y embudos, los aspectos de Create, el nitor como calor pasivo, dos fuentes para
+> el Display Link y la Essentia líquida (transfusor, 10 mB por punto). Lo de abajo es la investigación original; dos
+> cosas cambiaron: el brazo mecánico necesita un tipo de punto propio además de la capability, y los lentes y la
+> Essentia como fluido sí se hicieron.
+
 Create 6.0.10 para NeoForge 1.21.1, como dependencia **opcional**. No se implementó nada todavía.
 
 ## Resumen

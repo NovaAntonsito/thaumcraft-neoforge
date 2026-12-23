@@ -1,0 +1,56 @@
+{
+  "variants": {
+    "facing=up,liquefying=true": {
+      "model": "thaumcraftcreate:block/essentia_transfuser_liquefying"
+    },
+    "facing=up,liquefying=false": {
+      "model": "thaumcraftcreate:block/essentia_transfuser_precipitating"
+    },
+    "facing=down,liquefying=true": {
+      "model": "thaumcraftcreate:block/essentia_transfuser_liquefying",
+      "x": 180
+    },
+    "facing=down,liquefying=false": {
+      "model": "thaumcraftcreate:block/essentia_transfuser_precipitating",
+      "x": 180
+    },
+    "facing=north,liquefying=true": {
+      "model": "thaumcraftcreate:block/essentia_transfuser_liquefying",
+      "x": 90
+    },
+    "facing=north,liquefying=false": {
+      "model": "thaumcraftcreate:block/essentia_transfuser_precipitating",
+      "x": 90
+    },
+    "facing=south,liquefying=true": {
+      "model": "thaumcraftcreate:block/essentia_transfuser_liquefying",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,liquefying=false": {
+      "model": "thaumcraftcreate:block/essentia_transfuser_precipitating",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west,liquefying=true": {
+      "model": "thaumcraftcreate:block/essentia_transfuser_liquefying",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,liquefying=false": {
+      "model": "thaumcraftcreate:block/essentia_transfuser_precipitating",
+      "x": 90,
+      "y": 270
+    },
+    "facing=east,liquefying=true": {
+      "model": "thaumcraftcreate:block/essentia_transfuser_liquefying",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,liquefying=false": {
+      "model": "thaumcraftcreate:block/essentia_transfuser_precipitating",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

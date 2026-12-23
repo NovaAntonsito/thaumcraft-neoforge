@@ -136,9 +136,6 @@ public final class EntityUtils {
         return false;
     }
 
-    /**
-     * hasGoggles: the held item, a worn bauble or a worn piece of armor reveals essentia contents and the like.
-     */
     /** A point just in front of the hand the player holds things in. */
     public static net.minecraft.world.phys.Vec3 posToHand(Entity e, net.minecraft.world.InteractionHand hand) {
         double px = e.getX();
@@ -154,9 +151,33 @@ public final class EntityUtils {
         return new net.minecraft.world.phys.Vec3(px, py, pz);
     }
 
+    /** More ways to count as wearing goggles of revealing, added by addons. */
+    private static final java.util.List<java.util.function.Predicate<net.minecraft.world.entity.player.Player>> GOGGLES_PREDICATES =
+            new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    /** Players that pass the test see everything goggles of revealing show, nodes included. */
+    public static void addGogglesPredicate(java.util.function.Predicate<net.minecraft.world.entity.player.Player> predicate) {
+        GOGGLES_PREDICATES.add(predicate);
+    }
+
+    private static boolean passesGogglesPredicate(net.minecraft.world.entity.player.Player viewer) {
+        for (java.util.function.Predicate<net.minecraft.world.entity.player.Player> predicate : GOGGLES_PREDICATES) {
+            if (predicate.test(viewer)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * hasGoggles: the held item, a worn bauble or a worn piece of armor reveals essentia contents and the like.
+     */
     public static boolean hasGoggles(@Nullable Entity e) {
         if (!(e instanceof net.minecraft.world.entity.player.Player viewer)) {
             return false;
+        }
+        if (passesGogglesPredicate(viewer)) {
+            return true;
         }
         if (viewer.getMainHandItem().getItem() instanceof thaumcraft.api.items.IGoggles g && g.showIngamePopups(viewer.getMainHandItem(), viewer)) {
             return true;
@@ -179,6 +200,9 @@ public final class EntityUtils {
     public static boolean hasRevealer(@Nullable Entity e) {
         if (!(e instanceof net.minecraft.world.entity.player.Player viewer)) {
             return false;
+        }
+        if (passesGogglesPredicate(viewer)) {
+            return true;
         }
         if (viewer.getMainHandItem().getItem() instanceof thaumcraft.api.items.IRevealer r && r.showNodes(viewer.getMainHandItem(), viewer)) {
             return true;

@@ -1,0 +1,15 @@
+{
+  "block.thaumcraftcreate.essentia_transfuser": "Transfusor de Essentia",
+  "fluid.thaumcraftcreate.essentia": "Essentia líquida",
+  "fluid.thaumcraftcreate.essentia.of": "%s líquido",
+  "thaumcraftcreate.transfuser.liquefying": "Convierte Essentia en fluido",
+  "thaumcraftcreate.transfuser.precipitating": "Convierte fluido en Essentia",
+  "thaumcraftcreate.display_source.essentia": "Contenido de Essentia",
+  "thaumcraftcreate.display_source.aura": "Aura local",
+  "thaumcraftcreate.display.vis": "Vis %s/%s",
+  "thaumcraftcreate.display.flux": "Flux %s",
+  "thaumcraftcreate.display.empty": "Vacío",
+  "research.ESSENTIATRANSFUSER.title": "Transfusor de Essentia",
+  "research.ESSENTIATRANSFUSER.stage.1": "Mis tubos transportan bien la Essentia dentro del laboratorio, pero las tuberías de cobre y las bombas que usan los ingenieros mueven líquidos mucho más lejos y mucho más rápido. La Essentia en bruto atraviesa el cobre. Si antes pudiera condensarla en un líquido más pesado, quizá sus máquinas podrían transportarla.",
+  "research.ESSENTIATRANSFUSER.stage.2": "El transfusor hace justo eso. El extremo de hierro oscuro es para tarros, alambiques y tubos; el de cobre es para tuberías de fluidos, que necesitan una bomba mecánica para sacar el líquido.<BR>Cada punto de Essentia se convierte en 10 mB de fluido, así que un tarro protegido lleno da dos cubos y medio. Las distintas Essentia nunca se mezclan, ni siquiera en el mismo tanque.<PAGE>Un clic con la mano vacía alterna entre convertir Essentia en fluido y convertir fluido en Essentia. La flecha encendida muestra en qué sentido va. Una llave inglesa gira el dispositivo y una señal de redstone lo detiene.<LINE>Es mejor no dejar una tubería abierta: lo que se derrama termina en el aura como Flux."
+}

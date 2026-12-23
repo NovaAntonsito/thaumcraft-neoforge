@@ -23,6 +23,14 @@ repositories {
             includeGroup 'dev.engine-room.flywheel'
         }
     }
+    // Registrate: Create's classes refer to its types.
+    maven {
+        name = 'ithundxr'
+        url = 'https://maven.ithundxr.dev/snapshots'
+        content {
+            includeGroup 'com.tterrag.registrate'
+        }
+    }
     maven {
         name = 'Minecraft Forge'
         url = 'https://maven.minecraftforge.net/'
@@ -100,6 +108,8 @@ dependencies {
 
     // Create is required. The full jar bundles Ponder, Flywheel and Registrate, so transitive deps are off.
     compileOnly("com.simibubi.create:create-${minecraft_version}:${create_version}:slim") { transitive = false }
+    compileOnly("com.tterrag.registrate:Registrate:${registrate_version}") { transitive = false }
+    compileOnly("net.createmod.ponder:Ponder-NeoForge-${minecraft_version}:${ponder_version}") { transitive = false }
     localRuntime("com.simibubi.create:create-${minecraft_version}:${create_version}") { transitive = false }
 }
 
