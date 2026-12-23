@@ -25,6 +25,24 @@ Esta etapa porta el sistema de focos de Thaumcraft 6: el motor de hechizos, los 
 - **Tecla F**: choca con "cambiar a la otra mano" de vanilla, igual que en el original. La podés cambiar en Controles > Thaumcraft.
 - **Clic derecho en un nodo**: lo borra (deja el padre como estaba), igual que el original.
 
+## La pantalla del Manipulador Focal
+
+La GUI ya no es la de TC6: es un banco de trabajo con todo escrito. Las reglas, los costos y los paquetes no cambian.
+
+- **Izquierda**: las partes que conocés, con nombre y complejidad, en tres pestañas (medio, modificador y efecto). Las que no entran en el lugar elegido se ven apagadas, y al apuntarlas dice por qué.
+- **Centro**: el hechizo como árbol. Las partes se ponen con un clic o arrastrándolas. Si el árbol es grande se achica, y se mueve arrastrando el fondo.
+- **Derecha**: los ajustes de la parte elegida y el botón para quitarla.
+- **Abajo**: complejidad, niveles, vis y cristales (con tilde o cruz), y el botón de crear, que dice qué falta.
+- **Mochila**: el inventario aparece en lugar del árbol. Se abre sola si no hay un foco puesto.
+
+Cambios al editar respecto del original:
+
+- Cambiar una parte conserva lo que cuelga de ella si sigue siendo válido. Antes se borraba.
+- Un modificador puesto sobre un medio o un efecto entra antes de él. Quitar un modificador sube lo que tenía abajo.
+- Los íconos de las partes estaban girados 90 grados (también en el Thaumonomicon); ahora están derechos.
+
+La textura `gui_focalmanipulator.png` se genera con `tools/gen_focal_gui.py`.
+
 ## Pendiente (7b y después)
 
 - Medios Cloud, Mine, Spell Bat y Plan (con tecla G y overlay), efecto Exchange y Rift.
@@ -36,9 +54,9 @@ Esta etapa porta el sistema de focos de Thaumcraft 6: el motor de hechizos, los 
 
 1. Entrá en creativo y sacá un caster, un `Blank Lesser Focus` y un `Focal Manipulator` de la pestaña de Thaumcraft.
 2. Desbloqueá todo con `/thaumcraft research <jugador> all`.
-3. Poné el manipulador y abrilo. Meté el foco en el slot.
-4. Clic en el nodo vacío, elegí un medio (Touch) y después un efecto (Fire) de la lista de la izquierda.
-5. Cambiá los ajustes con las flechas de abajo a la derecha. Ponele nombre arriba.
-6. Tené los cristales que pide y tocá el botón de arriba a la derecha. Vas a ver los cristales girando sobre la mesa.
+3. Poné el manipulador y abrilo. Meté el foco con shift + clic.
+4. Elegí un medio (Toque) de la lista de la izquierda y después un efecto (Fuego).
+5. Cambiá los ajustes a la derecha. Ponele nombre arriba.
+6. Tené los cristales que pide y tocá "Crear foco". Vas a ver los cristales girando sobre la mesa.
 7. Sacá el foco, agarrá el caster y apretá F para montarlo. Clic derecho para lanzar.
 8. Probá Projectile con Split Trajectory y Scatter para ver el árbol con ramas.
