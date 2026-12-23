@@ -90,7 +90,7 @@ public class AnomalyVoidCalling extends AnomalyType {
     public void onEnd(ServerLevel level, ActiveAnomaly anomaly) {
         EntityVoidRift rift = getRift(level, anomaly);
         if (rift != null && !rift.wasEntered()) {
-            rift.discard();
+            rift.close();
             if (anomaly.data().hasUUID("owner")) {
                 ServerPlayer owner = level.getServer().getPlayerList().getPlayer(anomaly.data().getUUID("owner"));
                 if (owner != null) {

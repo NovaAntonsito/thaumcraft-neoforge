@@ -13,6 +13,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import thaumcraft.common.config.ConfigItems;
+import voidexpeditions.block.ExpeditionTerminalBlockEntity;
 import voidexpeditions.block.GateStructure;
 import voidexpeditions.block.VoidGateRingBlock;
 import voidexpeditions.block.VoidHorizonBlock;
@@ -35,12 +36,6 @@ public final class VEPonderScenes {
         return center(util).offset(uv[0], uv[1], 0);
     }
 
-    /** The ring's segments in order around the circle, from the lowest one, as a stargate is dialed. */
-    private static int[][] aroundTheRing() {
-        return new int[][]{{0, -3}, {1, -3}, {2, -2}, {3, -1}, {3, 0}, {3, 1}, {2, 2}, {1, 3}, {0, 3}, {-1, 3},
-                {-2, 2}, {-3, 1}, {-3, 0}, {-3, -1}, {-2, -2}, {-1, -3}};
-    }
-
     private static Selection interior(SceneBuildingUtil util) {
         Selection sel = null;
         for (int[] i : GateStructure.INTERIOR) {
@@ -50,13 +45,20 @@ public final class VEPonderScenes {
         return sel;
     }
 
-    /** Lights the ring and fills it with the horizon, as forming does. */
+    /** Links the terminal, whose renderer then draws the open gate, and fills the ring with the horizon. */
     private static void light(SceneBuilder scene, SceneBuildingUtil util, boolean lit) {
         BlockState ring = VEBlocks.VOID_GATE_RING.get().defaultBlockState().setValue(VoidGateRingBlock.FORMED, lit);
-        for (int[] f : GateStructure.FRAME) scene.world().setBlock(at(util, f), ring, false);
+        for (int i = 0; i < GateStructure.AROUND.length; i++) {
+            scene.world().setBlock(at(util, GateStructure.AROUND[i]), ring.setValue(VoidGateRingBlock.RUNE, i), false);
+        }
         BlockState inside = lit ? VEBlocks.VOID_HORIZON.get().defaultBlockState().setValue(VoidHorizonBlock.AXIS, Direction.Axis.X)
                 : Blocks.AIR.defaultBlockState();
-        for (int[] i : GateStructure.INTERIOR) scene.world().setBlock(at(util, i), inside, lit);
+        for (int[] i : GateStructure.INTERIOR) scene.world().setBlock(at(util, i), inside, false);
+        BlockPos center = center(util);
+        scene.world().modifyBlockEntityNBT(util.select().position(4, 1, 6), ExpeditionTerminalBlockEntity.class, tag -> {
+            if (lit) tag.putLong("Gate", center.asLong());
+            else tag.remove("Gate");
+        });
     }
 
     public static void voidGate(SceneBuilder scene, SceneBuildingUtil util) {
@@ -65,9 +67,10 @@ public final class VEPonderScenes {
         scene.showBasePlate();
         scene.idle(10);
 
+        light(scene, util, false);
         BlockPos center = center(util);
         BlockPos terminal = util.grid().at(4, 1, 6);
-        for (int[] f : aroundTheRing()) {
+        for (int[] f : GateStructure.AROUND) {
             scene.world().showSection(util.select().position(at(util, f)), Direction.DOWN);
             scene.idle(3);
         }

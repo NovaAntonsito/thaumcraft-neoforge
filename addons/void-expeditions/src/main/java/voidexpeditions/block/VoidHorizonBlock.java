@@ -5,7 +5,6 @@ import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
@@ -13,6 +12,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -24,6 +24,7 @@ import voidexpeditions.run.Expeditions;
 /**
  * The void horizon that fills a formed gate (see {@link GateStructure}): walked into, it starts an expedition with
  * the settings of the gate's terminal. It cannot be broken or picked; it goes when its gate collapses.
+ * It is drawn by the terminal's renderer, as one disc.
  */
 public class VoidHorizonBlock extends Block {
     public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
@@ -38,6 +39,11 @@ public class VoidHorizonBlock extends Block {
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(AXIS);
+    }
+
+    @Override
+    protected RenderShape getRenderShape(BlockState state) {
+        return RenderShape.INVISIBLE;
     }
 
     @Override
@@ -84,6 +90,6 @@ public class VoidHorizonBlock extends Block {
         double px = pos.getX() + (x ? random.nextDouble() : 0.5);
         double pz = pos.getZ() + (x ? 0.5 : random.nextDouble());
         double out = (random.nextDouble() - 0.5) * 0.6;
-        level.addParticle(ParticleTypes.REVERSE_PORTAL, px, pos.getY() + random.nextDouble(), pz, x ? 0 : out, 0.02, x ? out : 0);
+        level.addParticle(ExpeditionTerminalBlockEntity.DUST, px, pos.getY() + random.nextDouble(), pz, x ? 0 : out, 0.02, x ? out : 0);
     }
 }

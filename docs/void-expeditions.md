@@ -14,12 +14,14 @@ Para probarlo: `./gradlew :void-expeditions:runClient`. Gradle necesita `JAVA_HO
 ## La Puerta (multibloque, estilo Stargate)
 
 - **Anillo:** 16 segmentos de pie, en un círculo de 7×7, vacío por dentro (`GateStructure.FRAME`).
+  - **Runas:** cada segmento lleva una de 16 runas en relieve. Al ponerlo toma una que no esté en los segmentos cercanos (`VoidGateRingBlock.RUNE`), así que un anillo completo las tiene todas. Los modelos salen de `RUNES` en `tools/gen_resources.py`.
 - **Terminal:** en el suelo, a 2 bloques delante o detrás del segmento más bajo, como el DHD del Stargate.
-- **Activación:** clic con un caster o una varita en un segmento o en la Terminal.
-  - El anillo se enciende con chevrones violetas.
-  - El centro se llena con el **horizonte del vacío**, que usa la textura animada del portal del Nether y es emisivo.
-  - Suena una explosión, el "kawoosh".
-  - La Terminal queda vinculada a esa puerta.
+- **Activación:** clic con un caster o una varita en un segmento o en la Terminal. Los tiempos están en `GateTimeline`.
+  - Los bloques brillan y se transforman en un anillo redondo: 16 pedazos de piedra antigua unidos por energía gris con un toque de violeta.
+  - La Terminal pasa de cubo a consola, con una tecla por cada perk inicial. Queda vinculada a esa puerta.
+  - El anillo de glifos gira y los pedazos se encienden de a dos.
+  - A los 4 segundos se abre el **horizonte del vacío** con su estallido, el "kawoosh". Recién ahí se puede entrar.
+- **Dibujo:** los bloques de una puerta formada son invisibles; todo lo dibuja el renderer de la Terminal (`client/gate/GateRenderer`). El horizonte tiene su propio shader (`shaders/core/void_horizon`).
 - **Colapso:** si se rompe un segmento o la Terminal, el horizonte desaparece, el anillo se apaga y la Terminal se desvincula.
 
 ## Ponder
@@ -36,7 +38,9 @@ Es opcional: se registra solo si Ponder está cargado (`VoidExpeditionsClient`).
 
 ## Cómo se juega
 
-- **Terminal:** clic derecho. Se elige la dificultad (**Inquieto**, **Abismal** o **Primordial**) y el largo (**3, 5 o 7** encuentros). También tiene la tienda.
+- **Terminal:** clic derecho. Se elige la dificultad (**Inquieto**, **Abismal** o **Primordial**) y el largo (**3, 5 o 7** encuentros). La pantalla es la Puerta vista de frente:
+  - Cada uno de los 16 segmentos del anillo es un perk inicial; el centro muestra el que está encendido y lo vende.
+  - A la izquierda van la dificultad, el largo, el premio y las salidas que quedan hoy. A la derecha, tus fragmentos, lo ya comprado y el botón de la **tienda**, que tiene su propia vista.
 - **Horizonte:** al entrar, empieza una corrida con la configuración de su Terminal.
 - **Límite:** **2 corridas por día de Minecraft** (`Expeditions.RUNS_PER_DAY`).
 - **Cada encuentro** es un laberinto del Outer Lands en la dimensión `voidexpeditions:expedition`.
@@ -120,8 +124,15 @@ Los numéricos se acumulan si salen de nuevo. Los que hacen algo especial no se 
 - **Investigaciones de otros mods:** `ResearchManager` ahora encuentra los archivos de investigación de otros mods (antes solo veía los de Thaumcraft).
 - **Arreglo:** `PacketWarpMessage` impedía arrancar un servidor dedicado (nombraba al jugador del cliente).
 
+## Pantallas
+
+- **`GateScreen`:** la base de las tres (`TerminalScreen`, `ShopScreen` y `PerkChoiceScreen`). Dibujan sobre un lienzo de 480×270 que se achica si la ventana es más chica.
+- **Texturas:** `tools/gen_gate_gui.py` las arma con el obsidiantile, el metal del vacío y el cielo de investigación de Thaumcraft.
+- **Íconos de los perks:** cada `Perk` tiene un aspecto, y se dibuja su símbolo.
+- **Límite:** el anillo tiene 16 lugares. Con más de 16 perks no malditos, los que sobran no se ofrecen como inicial.
+
 ## Lo que falta
 
-- Texturas y modelos propios. El anillo usa obsidiantile más el chevrón generado (`void_gate_chevron.png`); la Terminal es un cubo de obsidiantile y metal del vacío; el sello y la moneda usan los objetos eldritch.
+- Texturas propias para el sello y la moneda, que usan los objetos eldritch. Las de la puerta y sus bloques salen de `tools/gen_gate_textures.py`.
 - Probarlo jugando. En un servidor dedicado arranca, carga la investigación y crea la dimensión. Lo más incierto: caer bien al lado del portal, que el jefe del último laberinto se cuente bien y el balance de precios y perks.
 - Los ítems de Curios se caen al morir: solo se conserva el inventario normal.
