@@ -53,6 +53,9 @@ public class TileEldritchPortal extends BlockEntity {
             }
             if (player.isOnPortalCooldown()) {
                 player.setPortalCooldown(100);
+            } else if (thaumcraft.api.maze.MazeWorlds.get(world) != null) {
+                // Other maze worlds decide where their portals lead (the void's, back to its rift).
+                thaumcraft.api.maze.MazeWorlds.get(world).onPortal(player, world, pos);
             } else if (!OuterLands.is(world)) {
                 ServerLevel outer = world.getServer().getLevel(OuterLands.KEY);
                 if (outer != null) {

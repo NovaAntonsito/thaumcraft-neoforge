@@ -58,12 +58,14 @@ public final class WarpEvents {
     }
 
     public static void checkWarpEvent(Player player) {
+        if (net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new thaumcraft.api.events.WarpEventCheck(player)).isCanceled()) return;
         PlayerWarp wc = ThaumcraftCapabilities.getWarp(player);
         InternalMethodHandler.addWarpToPlayer(player, -1, PlayerWarp.EnumWarpType.TEMPORARY);
         int tw = wc.get(PlayerWarp.EnumWarpType.TEMPORARY);
         int nw = wc.get(PlayerWarp.EnumWarpType.NORMAL);
         int pw = wc.get(PlayerWarp.EnumWarpType.PERMANENT);
-        int warp = tw + nw + pw;
+        // Dream branch: void warp past its safe amount.
+        int warp = tw + nw + pw + wc.getVoidExcess();
         int actualwarp = pw + nw;
         int gearWarp = getWarpFromGear(player);
         warp += gearWarp;

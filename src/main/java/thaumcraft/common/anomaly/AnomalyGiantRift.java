@@ -22,9 +22,9 @@ import thaumcraft.common.config.ConfigItems;
 import thaumcraft.common.entities.EntityFluxRift;
 
 /**
- * Giant void rift (negative, local). A flux rift of size 120 (about 16 blocks long; natural ones are 5 to 20, so
- * one or two blocks) opens 24 to 48 blocks from a random player and grows by 4 every 10 seconds up to 300 (about
- * 40 blocks). While the anomaly lasts the rift stays stable, so it never collapses on its own.
+ * Giant void rift (negative, local). A tear of size 120 (about 9 blocks tall) opens 24 to 48 blocks from a random
+ * player, facing them, and grows by 4 every 10 seconds up to 300 (about 20 blocks). Claws pry it open, something
+ * looks out of it, and it devours the land around its foot (see RiftTear). While the anomaly lasts the rift stays stable, so it never collapses on its own.
  * <p>
  * Players close it by using salis mundus within 8 blocks: each use shrinks it by a quarter (at least 20). Closed in time, it collapses
  * as usual (void seeds and a chance of a primordial pearl) and also drops a sure primordial pearl. If time runs out
@@ -51,10 +51,11 @@ public class AnomalyGiantRift extends AnomalyType {
         double angle = level.random.nextDouble() * Math.PI * 2.0;
         double dist = 24.0 + level.random.nextDouble() * 24.0;
         BlockPos column = BlockPos.containing(target.getX() + Math.cos(angle) * dist, target.getY(), target.getZ() + Math.sin(angle) * dist);
-        BlockPos pos = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, column).above(4);
+        BlockPos pos = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column).above(4);
         EntityFluxRift rift = new EntityFluxRift(level);
         rift.setRiftSeed(level.random.nextInt());
-        rift.moveTo(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, level.random.nextInt(360), 0.0f);
+        rift.moveTo(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, (float) Math.toDegrees(angle) - 90.0f, 0.0f);
+        rift.setGiant(true);
         if (level.addFreshEntity(rift)) {
             rift.setRiftSize(START_SIZE);
             rift.setRiftStability(10.0f);
@@ -75,6 +76,8 @@ public class AnomalyGiantRift extends AnomalyType {
     public void onTick(ServerLevel level, ActiveAnomaly anomaly) {
         EntityFluxRift rift = getRift(level, anomaly);
         if (rift == null || rift.getCollapse()) return;
+        // Rifts that opened before the tear existed.
+        if (!rift.isGiant()) rift.setGiant(true);
         // Anchored: stable, but not "very stable", which would stop it from feeding on flux.
         if (rift.getRiftStability() < 10.0f) rift.setRiftStability(10.0f);
         long now = level.getGameTime();
@@ -126,6 +129,12 @@ public class AnomalyGiantRift extends AnomalyType {
             if (!near) continue;
             int size = rift.getRiftSize() - Math.max(MIN_SHRINK, rift.getRiftSize() / 4);
             level.sendParticles(ParticleTypes.REVERSE_PORTAL, rift.getX(), rift.getY(), rift.getZ(), 60, 1.5, 1.5, 1.5, 0.2);
+            // The dust flies from the player into the tear.
+            Vec3 heart = rift.getBoundingBox().getCenter();
+            for (int i = 1; i <= 24; ++i) {
+                Vec3 p = eye.lerp(heart, i / 24.0);
+                level.sendParticles(ParticleTypes.WAX_ON, p.x, p.y + Math.sin(i / 24.0 * Math.PI) * 1.5, p.z, 2, 0.15, 0.15, 0.15, 0.5);
+            }
             level.playSound(null, rift.blockPosition(), SoundEvents.RESPAWN_ANCHOR_DEPLETE.value(), SoundSource.HOSTILE, 1.5f, 0.6f);
             if (size <= CLOSE_SIZE) {
                 rift.setRiftStability(60.0f);

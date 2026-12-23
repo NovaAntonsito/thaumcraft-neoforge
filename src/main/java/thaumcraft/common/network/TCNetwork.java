@@ -34,6 +34,8 @@ public final class TCNetwork {
                 .playToClient(PacketFXEssentiaSource.TYPE, PacketFXEssentiaSource.STREAM_CODEC, PacketFXEssentiaSource::handle)
                 .playToClient(thaumcraft.common.lib.network.fx.PacketFXBlockBamf.TYPE, thaumcraft.common.lib.network.fx.PacketFXBlockBamf.STREAM_CODEC,
                         thaumcraft.common.lib.network.fx.PacketFXBlockBamf::handle)
+                .playToClient(thaumcraft.common.lib.network.fx.PacketFXRiftDevour.TYPE, thaumcraft.common.lib.network.fx.PacketFXRiftDevour.STREAM_CODEC,
+                        thaumcraft.common.lib.network.fx.PacketFXRiftDevour::handle)
                 .playToClient(thaumcraft.common.lib.network.fx.PacketFXPollute.TYPE, thaumcraft.common.lib.network.fx.PacketFXPollute.STREAM_CODEC,
                         thaumcraft.common.lib.network.fx.PacketFXPollute::handle)
                 .playToClient(thaumcraft.common.lib.network.fx.PacketFXShield.TYPE, thaumcraft.common.lib.network.fx.PacketFXShield.STREAM_CODEC,
@@ -54,6 +56,12 @@ public final class TCNetwork {
                 .playToClient(PacketAspectDiscovery.TYPE, PacketAspectDiscovery.STREAM_CODEC, PacketAspectDiscovery::handle)
                 .playToClient(PacketAspectDiscoveryError.TYPE, PacketAspectDiscoveryError.STREAM_CODEC, PacketAspectDiscoveryError::handle)
                 .playToClient(PacketAuraToClient.TYPE, PacketAuraToClient.STREAM_CODEC, PacketAuraToClient::handle)
+                .playToClient(thaumcraft.common.lib.network.misc.PacketAuraAtlasToClient.TYPE, thaumcraft.common.lib.network.misc.PacketAuraAtlasToClient.STREAM_CODEC,
+                        thaumcraft.common.lib.network.misc.PacketAuraAtlasToClient::handle)
+                .playToServer(thaumcraft.common.lib.network.misc.PacketPointExchangeToServer.TYPE, thaumcraft.common.lib.network.misc.PacketPointExchangeToServer.STREAM_CODEC,
+                        thaumcraft.common.lib.network.misc.PacketPointExchangeToServer::handle)
+                .playToServer(thaumcraft.common.lib.network.misc.PacketAuraAtlasRequestToServer.TYPE, thaumcraft.common.lib.network.misc.PacketAuraAtlasRequestToServer.STREAM_CODEC,
+                        thaumcraft.common.lib.network.misc.PacketAuraAtlasRequestToServer::handle)
                 .playToClient(thaumcraft.common.anomaly.PacketAnomalySync.TYPE, thaumcraft.common.anomaly.PacketAnomalySync.STREAM_CODEC,
                         thaumcraft.common.anomaly.PacketAnomalySync::handle)
                 .playToClient(thaumcraft.common.anomaly.PacketAnomalyChoice.TYPE, thaumcraft.common.anomaly.PacketAnomalyChoice.STREAM_CODEC,

@@ -1,0 +1,52 @@
+{
+  "variants": {
+    "rune=0": {
+      "model": "voidexpeditions:block/void_gate_ring_0"
+    },
+    "rune=1": {
+      "model": "voidexpeditions:block/void_gate_ring_1"
+    },
+    "rune=2": {
+      "model": "voidexpeditions:block/void_gate_ring_2"
+    },
+    "rune=3": {
+      "model": "voidexpeditions:block/void_gate_ring_3"
+    },
+    "rune=4": {
+      "model": "voidexpeditions:block/void_gate_ring_4"
+    },
+    "rune=5": {
+      "model": "voidexpeditions:block/void_gate_ring_5"
+    },
+    "rune=6": {
+      "model": "voidexpeditions:block/void_gate_ring_6"
+    },
+    "rune=7": {
+      "model": "voidexpeditions:block/void_gate_ring_7"
+    },
+    "rune=8": {
+      "model": "voidexpeditions:block/void_gate_ring_8"
+    },
+    "rune=9": {
+      "model": "voidexpeditions:block/void_gate_ring_9"
+    },
+    "rune=10": {
+      "model": "voidexpeditions:block/void_gate_ring_10"
+    },
+    "rune=11": {
+      "model": "voidexpeditions:block/void_gate_ring_11"
+    },
+    "rune=12": {
+      "model": "voidexpeditions:block/void_gate_ring_12"
+    },
+    "rune=13": {
+      "model": "voidexpeditions:block/void_gate_ring_13"
+    },
+    "rune=14": {
+      "model": "voidexpeditions:block/void_gate_ring_14"
+    },
+    "rune=15": {
+      "model": "voidexpeditions:block/void_gate_ring_15"
+    }
+  }
+}

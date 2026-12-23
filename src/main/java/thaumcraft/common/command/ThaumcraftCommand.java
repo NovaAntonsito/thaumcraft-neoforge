@@ -3,7 +3,6 @@ package thaumcraft.common.command;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Locale;
 import net.minecraft.world.entity.player.Player;
 import thaumcraft.api.capabilities.PlayerKnowledge;
 import thaumcraft.api.capabilities.ThaumcraftCapabilities;
@@ -11,6 +10,7 @@ import thaumcraft.api.research.ResearchCategories;
 import thaumcraft.api.research.ResearchCategory;
 import thaumcraft.api.research.ResearchEntry;
 import thaumcraft.api.research.ResearchStage;
+import thaumcraft.api.research.ScanningManager;
 import thaumcraft.common.lib.network.playerdata.PacketSyncKnowledge;
 import thaumcraft.common.lib.research.ResearchManager;
 import thaumcraft.common.lib.research.ResearchNoteManager;
@@ -37,7 +37,10 @@ import java.util.function.Supplier;
 import thaumcraft.common.config.ConfigBlocks;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import thaumcraft.api.ThaumcraftApi;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectHelper;
 import thaumcraft.api.aspects.AspectList;
@@ -62,11 +65,20 @@ import thaumcraft.common.lib.network.playerdata.PacketAspectPool;
  * <li>/thaumcraft research list | &lt;player&gt; &lt;list|all|reset|&lt;research&gt;&gt; | &lt;player&gt; revoke &lt;research&gt; (original)</li>
  * <li>/thaumcraft locate barrow: the nearest known barrow, with a link to teleport there (not in the original)</li>
  * <li>/thaumcraft reload: re-reads the research files (original)</li>
+ * <li>/thaumcraft maze export: the maze cells as structure templates (not in the original)</li>
  * <li>/thaumcraft aspects &lt;player&gt; research &lt;aspect|all&gt; | add|set &lt;aspect|all&gt; &lt;amount&gt;: the aspect pool (Reborn's /oldresearch)</li>
  * </ul>
  */
 public final class ThaumcraftCommand {
     private ThaumcraftCommand() {
+    }
+
+    /** Dream branch: every kind of maze cell, saved as a structure template to rework with structure blocks. */
+    private static int exportMaze(CommandSourceStack source) {
+        List<String> saved = thaumcraft.common.world.dim.MazeExport.exportAll(source.getLevel());
+        source.sendSuccess(() -> Component.literal("Saved " + saved.size() + " maze structures to generated/thaumcraft/structures/maze: "
+                + String.join(", ", saved)), true);
+        return saved.size();
     }
 
     /** The nearest barrow recorded by MoundLocations, as vanilla /locate shows it. */
@@ -92,6 +104,9 @@ public final class ThaumcraftCommand {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("thaumcraft")
+                .then(Commands.literal("maze")
+                        .requires(src -> src.hasPermission(2))
+                        .then(Commands.literal("export").executes(ctx -> exportMaze(ctx.getSource()))))
                 .then(Commands.literal("locate")
                         .requires(src -> src.hasPermission(2))
                         .then(Commands.literal("barrow").executes(ctx -> locateBarrow(ctx.getSource()))))
@@ -282,10 +297,26 @@ public final class ThaumcraftCommand {
 
     private static int giveAllResearch(CommandSourceStack source, ServerPlayer player) {
         for (String key : researchKeys()) giveRecursiveResearch(player, key);
+        markAllScanned(player);
         player.sendSystemMessage(Component.translatable("commands.thaumcraft.research.all_given", source.getTextName()));
         source.sendSuccess(() -> Component.translatable("commands.thaumcraft.success"), true);
         PacketSyncKnowledge.sync(player);
         return 1;
+    }
+
+    /**
+     * Every item and entity type as if scanned: the keys of the scans that match each, and the "!" key of every
+     * item, since crystals and other items keep their aspects on the stack and have none when empty.
+     */
+    private static void markAllScanned(ServerPlayer player) {
+        PlayerKnowledge knowledge = ThaumcraftCapabilities.getKnowledge(player);
+        for (Item item : BuiltInRegistries.ITEM) {
+            ScanningManager.markScanned(player, new ItemStack(item));
+            knowledge.addResearch("!" + BuiltInRegistries.ITEM.getKey(item));
+        }
+        for (ThaumcraftApi.EntityTags et : ThaumcraftApi.scanEntities) {
+            knowledge.addResearch("!" + BuiltInRegistries.ENTITY_TYPE.getKey(et.entityType));
+        }
     }
 
     private static int resetResearch(CommandSourceStack source, ServerPlayer player) {

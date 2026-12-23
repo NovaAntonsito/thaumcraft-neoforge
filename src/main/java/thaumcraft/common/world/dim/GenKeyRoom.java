@@ -88,20 +88,37 @@ public class GenKeyRoom extends GenCommon {
 
       GenCommon.generateConnections(world, random, cx, cz, y, cell, 3, true);
       world.setBlock(x + 8, y + 2, z + 8, OldBlocks.blockEldritch, 3, 3);
-      EntityPermanentItem entityitem = new EntityPermanentItem(world.level.getLevel(), (double)x + (double)8.5F, (double)y + (double)3.5F, (double)z + (double)8.5F, new ItemStack(ConfigItems.runedTablet.get()));
+      furnish(world, random, new BlockPos(x + 8, y + 2, z + 8), cx, cz);
+   }
+
+   /**
+    * What a key room holds: the runed tablet over {@code center} (the capstone in the middle of the floor), whatever the
+    * maze world adds and the guardians. Apart from the room, so maze worlds with rooms of their own can use it.
+    */
+   public static void furnish(GenWorld world, RandomSource random, BlockPos center, int cx, int cz) {
+      int cX = center.getX();
+      int cY = center.getY();
+      int cZ = center.getZ();
+      EntityPermanentItem entityitem = new EntityPermanentItem(world.level.getLevel(), cX + 0.5, cY + 1.5, cZ + 0.5, new ItemStack(ConfigItems.runedTablet.get()));
       entityitem.setDeltaMovement(0.0F, 0.0F, 0.0F);
       world.spawnEntityInWorld(entityitem);
       int zz = 2 + (world.difficultySetting == Difficulty.HARD ? 2 : (world.difficultySetting == Difficulty.NORMAL ? 1 : 0));
+      // Other maze worlds add to the key room (the void's journal page and chest) and choose its guardians.
+      thaumcraft.api.maze.IMazeWorld maze = thaumcraft.api.maze.MazeWorlds.get(world.level.getLevel());
+      if (maze != null) {
+         maze.decorateKeyRoom(world.level, random, center, cx, cz);
+         zz = maze.keyRoomGuardians(zz, cx, cz);
+      }
 
       for(int qq = 0; qq < zz; ++qq) {
          EntityEldritchGuardian eg = TCEntities.ELDRITCH_GUARDIAN.get().create(world.level.getLevel());
-         double i1 = (double)x + (double)8.5F + (double)(Mth.nextInt(world.rand, 1, 3) * Mth.nextInt(world.rand, -1, 1));
-         double j1 = y + 2;
-         double k1 = (double)z + (double)8.5F + (double)(Mth.nextInt(world.rand, 1, 3) * Mth.nextInt(world.rand, -1, 1));
+         double i1 = cX + 0.5 + (double)(Mth.nextInt(world.rand, 1, 3) * Mth.nextInt(world.rand, -1, 1));
+         double j1 = cY;
+         double k1 = cZ + 0.5 + (double)(Mth.nextInt(world.rand, 1, 3) * Mth.nextInt(world.rand, -1, 1));
          eg.setPos(i1, j1, k1);
          eg.finalizeSpawn(world.level, world.level.getCurrentDifficultyAt(eg.blockPosition()), MobSpawnType.STRUCTURE, null);
-         eg.restrictTo(new BlockPos(x + 8, y + 2, z + 8), 16);
-         if (qq == 0 && zz >= 4) {
+         eg.restrictTo(center, 16);
+         if (qq == 0 && zz >= 4 || maze != null && maze.keyRoomChampion(qq, cx, cz)) {
             EntityUtils.makeChampion(eg, true);
          }
 
