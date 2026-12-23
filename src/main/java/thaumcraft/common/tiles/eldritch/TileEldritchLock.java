@@ -7,6 +7,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -37,11 +38,15 @@ import thaumcraft.common.world.dim.OldBlocks;
 
 /**
  * Port of TC4's TileEldritchLock, the Ancient Locking Mechanism in the doorway of a boss room. A Runed Tablet starts
- * the count; it pumps every 5 ticks and after 100 ticks the doorway opens and the next boss of the four (golem,
+ * the count; a cube of its arms pulls back every 5 ticks and after 100 ticks the doorway opens and the next boss of the four (golem,
  * warden, crimson portal, taintacles) appears in the room. The facing is the block's FACING state.
  */
 public class TileEldritchLock extends TileThaumcraft {
     public int count = -1;
+    /** Over 1 a sound is not louder but carries further: the whole passage hears a boss room open. */
+    public static final float VOLUME = 2.0f;
+    /** The count at which the last cube of the arms is gone. */
+    private static final int RETRACTED = 80;
     private static final int[][] PED = new int[][]{{2, 2, 2}, {0, -1, 1}, {3, 3, 3}};
 
     public TileEldritchLock(BlockPos pos, BlockState state) {
@@ -65,8 +70,11 @@ public class TileEldritchLock extends TileThaumcraft {
     public static void tick(Level level, BlockPos pos, BlockState state, TileEldritchLock tile) {
         if (tile.count != -1) {
             ++tile.count;
-            if (!level.isClientSide && tile.count % 5 == 0) {
-                level.playSound(null, pos, SoundsTC.PUMP.get(), SoundSource.BLOCKS, 1.0f, 1.0f);
+            // TileEldritchLockRenderer pulls one cube back into the lock every 5 ticks until none is left at 80, and on
+            // every fourth all the arms are one shorter: each has its own sound, so that they are heard as they are seen.
+            if (!level.isClientSide && tile.count % 5 == 0 && tile.count <= RETRACTED) {
+                SoundEvent sound = (tile.count % 20 == 0 ? SoundsTC.ELDRITCH_LOCK_RING : SoundsTC.ELDRITCH_LOCK_CUBE).get();
+                level.playSound(null, pos, sound, SoundSource.BLOCKS, VOLUME, 1.0f + 0.15f * tile.count / RETRACTED);
             }
             if (tile.count > 100) {
                 tile.doBossSpawn();
@@ -79,7 +87,7 @@ public class TileEldritchLock extends TileThaumcraft {
             return;
         }
         BlockPos pos = getBlockPos();
-        world.playSound(null, pos, SoundsTC.ICE.get(), SoundSource.BLOCKS, 1.0f, 1.0f);
+        world.playSound(null, pos, SoundsTC.ELDRITCH_LOCK_OPEN.get(), SoundSource.BLOCKS, VOLUME, 1.0f);
         int cx = pos.getX() >> 4;
         int cz = pos.getZ() >> 4;
         int centerx = pos.getX() >> 4;

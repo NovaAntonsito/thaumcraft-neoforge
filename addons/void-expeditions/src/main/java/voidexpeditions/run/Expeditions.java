@@ -14,6 +14,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -38,6 +39,7 @@ import voidexpeditions.perk.PerkEffects;
 import voidexpeditions.perk.Perks;
 import voidexpeditions.registry.VEAttachments;
 import voidexpeditions.registry.VEItems;
+import voidexpeditions.registry.VESounds;
 
 /**
  * The run itself. Stepping into a gate starts one with its terminal's settings and lays out the first labyrinth.
@@ -191,6 +193,7 @@ public final class Expeditions extends SavedData {
         }
         PerkEffects.onPortalCrossed(player);
         enterEncounter(player, player.serverLevel());
+        player.playNotifySound(VESounds.ENCOUNTER.get(), SoundSource.PLAYERS, 1.0f, 1.0f);
     }
 
     /** A boss fell in the expeditions: the runs in their last labyrinth nearby may leave. */
@@ -230,6 +233,7 @@ public final class Expeditions extends SavedData {
         int shards = difficulty.shardsPerEncounter * length;
         end(player);
         goHome(player);
+        player.playNotifySound(VESounds.VICTORY.get(), SoundSource.PLAYERS, 1.0f, 1.0f);
         player.sendSystemMessage(Component.translatable("voidexpeditions.run.won", difficulty.displayName(), shards)
                 .withStyle(ChatFormatting.GOLD));
         CompoundTag home = player.getData(VEAttachments.HOME);

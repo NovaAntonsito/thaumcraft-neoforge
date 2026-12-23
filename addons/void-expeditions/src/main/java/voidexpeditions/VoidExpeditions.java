@@ -21,6 +21,7 @@ import voidexpeditions.registry.VEAttachments;
 import voidexpeditions.registry.VEBlockEntities;
 import voidexpeditions.registry.VEBlocks;
 import voidexpeditions.registry.VEItems;
+import voidexpeditions.registry.VESounds;
 import voidexpeditions.run.ExpeditionDim;
 import voidexpeditions.run.ExpeditionMazeWorld;
 
@@ -55,6 +56,7 @@ public class VoidExpeditions {
         VEItems.ITEMS.register(modEventBus);
         VEBlockEntities.BLOCK_ENTITIES.register(modEventBus);
         VEAttachments.ATTACHMENT_TYPES.register(modEventBus);
+        VESounds.SOUNDS.register(modEventBus);
         TABS.register(modEventBus);
         modEventBus.addListener(VENetwork::register);
 

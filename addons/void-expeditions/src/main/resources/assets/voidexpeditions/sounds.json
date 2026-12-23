@@ -1,0 +1,122 @@
+{
+  "ambient.cracks": {
+    "category": "ambient",
+    "sounds": [
+      "voidexpeditions:ambient/cracks"
+    ]
+  },
+  "ambient.living": {
+    "category": "ambient",
+    "sounds": [
+      "voidexpeditions:ambient/living"
+    ]
+  },
+  "ambient.drifting": {
+    "category": "ambient",
+    "sounds": [
+      "voidexpeditions:ambient/drifting"
+    ]
+  },
+  "fall": {
+    "category": "player",
+    "sounds": [
+      "voidexpeditions:fall"
+    ]
+  },
+  "fall_return": {
+    "category": "player",
+    "sounds": [
+      "voidexpeditions:fall_return"
+    ]
+  },
+  "encounter": {
+    "category": "player",
+    "sounds": [
+      "voidexpeditions:encounter"
+    ]
+  },
+  "victory": {
+    "category": "player",
+    "sounds": [
+      "voidexpeditions:victory"
+    ]
+  },
+  "block.flesh.break": {
+    "category": "block",
+    "sounds": [
+      { "name": "voidexpeditions:block/flesh_break1", "pitch": 1.25 },
+      { "name": "voidexpeditions:block/flesh_break2", "pitch": 1.25 },
+      { "name": "voidexpeditions:block/flesh_break3", "pitch": 1.25 }
+    ]
+  },
+  "block.flesh.step": {
+    "category": "block",
+    "sounds": [
+      "voidexpeditions:block/flesh_step1",
+      "voidexpeditions:block/flesh_step2",
+      "voidexpeditions:block/flesh_step3",
+      "voidexpeditions:block/flesh_step4"
+    ]
+  },
+  "block.flesh.hit": {
+    "category": "block",
+    "sounds": [
+      { "name": "voidexpeditions:block/flesh_step1", "pitch": 2 },
+      { "name": "voidexpeditions:block/flesh_step2", "pitch": 2 },
+      { "name": "voidexpeditions:block/flesh_step3", "pitch": 2 },
+      { "name": "voidexpeditions:block/flesh_step4", "pitch": 2 }
+    ]
+  },
+  "block.bone.break": {
+    "category": "block",
+    "sounds": [
+      { "name": "voidexpeditions:block/bone_break1", "pitch": 1.25 },
+      { "name": "voidexpeditions:block/bone_break2", "pitch": 1.25 },
+      { "name": "voidexpeditions:block/bone_break3", "pitch": 1.25 }
+    ]
+  },
+  "block.bone.step": {
+    "category": "block",
+    "sounds": [
+      "voidexpeditions:block/bone_step1",
+      "voidexpeditions:block/bone_step2",
+      "voidexpeditions:block/bone_step3",
+      "voidexpeditions:block/bone_step4"
+    ]
+  },
+  "block.bone.hit": {
+    "category": "block",
+    "sounds": [
+      { "name": "voidexpeditions:block/bone_step1", "pitch": 2 },
+      { "name": "voidexpeditions:block/bone_step2", "pitch": 2 },
+      { "name": "voidexpeditions:block/bone_step3", "pitch": 2 },
+      { "name": "voidexpeditions:block/bone_step4", "pitch": 2 }
+    ]
+  },
+  "block.nodule.break": {
+    "category": "block",
+    "sounds": [
+      { "name": "voidexpeditions:block/nodule_break1", "pitch": 1.25 },
+      { "name": "voidexpeditions:block/nodule_break2", "pitch": 1.25 },
+      { "name": "voidexpeditions:block/nodule_break3", "pitch": 1.25 }
+    ]
+  },
+  "block.nodule.step": {
+    "category": "block",
+    "sounds": [
+      "voidexpeditions:block/nodule_step1",
+      "voidexpeditions:block/nodule_step2",
+      "voidexpeditions:block/nodule_step3",
+      "voidexpeditions:block/nodule_step4"
+    ]
+  },
+  "block.nodule.hit": {
+    "category": "block",
+    "sounds": [
+      { "name": "voidexpeditions:block/nodule_step1", "pitch": 2 },
+      { "name": "voidexpeditions:block/nodule_step2", "pitch": 2 },
+      { "name": "voidexpeditions:block/nodule_step3", "pitch": 2 },
+      { "name": "voidexpeditions:block/nodule_step4", "pitch": 2 }
+    ]
+  }
+}

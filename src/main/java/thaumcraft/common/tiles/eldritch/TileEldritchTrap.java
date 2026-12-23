@@ -1,12 +1,14 @@
 package thaumcraft.common.tiles.eldritch;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import thaumcraft.api.capabilities.PlayerWarp;
 import thaumcraft.common.lib.InternalMethodHandler;
+import thaumcraft.common.lib.SoundsTC;
 import thaumcraft.common.lib.network.fx.PacketFXBlockZap;
 import thaumcraft.common.network.TCNetwork;
 import thaumcraft.common.registry.TCBlockEntities;
@@ -32,6 +34,8 @@ public class TileEldritchTrap extends BlockEntity {
                     InternalMethodHandler.addWarpToPlayer(p, 1 + level.random.nextInt(2), PlayerWarp.EnumWarpType.TEMPORARY);
                 }
 
+                level.playSound(null, pos, SoundsTC.ELDRITCH_TRAP.get(), SoundSource.BLOCKS, 0.8F,
+                        0.9F + level.random.nextFloat() * 0.2F);
                 TCNetwork.sendToAllAround(level, pos.getX(), pos.getY(), pos.getZ(), 32.0,
                         new PacketFXBlockZap(pos.getX() + 0.5F, pos.getY() + 0.5F, pos.getZ() + 0.5F, (float) p.getX(),
                                 (float) p.getBoundingBox().minY + p.getEyeHeight(), (float) p.getZ()));

@@ -1,14 +1,15 @@
 package voidexpeditions.run;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -22,6 +23,7 @@ import thaumcraft.common.entities.monster.boss.EntityTaintacleGiant;
 import thaumcraft.common.entities.monster.boss.EntityThaumcraftBoss;
 import voidexpeditions.VoidExpeditions;
 import voidexpeditions.maze.VoidMazes;
+import voidexpeditions.registry.VESounds;
 
 /**
  * Falling off the islands of an expedition: players are back where they last stood, hurt, and bosses back in the middle
@@ -31,10 +33,14 @@ import voidexpeditions.maze.VoidMazes;
 public final class VoidFalls {
     /** Below every island. */
     private static final double DEPTH = 26.0;
+    /** Just under the islands: from here down, a fall is into the void. */
+    private static final double EDGE = 49.0;
     private static final float DAMAGE = 5.0f;
     /** Further than this from where they last stood, a player is in another labyrinth. */
     private static final double SAME_PLACE = 400.0;
     private static final Map<UUID, Vec3> STOOD = new HashMap<>();
+    /** Those on their way down, who have already heard it. */
+    private static final Set<UUID> FALLING = new HashSet<>();
 
     private VoidFalls() {
     }
@@ -51,8 +57,13 @@ public final class VoidFalls {
                     : new Vec3(portal.getX() + 1.5, portal.getY(), portal.getZ() + 1.5);
             p.stopRiding();
             back(p, to);
+            FALLING.remove(p.getUUID());
             if (!p.getAbilities().instabuild) p.hurt(p.damageSources().fellOutOfWorld(), DAMAGE);
-        } else if (p.tickCount % 5 == 0 && p.onGround()) {
+        } else if (p.getY() < EDGE && p.fallDistance > 2.0f) {
+            if (FALLING.add(p.getUUID())) p.playNotifySound(VESounds.FALL.get(), SoundSource.PLAYERS, 1.0f, 1.0f);
+        } else if (p.onGround()) {
+            FALLING.remove(p.getUUID());
+            if (p.tickCount % 5 != 0) return;
             BlockPos under = p.getOnPos();
             BlockState state = p.level().getBlockState(under);
             if (state.isCollisionShapeFullBlock(p.level(), under)) STOOD.put(p.getUUID(), Vec3.atBottomCenterOf(under.above()));
@@ -71,6 +82,7 @@ public final class VoidFalls {
     @SubscribeEvent
     static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         STOOD.remove(event.getEntity().getUUID());
+        FALLING.remove(event.getEntity().getUUID());
     }
 
     private static void back(Entity e, Vec3 to) {
@@ -80,6 +92,6 @@ public final class VoidFalls {
         e.resetFallDistance();
         ServerLevel level = (ServerLevel) e.level();
         level.sendParticles(ParticleTypes.REVERSE_PORTAL, to.x, to.y + 1.0, to.z, 40, 0.3, 0.8, 0.3, 0.1);
-        level.playSound(null, to.x, to.y, to.z, SoundEvents.CHORUS_FRUIT_TELEPORT, SoundSource.PLAYERS, 1.0f, 0.6f);
+        level.playSound(null, to.x, to.y, to.z, VESounds.FALL_RETURN.get(), SoundSource.PLAYERS, 1.0f, 1.0f);
     }
 }
