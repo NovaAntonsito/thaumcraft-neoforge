@@ -23,6 +23,9 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.FormattedText;
+import net.minecraft.network.chat.Style;
+import net.minecraft.util.Mth;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
@@ -63,6 +66,18 @@ public final class UtilsFX {
                                float r, float g, float b, float a, int light) {
         vc.addVertex(p, x, y, 0).setColor(r, g, b, a).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY)
                 .setLight(light).setNormal(p, 0, 0, -1);
+    }
+
+    /** An aspect's color, lightened when it is too dark to be seen on a dark background (tenebrae, perditio). */
+    public static int legibleColor(Aspect aspect) {
+        final int least = 0x9C;
+        int c = aspect.getColor();
+        int r = (c >> 16) & 0xFF;
+        int g = (c >> 8) & 0xFF;
+        int b = c & 0xFF;
+        int max = Math.max(1, Math.max(r, Math.max(g, b)));
+        if (max >= least) return c & 0xFFFFFF;
+        return r * least / max << 16 | g * least / max << 8 | b * least / max;
     }
 
     // ---- GUI helpers: the 2D GL11 drawing of the original on GuiGraphics ----
@@ -131,6 +146,37 @@ public final class UtilsFX {
         quad(g, tex, -h, -h, h, h, f1, f1 + 1.0f / gridX, f3, f3 + 1.0f / gridY);
         g.setColor(1, 1, 1, 1);
         RenderSystem.defaultBlendFunc();
+    }
+
+    /**
+     * Draws a name in the space there is: whole, else in up to maxLines lines, else a bit smaller, and only then cut.
+     * Centered vertically on centerY. Returns whether it was cut.
+     */
+    public static boolean drawFitted(GuiGraphics g, Font font, String text, int x, int centerY, int room, int maxLines, int color) {
+        final float small = 0.75f;
+        float scale = 1.0f;
+        List<String> lines = splitLines(font, text, room);
+        if (lines.size() > maxLines) {
+            scale = maxLines == 1 ? Math.max(small, room / (float) font.width(text)) : small;
+            lines = splitLines(font, text, Mth.ceil(room / scale));
+        }
+        boolean cut = lines.size() > maxLines;
+        if (cut) {
+            int space = (int) (room / scale) - font.width("...");
+            String rest = String.join(" ", lines.subList(maxLines - 1, lines.size()));
+            lines = new ArrayList<>(lines.subList(0, maxLines - 1));
+            lines.add(font.plainSubstrByWidth(rest, space) + "...");
+        }
+        g.pose().pushPose();
+        g.pose().translate(x, centerY - (lines.size() * 9 - 1) * scale / 2.0f, 0);
+        g.pose().scale(scale, scale, 1.0f);
+        for (int i = 0; i < lines.size(); i++) g.drawString(font, lines.get(i), 0, i * 9, color, false);
+        g.pose().popPose();
+        return cut;
+    }
+
+    private static List<String> splitLines(Font font, String text, int room) {
+        return font.getSplitter().splitLines(text, room, Style.EMPTY).stream().map(FormattedText::getString).toList();
     }
 
     /** drawTag for GUIs: the aspect's icon in its color, and the amount in the corner. */

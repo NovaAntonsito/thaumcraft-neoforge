@@ -34,6 +34,7 @@ import thaumcraft.api.aspects.AspectList;
 import thaumcraft.api.capabilities.PlayerKnowledge;
 import thaumcraft.api.capabilities.ThaumcraftCapabilities;
 import thaumcraft.api.crafting.IArcaneRecipe;
+import thaumcraft.client.lib.UtilsFX;
 import thaumcraft.common.anomaly.AnomalyModifiers;
 import thaumcraft.common.config.ConfigItems;
 import thaumcraft.common.container.ContainerArcaneWorkbench;
@@ -89,6 +90,8 @@ public class ArcaneRecipeBook extends RecipeBookComponent {
     private boolean ignoreText;
     private int page;
     private int ticks;
+    /** Whether the list was arranged with the contents and the vis the server sent. */
+    private boolean arranged;
     /** How many crystals of each kind the player has, in the order of the crystal slots. */
     private final int[] crystals = new int[ContainerArcaneWorkbench.CRYSTALS.length];
     private final List<Entry> known = new ArrayList<>();
@@ -241,6 +244,12 @@ public class ArcaneRecipeBook extends RecipeBookComponent {
     @Override
     public void tick() {
         super.tick();
+        if (!arranged && workbench.isSynced()) {
+            // The screen opens before the server says what is in the workbench and how much vis there is.
+            arranged = true;
+            count();
+            arrange();
+        }
         if ((isArcane() || selected != null) && ++ticks % REFRESH_TICKS == 0) count();
     }
 
@@ -431,8 +440,8 @@ public class ArcaneRecipeBook extends RecipeBookComponent {
             any = true;
         }
         int space = TEXT_WIDTH - 24 - badge;
-        String name = font.width(entry.name) <= space ? entry.name : font.plainSubstrByWidth(entry.name, space - font.width("...")) + "...";
-        graphics.drawString(font, name, x + 20, any ? y + 1 : y + 6, entry == selected ? DARK_RED : INK, false);
+        // The crystals take the place of the second line.
+        UtilsFX.drawFitted(graphics, font, entry.name, x + 20, any ? y + 5 : y + 10, space, any ? 1 : 2, entry == selected ? DARK_RED : INK);
     }
 
     private void renderCrystal(GuiGraphics graphics, int index, int x, int y) {

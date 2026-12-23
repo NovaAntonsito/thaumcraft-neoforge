@@ -2346,6 +2346,7 @@
   "research.NODEPRESERVE.title": "Node Preserver",
   "research.NODEPRESERVE.stage.1": "Saving some for later. Draining a node dry is a waste; there must be a way to hold back.",
   "research.NODEPRESERVE.stage.2": "You now have better control over the amount of vis you draw from nodes. You will always leave at least one vis of each aspect in the node, unless you are sneaking.<BR>Be warned, this level of control is not possible when using wands crafted from normal wood and iron.",
+  "tc.node.modified": "%s %s",
   "tc.node.name": "%s Node",
   "nodetype.NORMAL.name": "Normal",
   "nodetype.UNSTABLE.name": "Unstable",
