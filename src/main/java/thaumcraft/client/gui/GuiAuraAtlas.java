@@ -76,14 +76,16 @@ public class GuiAuraAtlas extends Screen {
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTicks) {
         super.render(g, mouseX, mouseY, partialTicks);
         int side = side();
-        int paper = side + 40;
-        int px = (width - paper) / 2;
-        int py = (height - paper) / 2;
+        // The sheet in the texture is 187x228 at 34,13: stretched to leave room for the map, its title and the legend.
+        float stretchX = (side + 16) / 187.0f;
+        float stretchY = (side + 40) / 228.0f;
+        int top = (height - side - 40) / 2;
         RenderSystem.enableBlend();
-        g.blit(PAPER, px, py, paper, paper, 0, 0, 256, 256, 256, 256);
-        g.drawCenteredString(font, title, width / 2, py + 8, 0x40206A);
-        int gx = px + 20;
-        int gy = py + 22;
+        g.blit(PAPER, (width - side) / 2 - 8 - Math.round(34 * stretchX), top - Math.round(13 * stretchY), Math.round(256 * stretchX), Math.round(256 * stretchY),
+                0, 0, 256, 256, 256, 256);
+        centered(g, title, top + 9, 0x40206A);
+        int gx = (width - side) / 2;
+        int gy = top + 22;
         int n = data.radius() * 2 + 1;
         List<Component> tooltip = null;
 
@@ -173,8 +175,13 @@ public class GuiAuraAtlas extends Screen {
             g.pose().popPose();
         }
 
-        g.drawCenteredString(font, Component.translatable("tc.atlas.legend"), width / 2, gy + side + 5, 0x6A4A80);
+        centered(g, Component.translatable("tc.atlas.legend"), gy + side + 4, 0x4A2A60);
         if (tooltip != null) g.renderComponentTooltip(font, tooltip, mouseX, mouseY);
+    }
+
+    /** Dark ink: a shadow would only blur it. */
+    private void centered(GuiGraphics g, Component text, int y, int color) {
+        g.drawString(font, text, (width - font.width(text)) / 2, y, color, false);
     }
 
     private static List<Component> cellTooltip(int chunkX, int chunkZ, PacketAuraAtlasToClient.Cell c) {

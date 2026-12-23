@@ -181,7 +181,7 @@ for n in STONES:
         "elements": [
             {"name": "stone", "from": [0, 0, 0], "to": [16, 16, 16], "faces": cube_faces("#stone", True)},
             {"name": "veins", "from": [0, 0, 0], "to": [16, 16, 16], "shade": False,
-             "faces": {d: {"uv": [0, 0, 16, 16], "texture": "#veins", "cullface": d, "neoforge_data": GLOW} for d in SIDES}},
+             "faces": {d: {"uv": [0, 0, 16, 16], "texture": "#veins", "cullface": d, "neoforge_data": GLOW} for d in SIDES + ("up", "down")}},
         ]})
 w(A + 'models/item/cracked_ancient_stone.json', {"parent": "voidexpeditions:block/cracked_ancient_stone_1"})
 # The living labyrinths' blocks, from gen_living_blocks.py.
@@ -213,9 +213,9 @@ for b, m in (("void_flesh", "void_flesh_1"), ("veined_void_flesh", "veined_void_
              ("void_nodule", "void_nodule")):
     w(A + 'models/item/' + b + '.json', {"parent": "voidexpeditions:block/" + m})
 w(A + 'models/item/void_sigil.json',
-  {"parent": "minecraft:item/generated", "textures": {"layer0": "thaumcraft:items/eldritch_object_2"}})
+  {"parent": "minecraft:item/generated", "textures": {"layer0": "voidexpeditions:item/void_sigil"}})
 w(A + 'models/item/void_shard.json',
-  {"parent": "minecraft:item/generated", "textures": {"layer0": "thaumcraft:items/nugget_void"}})
+  {"parent": "minecraft:item/generated", "textures": {"layer0": "voidexpeditions:item/void_shard"}})
 
 en = {
     "itemGroup.voidexpeditions": "Void Expeditions",
