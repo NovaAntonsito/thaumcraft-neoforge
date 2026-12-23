@@ -10,6 +10,7 @@ import thaumcraft.common.lib.potions.PotionDeathGaze;
 import thaumcraft.common.lib.potions.PotionFluxTaint;
 import thaumcraft.common.lib.potions.PotionInfectiousVisExhaust;
 import thaumcraft.common.lib.potions.PotionSunScorned;
+import thaumcraft.common.lib.potions.PotionTaintHold;
 import thaumcraft.common.lib.potions.PotionThaumarhia;
 import thaumcraft.common.lib.potions.PotionUnnaturalHunger;
 import thaumcraft.common.lib.potions.PotionVisExhaust;
@@ -34,6 +35,9 @@ public final class TCMobEffects {
     public static final DeferredHolder<MobEffect, PotionBlurredVision> BLURRED_VISION = MOB_EFFECTS.register("blurred_vision", PotionBlurredVision::new);
     public static final DeferredHolder<MobEffect, PotionSunScorned> SUN_SCORNED = MOB_EFFECTS.register("sun_scorned", PotionSunScorned::new);
     public static final DeferredHolder<MobEffect, PotionThaumarhia> THAUMARHIA = MOB_EFFECTS.register("thaumarhia", PotionThaumarhia::new);
+
+    /** The grip of a tainted host. */
+    public static final DeferredHolder<MobEffect, PotionTaintHold> TAINT_HOLD = MOB_EFFECTS.register("taint_hold", PotionTaintHold::new);
 
     private TCMobEffects() {
     }

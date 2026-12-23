@@ -516,5 +516,26 @@
     "sounds": [
       "thaumcraft:eldritch_trap"
     ]
-  }
+  },
+  "tainted_zombie_idle": {"category": "hostile", "subtitle": "subtitles.thaumcraft.tainted_zombie_idle", "sounds": ["thaumcraft:tainted/zombie_idle1", "thaumcraft:tainted/zombie_idle2", "thaumcraft:tainted/zombie_idle3"]},
+  "tainted_zombie_hurt": {"category": "hostile", "subtitle": "subtitles.thaumcraft.tainted_zombie_hurt", "sounds": ["thaumcraft:tainted/zombie_hurt1", "thaumcraft:tainted/zombie_hurt2"]},
+  "tainted_zombie_death": {"category": "hostile", "subtitle": "subtitles.thaumcraft.tainted_zombie_death", "sounds": ["thaumcraft:tainted/zombie_death"]},
+  "tainted_zombie_warn": {"category": "hostile", "subtitle": "subtitles.thaumcraft.tainted_zombie_warn", "sounds": ["thaumcraft:tainted/zombie_warn"]},
+  "tainted_zombie_charge": {"category": "hostile", "subtitle": "subtitles.thaumcraft.tainted_zombie_charge", "sounds": ["thaumcraft:tainted/zombie_charge"]},
+  "tainted_zombie_chew": {"category": "hostile", "subtitle": "subtitles.thaumcraft.tainted_zombie_chew", "sounds": ["thaumcraft:tainted/zombie_chew1", "thaumcraft:tainted/zombie_chew2", "thaumcraft:tainted/zombie_chew3"]},
+  "tainted_zombie_spit": {"category": "hostile", "subtitle": "subtitles.thaumcraft.tainted_zombie_spit", "sounds": ["thaumcraft:tainted/zombie_spit"]},
+  "tainted_silverfish_idle": {"category": "hostile", "subtitle": "subtitles.thaumcraft.tainted_silverfish_idle", "sounds": ["thaumcraft:tainted/silverfish_idle1", "thaumcraft:tainted/silverfish_idle2", "thaumcraft:tainted/silverfish_idle3"]},
+  "tainted_silverfish_hurt": {"category": "hostile", "subtitle": "subtitles.thaumcraft.tainted_silverfish_hurt", "sounds": ["thaumcraft:tainted/silverfish_hurt1", "thaumcraft:tainted/silverfish_hurt2"]},
+  "tainted_silverfish_death": {"category": "hostile", "subtitle": "subtitles.thaumcraft.tainted_silverfish_death", "sounds": ["thaumcraft:tainted/silverfish_death"]},
+  "tainted_silverfish_dig": {"category": "hostile", "subtitle": "subtitles.thaumcraft.tainted_silverfish_dig", "sounds": ["thaumcraft:tainted/silverfish_dig"]},
+  "tainted_silverfish_tunnel": {"category": "hostile", "subtitle": "subtitles.thaumcraft.tainted_silverfish_tunnel", "sounds": ["thaumcraft:tainted/silverfish_tunnel1", "thaumcraft:tainted/silverfish_tunnel2", "thaumcraft:tainted/silverfish_tunnel3"]},
+  "tainted_silverfish_warn": {"category": "hostile", "subtitle": "subtitles.thaumcraft.tainted_silverfish_warn", "sounds": ["thaumcraft:tainted/silverfish_warn"]},
+  "tainted_silverfish_burst": {"category": "hostile", "subtitle": "subtitles.thaumcraft.tainted_silverfish_burst", "sounds": ["thaumcraft:tainted/silverfish_burst"]},
+  "tainted_spider_idle": {"category": "hostile", "subtitle": "subtitles.thaumcraft.tainted_spider_idle", "sounds": ["thaumcraft:tainted/spider_idle1", "thaumcraft:tainted/spider_idle2", "thaumcraft:tainted/spider_idle3"]},
+  "tainted_spider_hurt": {"category": "hostile", "subtitle": "subtitles.thaumcraft.tainted_spider_hurt", "sounds": ["thaumcraft:tainted/spider_hurt1", "thaumcraft:tainted/spider_hurt2"]},
+  "tainted_spider_death": {"category": "hostile", "subtitle": "subtitles.thaumcraft.tainted_spider_death", "sounds": ["thaumcraft:tainted/spider_death"]},
+  "tainted_spider_warn": {"category": "hostile", "subtitle": "subtitles.thaumcraft.tainted_spider_warn", "sounds": ["thaumcraft:tainted/spider_warn"]},
+  "tainted_spider_leap": {"category": "hostile", "subtitle": "subtitles.thaumcraft.tainted_spider_leap", "sounds": ["thaumcraft:tainted/spider_leap"]},
+  "tainted_spider_land": {"category": "hostile", "subtitle": "subtitles.thaumcraft.tainted_spider_land", "sounds": ["thaumcraft:tainted/spider_land"]},
+  "tainted_spider_beat": {"category": "hostile", "subtitle": "subtitles.thaumcraft.tainted_spider_beat", "sounds": ["thaumcraft:tainted/spider_beat1", "thaumcraft:tainted/spider_beat2", "thaumcraft:tainted/spider_beat3"]}
 }

@@ -41,6 +41,7 @@ import thaumcraft.Config;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.entities.IEldritchMob;
 import thaumcraft.api.entities.ITaintedMob;
+import thaumcraft.common.blocks.world.taint.TaintHelper;
 import thaumcraft.common.config.ConfigBlocks;
 import thaumcraft.common.config.ConfigItems;
 import thaumcraft.common.entities.construct.EntityOwnedConstruct;
@@ -48,6 +49,7 @@ import thaumcraft.common.entities.monster.EntityBrainyZombie;
 import thaumcraft.common.entities.monster.mods.ChampionModTainted;
 import thaumcraft.common.entities.monster.mods.ChampionModifier;
 import thaumcraft.common.entities.monster.tainted.EntityTaintacle;
+import thaumcraft.common.entities.monster.tainted.host.TaintedHosts;
 import thaumcraft.common.items.consumables.ItemBathSalts;
 import thaumcraft.common.lib.utils.EntityUtils;
 import thaumcraft.common.registry.TCAttributes;
@@ -117,15 +119,31 @@ public final class EntityEvents {
         }
     }
 
+    /** The undead that linger on taint get taken over: one chance in ten every two seconds. */
+    @SubscribeEvent
+    public static void undeadOnTaint(net.neoforged.neoforge.event.tick.EntityTickEvent.Post event) {
+        if (event.getEntity().tickCount % 40 == 0 && event.getEntity() instanceof Monster mob && !mob.level().isClientSide
+                && mob.isInvertedHealAndHarm() && mob.getRandom().nextInt(10) == 0
+                && (TaintHelper.isTaint(mob.level().getBlockState(mob.blockPosition())) || TaintHelper.isTaint(mob.level().getBlockState(mob.getOnPos())))) {
+            TaintedHosts.convert(mob);
+        }
+    }
+
     @SubscribeEvent
     public static void entityHurt(LivingIncomingDamageEvent event) {
         LivingEntity entity = event.getEntity();
         if (entity instanceof Player || entity.level().isClientSide) {
             return;
         }
-        if (entity.getHealth() < 2.0f && !entity.isInvertedHealAndHarm() && entity.isAlive() && !(entity instanceof EntityOwnedConstruct)
-                && !(entity instanceof ITaintedMob) && entity.hasEffect(TCMobEffects.FLUX_TAINT) && entity.getRandom().nextBoolean()) {
+        // The undead cannot carry the taint poison: those with a tainted form only need to be near a seed.
+        boolean infected = entity.isInvertedHealAndHarm() ? TaintedHosts.canConvert(entity) : entity.hasEffect(TCMobEffects.FLUX_TAINT);
+        if (infected && entity.getHealth() < 2.0f && entity.isAlive() && !(entity instanceof EntityOwnedConstruct)
+                && !(entity instanceof ITaintedMob) && entity.getRandom().nextBoolean()) {
             EntityUtils.makeTainted(entity);
+            if (entity.isRemoved()) {
+                // It became a tainted host: the blow must not kill (and drop) what is left of the original.
+                event.setCanceled(true);
+            }
             return;
         }
         if (entity instanceof Monster mob) {
