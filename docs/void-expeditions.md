@@ -88,6 +88,7 @@ El plano lo dibuja el generador de Thaumcraft, pero lo construye el addon (`void
 - Con 3 o 5 encuentros, es el último; con 7, los dos últimos.
 - Mismo recorrido, sin paredes ni techo: islas y puentes con arcos rotos, columnas en ruinas e islotes alrededor. El jefe pelea bajo un agujero negro.
 - Caerse devuelve al último bloque firme que se pisó, con 5 de daño que ignora la armadura. Si se cae un jefe, vuelve al centro de su arena (`VoidFalls`).
+- Si el jugador no pisó nada firme en ese laberinto, vuelve al portal de su encuentro (`Expeditions.portal`). El rescate no corre hasta que el cliente terminó de llegar: hasta entonces puede seguir con la altura del mundo de origen, que en un superplano es Y -59.
 - El cielo de nubes y estrellas lo dibuja `VoidSky` con el shader `void_sky`, solo en este estilo, que también aleja la niebla.
 
 ## Tienda (Terminal, con Fragmentos del Vacío)

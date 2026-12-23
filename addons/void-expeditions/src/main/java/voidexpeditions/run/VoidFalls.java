@@ -42,8 +42,10 @@ public final class VoidFalls {
     @SubscribeEvent
     static void onPlayerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer p) || !ExpeditionDim.is(p.level()) || !p.isAlive() || p.isSpectator()) return;
+        // Until the client has arrived, the player may still be at the height they left from.
+        if (p.isChangingDimension()) return;
         if (p.getY() < DEPTH) {
-            BlockPos portal = VoidMazes.portalNear(p.blockPosition());
+            BlockPos portal = Expeditions.portal(p);
             Vec3 stood = STOOD.get(p.getUUID());
             Vec3 to = stood != null && stood.closerThan(p.position(), SAME_PLACE) ? stood
                     : new Vec3(portal.getX() + 1.5, portal.getY(), portal.getZ() + 1.5);

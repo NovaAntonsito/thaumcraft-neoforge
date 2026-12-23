@@ -132,6 +132,14 @@ public final class Expeditions extends SavedData {
         say(player, "voidexpeditions.run.encounter", run.stage, run.length);
     }
 
+    /** The portal of the labyrinth the player's run is in, wherever they are; without a run, that of the nearest one. */
+    static BlockPos portal(ServerPlayer player) {
+        CompoundTag home = player.getData(VEAttachments.HOME);
+        BlockPos near = VoidMazes.portalNear(player.blockPosition());
+        return run(player).active && home.contains("PortalX")
+                ? new BlockPos(home.getInt("PortalX"), near.getY(), home.getInt("PortalZ")) : near;
+    }
+
     /**
      * Into a labyrinth's central portal: on with a sigil, or in the last labyrinth once its boss fell. Sneaking in
      * without that gives the run up.
