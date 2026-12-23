@@ -90,7 +90,7 @@ public class BlockEldritchLock extends BaseEntityBlock {
                 te.setChanged();
                 te.syncTile(false);
                 stack.shrink(1);
-                world.playSound(null, pos, SoundsTC.RUNICSHIELDCHARGE.get(), SoundSource.BLOCKS, 1.0f, 1.0f);
+                world.playSound(null, pos, SoundsTC.ELDRITCH_LOCK_GRIND.get(), SoundSource.BLOCKS, TileEldritchLock.VOLUME, 1.0f);
             }
             return ItemInteractionResult.sidedSuccess(world.isClientSide);
         }

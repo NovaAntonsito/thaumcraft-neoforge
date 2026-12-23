@@ -76,6 +76,13 @@ public final class SoundsTC {
     public static final Supplier<SoundEvent> WHISPERS = register("whispers");
     public static final Supplier<SoundEvent> RUNICSHIELDCHARGE = register("runicshieldcharge");
 
+    // Not in the original: made for this port by tools/gen_dungeon_sounds.py.
+    public static final Supplier<SoundEvent> ELDRITCH_LOCK_GRIND = register("eldritch_lock_grind");
+    public static final Supplier<SoundEvent> ELDRITCH_LOCK_CUBE = register("eldritch_lock_cube");
+    public static final Supplier<SoundEvent> ELDRITCH_LOCK_RING = register("eldritch_lock_ring");
+    public static final Supplier<SoundEvent> ELDRITCH_LOCK_OPEN = register("eldritch_lock_open");
+    public static final Supplier<SoundEvent> ELDRITCH_TRAP = register("eldritch_trap");
+
     /** SoundsTC.JAR of the original: the block sound type of jars. */
     public static final SoundType SOUND_TYPE_JAR = new DeferredSoundType(0.5f, 1.0f, JAR, JAR, JAR, JAR, JAR);
     /** SoundsTC.CRYSTAL of the original: the block sound type of crystal clusters. */

@@ -21,9 +21,6 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
 import org.joml.Matrix4f;
 import voidexpeditions.VoidExpeditions;
 import voidexpeditions.maze.VoidStyle;
-import voidexpeditions.registry.VEAttachments;
-import voidexpeditions.run.ExpeditionDim;
-import voidexpeditions.run.RunState;
 
 /**
  * The void seen from the drifting islands: clouds and stars all around, below too, and the fog further away than in the
@@ -56,10 +53,7 @@ public final class VoidSky {
     }
 
     private static boolean adrift() {
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.level == null || mc.player == null || !ExpeditionDim.is(mc.level)) return false;
-        RunState run = mc.player.getData(VEAttachments.RUN);
-        return run.active && VoidStyle.at(run.stage, run.length) == VoidStyle.DRIFTING;
+        return ExpeditionAmbience.here() == VoidStyle.DRIFTING;
     }
 
     @SubscribeEvent

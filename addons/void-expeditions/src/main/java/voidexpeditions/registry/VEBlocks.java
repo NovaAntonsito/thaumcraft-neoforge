@@ -37,19 +37,19 @@ public final class VEBlocks {
 
     /** What the void makes of the stone it digests, in the living labyrinths. */
     public static final DeferredBlock<Block> VOID_FLESH = BLOCKS.registerSimpleBlock("void_flesh",
-            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_PURPLE).strength(1.5f, 6.0f).sound(SoundType.SCULK));
+            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_PURPLE).strength(1.5f, 6.0f).sound(VESounds.FLESH));
 
     /** The same with glowing veins, which join those of the blocks beside it. */
     public static final DeferredBlock<Block> VEINED_VOID_FLESH = BLOCKS.registerSimpleBlock("veined_void_flesh",
-            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_PURPLE).strength(1.5f, 6.0f).sound(SoundType.SCULK)
+            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_PURPLE).strength(1.5f, 6.0f).sound(VESounds.FLESH)
                     .lightLevel(s -> 4));
 
     public static final DeferredBlock<Block> VOID_BONE = BLOCKS.registerSimpleBlock("void_bone",
-            BlockBehaviour.Properties.of().mapColor(MapColor.SAND).strength(2.0f, 6.0f).sound(SoundType.BONE_BLOCK)
+            BlockBehaviour.Properties.of().mapColor(MapColor.SAND).strength(2.0f, 6.0f).sound(VESounds.BONE)
                     .requiresCorrectToolForDrops());
 
     public static final DeferredBlock<Block> VOID_NODULE = BLOCKS.registerSimpleBlock("void_nodule",
-            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_MAGENTA).strength(1.0f, 3.0f).sound(SoundType.SHROOMLIGHT)
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_MAGENTA).strength(1.0f, 3.0f).sound(VESounds.NODULE)
                     .lightLevel(s -> 12));
 
     private VEBlocks() {

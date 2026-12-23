@@ -91,6 +91,16 @@ El plano lo dibuja el generador de Thaumcraft, pero lo construye el addon (`void
 - Si el jugador no pisó nada firme en ese laberinto, vuelve al portal de su encuentro (`Expeditions.portal`). El rescate no corre hasta que el cliente terminó de llegar: hasta entonces puede seguir con la altura del mundo de origen, que en un superplano es Y -59.
 - El cielo de nubes y estrellas lo dibuja `VoidSky` con el shader `void_sky`, solo en este estilo, que también aleja la niebla.
 
+## Sonidos
+
+Todos son propios, sintetizados desde cero por `tools/gen_dungeon_sounds.py` (necesita numpy, scipy y ffmpeg). Se registran en `VESounds`, salvo los de la cerradura y la trampa, que son bloques de Thaumcraft y están en `SoundsTC`.
+
+- **Ambiente:** un bucle de 24 s por estilo (Grietas, Laberinto vivo, Islas). `ExpeditionAmbience` funde uno con otro cuando cambia el estilo. Se regula con el volumen de Ambiente.
+- **Cerradura del jefe:** `TileEldritchLock` toca un golpe por cada cubo que se retrae (cada 5 ticks), uno más pesado cuando se completa una vuelta (cada 20) y el portazo al abrirse. Si cambia el ritmo de `TileEldritchLockRenderer`, hay que cambiarlo ahí también.
+- **Caída:** susurros al pasar por debajo de las islas y un golpe al volver (`VoidFalls`).
+- **Trampa rúnica, paso de encuentro y victoria:** `TileEldritchTrap` y `Expeditions`.
+- **Bloques:** carne, hueso y nódulo del vacío tienen su propio sonido al pisarlos, golpearlos, ponerlos y romperlos.
+
 ## Tienda (Terminal, con Fragmentos del Vacío)
 
 Se compra antes de cada corrida y se gasta al empezarla. La tienda está cerrada durante una corrida.

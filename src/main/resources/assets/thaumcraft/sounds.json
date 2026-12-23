@@ -482,5 +482,39 @@
       "thaumcraft:ice2",
       "thaumcraft:ice3"
     ]
+  },
+  "eldritch_lock_grind": {
+    "category": "block",
+    "sounds": [
+      "thaumcraft:eldritch_lock_grind"
+    ]
+  },
+  "eldritch_lock_cube": {
+    "category": "block",
+    "sounds": [
+      "thaumcraft:eldritch_lock_cube1",
+      "thaumcraft:eldritch_lock_cube2",
+      "thaumcraft:eldritch_lock_cube3",
+      "thaumcraft:eldritch_lock_cube4"
+    ]
+  },
+  "eldritch_lock_ring": {
+    "category": "block",
+    "sounds": [
+      "thaumcraft:eldritch_lock_ring1",
+      "thaumcraft:eldritch_lock_ring2"
+    ]
+  },
+  "eldritch_lock_open": {
+    "category": "block",
+    "sounds": [
+      "thaumcraft:eldritch_lock_open"
+    ]
+  },
+  "eldritch_trap": {
+    "category": "block",
+    "sounds": [
+      "thaumcraft:eldritch_trap"
+    ]
   }
 }
