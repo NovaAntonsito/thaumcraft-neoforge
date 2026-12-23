@@ -1,0 +1,15 @@
+{
+  "block.thaumcraftcreate.essentia_transfuser": "Essentia Transfuser",
+  "fluid.thaumcraftcreate.essentia": "Liquid Essentia",
+  "fluid.thaumcraftcreate.essentia.of": "Liquid %s",
+  "thaumcraftcreate.transfuser.liquefying": "Turning essentia into fluid",
+  "thaumcraftcreate.transfuser.precipitating": "Turning fluid into essentia",
+  "thaumcraftcreate.display_source.essentia": "Essentia Contents",
+  "thaumcraftcreate.display_source.aura": "Local Aura",
+  "thaumcraftcreate.display.vis": "Vis %s/%s",
+  "thaumcraftcreate.display.flux": "Flux %s",
+  "thaumcraftcreate.display.empty": "Empty",
+  "research.ESSENTIATRANSFUSER.title": "Essentia Transfuser",
+  "research.ESSENTIATRANSFUSER.stage.1": "My tubes carry essentia well enough inside the laboratory, but the copper pipes and pumps that engineers use move liquids much further and much faster. Raw essentia passes straight through copper. If I could condense it into a heavier liquid first, their machines might be able to carry it.",
+  "research.ESSENTIATRANSFUSER.stage.2": "The transfuser does exactly that. The dark iron end is for jars, alembics and tubes; the copper end is for fluid pipes, which need a mechanical pump to draw from it.<BR>Each point of essentia becomes 10 mB of fluid, so a full warded jar fills two and a half buckets. Different essentia never mix, not even in the same tank.<PAGE>A click with an empty hand switches between turning essentia into fluid and turning fluid back into essentia. The lit arrow shows which way it goes. A wrench turns the device around, and a redstone signal stops it.<LINE>It is best not to leave a pipe open: whatever spills out of it ends up in the aura as flux."
+}

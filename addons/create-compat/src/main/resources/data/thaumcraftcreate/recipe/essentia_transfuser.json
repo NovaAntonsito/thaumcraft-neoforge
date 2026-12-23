@@ -1,0 +1,34 @@
+{
+  "type": "thaumcraft:arcane_shaped",
+  "research": "ESSENTIATRANSFUSER",
+  "vis": 50,
+  "pattern": [
+    "ITI",
+    "BGB",
+    "CPC"
+  ],
+  "key": {
+    "I": {
+      "tag": "c:plates/iron"
+    },
+    "T": {
+      "item": "thaumcraft:tube"
+    },
+    "B": {
+      "tag": "c:plates/brass"
+    },
+    "G": {
+      "tag": "c:glass_blocks"
+    },
+    "C": {
+      "tag": "c:plates/copper"
+    },
+    "P": {
+      "item": "create:fluid_pipe"
+    }
+  },
+  "result": {
+    "id": "thaumcraftcreate:essentia_transfuser",
+    "count": 2
+  }
+}

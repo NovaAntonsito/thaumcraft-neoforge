@@ -1,0 +1,38 @@
+{
+  "entries": [
+    {
+      "key": "ESSENTIATRANSFUSER",
+      "name": "research.ESSENTIATRANSFUSER.title",
+      "icons": [
+        "thaumcraftcreate:essentia_transfuser"
+      ],
+      "parents": [
+        "TUBES"
+      ],
+      "category": "ALCHEMY",
+      "location": [
+        6,
+        0
+      ],
+      "stages": [
+        {
+          "text": "research.ESSENTIATRANSFUSER.stage.1",
+          "required_knowledge": [
+            "OBSERVATION;ALCHEMY;1",
+            "OBSERVATION;ARTIFICE;1"
+          ],
+          "required_item": [
+            "create:fluid_pipe",
+            "create:mechanical_pump"
+          ]
+        },
+        {
+          "text": "research.ESSENTIATRANSFUSER.stage.2",
+          "recipes": [
+            "thaumcraftcreate:essentia_transfuser"
+          ]
+        }
+      ]
+    }
+  ]
+}

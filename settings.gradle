@@ -11,3 +11,7 @@ plugins {
 // Void Expeditions: a separate mod (an addon of Thaumcraft) built from addons/void-expeditions.
 include 'void-expeditions'
 project(':void-expeditions').projectDir = file('addons/void-expeditions')
+
+// Create Compat: a separate mod (an addon of Thaumcraft that needs Create) built from addons/create-compat.
+include 'create-compat'
+project(':create-compat').projectDir = file('addons/create-compat')
