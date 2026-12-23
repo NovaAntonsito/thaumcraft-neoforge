@@ -14,12 +14,14 @@ Para probarlo: `./gradlew :void-expeditions:runClient`. Gradle necesita `JAVA_HO
 ## La Puerta (multibloque, estilo Stargate)
 
 - **Anillo:** 16 segmentos de pie, en un círculo de 7×7, vacío por dentro (`GateStructure.FRAME`).
+  - **Runas:** cada segmento lleva una de 16 runas en relieve. Al ponerlo toma una que no esté en los segmentos cercanos (`VoidGateRingBlock.RUNE`), así que un anillo completo las tiene todas. Los modelos salen de `RUNES` en `tools/gen_resources.py`.
 - **Terminal:** en el suelo, a 2 bloques delante o detrás del segmento más bajo, como el DHD del Stargate.
-- **Activación:** clic con un caster o una varita en un segmento o en la Terminal.
-  - El anillo se enciende con chevrones violetas.
-  - El centro se llena con el **horizonte del vacío**, que usa la textura animada del portal del Nether y es emisivo.
-  - Suena una explosión, el "kawoosh".
-  - La Terminal queda vinculada a esa puerta.
+- **Activación:** clic con un caster o una varita en un segmento o en la Terminal. Los tiempos están en `GateTimeline`.
+  - Los bloques brillan y se transforman en un anillo redondo: 16 pedazos de piedra antigua unidos por energía gris con un toque de violeta.
+  - La Terminal pasa de cubo a consola, con una tecla por cada perk inicial. Queda vinculada a esa puerta.
+  - El anillo de glifos gira y los pedazos se encienden de a dos.
+  - A los 4 segundos se abre el **horizonte del vacío** con su estallido, el "kawoosh". Recién ahí se puede entrar.
+- **Dibujo:** los bloques de una puerta formada son invisibles; todo lo dibuja el renderer de la Terminal (`client/gate/GateRenderer`). El horizonte tiene su propio shader (`shaders/core/void_horizon`).
 - **Colapso:** si se rompe un segmento o la Terminal, el horizonte desaparece, el anillo se apaga y la Terminal se desvincula.
 
 ## Ponder
@@ -124,6 +126,6 @@ Los numéricos se acumulan si salen de nuevo. Los que hacen algo especial no se 
 
 ## Lo que falta
 
-- Texturas y modelos propios. El anillo usa obsidiantile más el chevrón generado (`void_gate_chevron.png`); la Terminal es un cubo de obsidiantile y metal del vacío; el sello y la moneda usan los objetos eldritch.
+- Texturas propias para el sello y la moneda, que usan los objetos eldritch. Las de la puerta y sus bloques salen de `tools/gen_gate_textures.py`.
 - Probarlo jugando. En un servidor dedicado arranca, carga la investigación y crea la dimensión. Lo más incierto: caer bien al lado del portal, que el jefe del último laberinto se cuente bien y el balance de precios y perks.
 - Los ítems de Curios se caen al morir: solo se conserva el inventario normal.

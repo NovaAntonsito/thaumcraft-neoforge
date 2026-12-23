@@ -9,11 +9,11 @@ import json, os, sys
 ROOT = sys.argv[1]
 
 
-def w(path, obj):
+def w(path, obj, indent=2):
     path = os.path.join(ROOT, path)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, 'w', encoding='utf-8', newline='\n') as f:
-        json.dump(obj, f, indent=2, ensure_ascii=False)
+        json.dump(obj, f, indent=indent, ensure_ascii=False)
         f.write('\n')
 
 
@@ -44,13 +44,9 @@ for b in ("expedition_terminal", "void_gate_ring", "cracked_ancient_stone"):
         "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
 w(A + 'blockstates/expedition_terminal.json', {"variants": {"": {"model": "voidexpeditions:block/expedition_terminal"}}})
 w(A + 'models/item/expedition_terminal.json', {"parent": "voidexpeditions:block/expedition_terminal"})
-w(A + 'blockstates/void_gate_ring.json', {"variants": {
-    "formed=false": {"model": "voidexpeditions:block/void_gate_ring"},
-    "formed=true": {"model": "voidexpeditions:block/void_gate_ring_formed"}}})
-w(A + 'models/item/void_gate_ring.json', {"parent": "voidexpeditions:block/void_gate_ring_formed"})
-w(A + 'blockstates/void_horizon.json', {"variants": {
-    "axis=x": {"model": "voidexpeditions:block/void_horizon"},
-    "axis=z": {"model": "voidexpeditions:block/void_horizon", "y": 90}}})
+w(A + 'blockstates/void_gate_ring.json', {"variants": {"rune=%d" % i: {"model": "voidexpeditions:block/void_gate_ring_%d" % i} for i in range(16)}})
+w(A + 'models/item/void_gate_ring.json', {"parent": "voidexpeditions:block/void_gate_ring_0"})
+w(A + 'blockstates/void_horizon.json', {"variants": {"": {"model": "voidexpeditions:block/void_horizon"}}})
 
 w('data/minecraft/tags/block/mineable/pickaxe.json',
   {"replace": False, "values": ["voidexpeditions:cracked_ancient_stone", "voidexpeditions:expedition_terminal", "voidexpeditions:void_gate_ring"]})
@@ -61,9 +57,7 @@ w(A + 'research/expeditions.json', {"entries": [{
     "stages": [{"text": "research.VOIDGATE.stage.1",
                 "recipes": ["voidexpeditions:void_gate_ring", "voidexpeditions:expedition_terminal"]}]}]})
 
-w(A + 'models/block/expedition_terminal.json', {"parent": "minecraft:block/cube_bottom_top", "textures": {
-    "side": "thaumcraft:blocks/obsidiantile", "top": "thaumcraft:blocks/metal_void",
-    "bottom": "thaumcraft:blocks/obsidiantile"}})
+
 
 GLOW = {"block_light": 15, "sky_light": 15}
 SIDES = ("north", "south", "east", "west")
@@ -81,17 +75,97 @@ def cube_faces(tex, cull, glow=False):
     return faces
 
 
-w(A + 'models/block/void_gate_ring.json', {"parent": "minecraft:block/cube_all",
-                                           "textures": {"all": "thaumcraft:blocks/obsidiantile"}})
-w(A + 'models/block/void_gate_ring_formed.json', {
-    "parent": "minecraft:block/block", "render_type": "minecraft:cutout",
-    "textures": {"particle": "thaumcraft:blocks/obsidiantile", "base": "thaumcraft:blocks/obsidiantile",
-                 "chevron": "voidexpeditions:block/void_gate_chevron"},
-    "elements": [
-        {"name": "segment", "from": [0, 0, 0], "to": [16, 16, 16], "faces": cube_faces("#base", True)},
-        {"name": "chevron", "from": [-0.01, -0.01, -0.01], "to": [16.01, 16.01, 16.01], "shade": False,
-         "faces": {d: {"uv": [0, 0, 16, 16], "texture": "#chevron", "cullface": d, "neoforge_data": GLOW} for d in SIDES}},
-    ]})
+def element(name, a, b, tex, glow=False, hidden=None):
+    """A box of a block model; each face shows the part of the texture it covers."""
+    faces = {d: {"texture": tex} for d in ("north", "south", "west", "east", "up", "down") if d != hidden}
+    e = {"name": name, "from": list(a), "to": list(b), "faces": faces}
+    if glow:
+        e["shade"] = False
+        e["neoforge_data"] = {"block_light": 15, "sky_light": 15, "ambient_occlusion": False}
+    return e
+
+
+def frame(top):
+    """Beams of stone along the twelve edges, standing out around a sunken panel."""
+    out = [element("panel", (2, 2, 2), (14, top - 2, 14), "#panel")]
+    for a in (0, 13):
+        for b in (0, 13):
+            out.append(element("post", (a, 0, b), (a + 3, top, b + 3), "#frame"))
+        for y in (0, top - 3):
+            out.append(element("beam", (3, y, a), (13, y + 3, a + 3), "#frame"))
+            out.append(element("beam", (a, y, 3), (a + 3, y + 3, 13), "#frame"))
+    return out
+
+
+# The sixteen runes a segment can bear, eight pixels square.
+RUNES = [
+    "...##... ..####.. .#.##.#. ...##... ...##... .#.##.#. ..####.. ...##...",
+    "##....## .##..##. ..####.. ...##... ...##... ..####.. ..#..#.. ..#..#..",
+    ".######. .#...... .#.####. .#.#..#. .#.#..#. .#.####. .#...... .######.",
+    "...##... ..#..#.. .#....#. ####.### ...##... ...##... ...##... ..####..",
+    "##...... ##...... ##.##... ##.##... ##.##.## ...##.## ......## ......##",
+    "..####.. .#....#. #..##..# #.#..#.# #.#..... #..##### .#...... ..####..",
+    "#..##..# #..##..# #..##..# ######## ...##... ...##... ...##... ...##...",
+    ".##..... .##..... .##.###. .##...#. .#####.. .##..... .##..... .######.",
+    "...##... ...##... .######. .#.##.#. .#.##.#. ...##... ..#..#.. .##..##.",
+    "######## ......## ....##.. ..##.... ..##.... ....##.. ......## ########",
+    "#......# ##....## #.#..#.# #..##..# #..##..# #.#..#.# ##....## #......#",
+    "..##.... ..##.... ..###### ......## ......## ..###### ..##.... ..##....",
+    ".#....#. .#....#. .######. ...##... ...##... .######. .#....#. .#....#.",
+    "...##... ..####.. .##..##. ##....## ........ ..####.. ..####.. ........",
+    "####.... #..#.... #..#.##. ####.##. ....##.. .##.#### .##.#..# ....####",
+    "...##... ...##... ##.##.## .######. ..####.. .##..##. ##....## #......#",
+]
+
+
+def rectangles(rune):
+    """The rune's pixels as few boxes as reading them row by row gives: x0, y0, x1, y1 from the bottom left."""
+    rows = [list(r) for r in rune.split()]
+    out = []
+    for y in range(8):
+        for x in range(8):
+            if rows[y][x] != "#":
+                continue
+            x1 = x
+            while x1 < 8 and rows[y][x1] == "#":
+                x1 += 1
+            y1 = y
+            while y1 < 8 and all(c == "#" for c in rows[y1][x:x1]):
+                rows[y1][x:x1] = "." * (x1 - x)
+                y1 += 1
+            out.append((x, 8 - y1, x1, 8 - y))
+    return out
+
+
+def relief(boxes, ends):
+    """Boxes standing out of the panel by a pixel, on the four sides and, for a whole block, above and below."""
+    out = []
+    for x0, y0, x1, y1 in boxes:
+        n0, n1 = 16 - x1, 16 - x0
+        out += [element("rune", (x0, y0, 14), (x1, y1, 15), "#core", True, "north"),
+                element("rune", (n0, y0, 1), (n1, y1, 2), "#core", True, "south"),
+                element("rune", (14, y0, n0), (15, y1, n1), "#core", True, "west"),
+                element("rune", (1, y0, x0), (2, y1, x1), "#core", True, "east")]
+        if ends:
+            out += [element("rune", (x0, 14, 16 - y1), (x1, 15, 16 - y0), "#core", True, "down"),
+                    element("rune", (x0, 1, y0), (x1, 2, y1), "#core", True, "up")]
+    return out
+
+
+BLOCK_TEXTURES = {"particle": "voidexpeditions:block/void_gate_frame", "frame": "voidexpeditions:block/void_gate_frame",
+                  "panel": "voidexpeditions:block/void_gate_panel", "core": "voidexpeditions:block/void_gate_core"}
+for i, rune in enumerate(RUNES):
+    boxes = [(x0 + 4, y0 + 4, x1 + 4, y1 + 4) for x0, y0, x1, y1 in rectangles(rune)]
+    w(A + 'models/block/void_gate_ring_%d.json' % i, {"parent": "minecraft:block/block", "textures": BLOCK_TEXTURES,
+                                                      "elements": frame(16) + relief(boxes, True)}, None)
+w(A + 'models/block/expedition_terminal.json', {
+    "parent": "minecraft:block/block", "textures": {**BLOCK_TEXTURES, "dial": "voidexpeditions:block/expedition_terminal_top"},
+    "elements": frame(12) + relief([(4, 4, 6, 8), (7, 4, 9, 8), (10, 4, 12, 8)], False) + [
+        element("dial", (3, 12, 1), (13, 14, 15), "#dial"), element("dial", (1, 12, 3), (3, 14, 13), "#dial"),
+        element("dial", (13, 12, 3), (15, 14, 13), "#dial"), element("crystal", (6, 14, 6), (10, 15, 10), "#core", True),
+        element("crystal", (7, 15, 7), (9, 16, 9), "#core", True)]})
+# Drawn by the terminal's renderer: only its particles come from here.
+w(A + 'models/block/void_horizon.json', {"textures": {"particle": "voidexpeditions:block/void_gate_frame"}})
 # Six stones, each with its glowing veins over it; the textures come from gen_cracked_stone.py.
 STONES = range(1, 7)
 w(A + 'blockstates/cracked_ancient_stone.json', {"variants": {"": [
@@ -107,14 +181,6 @@ for n in STONES:
              "faces": {d: {"uv": [0, 0, 16, 16], "texture": "#veins", "cullface": d, "neoforge_data": GLOW} for d in SIDES}},
         ]})
 w(A + 'models/item/cracked_ancient_stone.json', {"parent": "voidexpeditions:block/cracked_ancient_stone_1"})
-w(A + 'models/block/void_horizon.json', {
-    "parent": "minecraft:block/block", "render_type": "minecraft:translucent",
-    "textures": {"particle": "minecraft:block/nether_portal", "veil": "minecraft:block/nether_portal"},
-    "elements": [
-        {"name": "veil", "from": [0, 0, 7], "to": [16, 16, 9], "shade": False,
-         "faces": {"north": {"uv": [0, 0, 16, 16], "texture": "#veil", "neoforge_data": GLOW},
-                   "south": {"uv": [0, 0, 16, 16], "texture": "#veil", "neoforge_data": GLOW}}},
-    ]})
 w(A + 'models/item/void_sigil.json',
   {"parent": "minecraft:item/generated", "textures": {"layer0": "thaumcraft:items/eldritch_object_2"}})
 w(A + 'models/item/void_shard.json',

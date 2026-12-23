@@ -12,7 +12,6 @@ import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -28,8 +27,9 @@ import voidexpeditions.registry.VEBlocks;
 /**
  * The void gate: a ring of 16 segments standing upright, seven blocks across like a stargate, around 21 empty
  * blocks, and its expedition terminal standing on the ground two blocks in front of or behind the lowest segment,
- * like a dialing device. A caster on a segment or on the terminal forms the whole: the segments light up, the void
- * horizon fills the ring and the terminal is linked to it. Taking any part away collapses the horizon.
+ * like a dialing device. A caster on a segment or on the terminal forms the whole: the terminal is linked to the ring,
+ * the blocks become the round gate, and when the dialling is over the void horizon fills it (see
+ * {@link GateTimeline}). Taking any part away collapses the horizon.
  * <p>
  * Offsets are (u, v): u along the ring's horizontal axis, v up, from the middle of the ring.
  */
@@ -43,6 +43,9 @@ public final class GateStructure {
             new int[]{-3, -1}, new int[]{3, -1},
             new int[]{-2, -2}, new int[]{2, -2},
             new int[]{-1, -3}, new int[]{0, -3}, new int[]{1, -3});
+    /** The segments in order around the circle, from the lowest one, as a stargate is dialed. */
+    public static final int[][] AROUND = {{0, -3}, {1, -3}, {2, -2}, {3, -1}, {3, 0}, {3, 1}, {2, 2}, {1, 3}, {0, 3}, {-1, 3},
+            {-2, 2}, {-3, 1}, {-3, 0}, {-3, -1}, {-2, -2}, {-1, -3}};
     public static final List<int[]> INTERIOR;
 
     static {
@@ -151,18 +154,41 @@ public final class GateStructure {
             BlockPos p = at(center, axis, f[0], f[1]);
             level.setBlock(p, level.getBlockState(p).setValue(VoidGateRingBlock.FORMED, true), Block.UPDATE_ALL);
         }
-        BlockState horizon = VEBlocks.VOID_HORIZON.get().defaultBlockState().setValue(VoidHorizonBlock.AXIS, axis);
-        for (int[] i : INTERIOR) {
-            BlockPos p = at(center, axis, i[0], i[1]);
-            level.setBlock(p, horizon, Block.UPDATE_ALL);
-            level.sendParticles(ParticleTypes.REVERSE_PORTAL, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, 12, 0.4, 0.4, 0.4, 0.15);
-        }
-        level.playSound(null, center, SoundEvents.END_PORTAL_SPAWN, SoundSource.BLOCKS, 0.7f, 1.4f);
+        level.scheduleTick(terminal.getBlockPos(), terminal.getBlockState().getBlock(), GateTimeline.OPEN_TICKS);
         level.playSound(null, center, SoundsTC.CRAFTSTART.get(), SoundSource.BLOCKS, 1.0f, 0.8f);
     }
 
+    /** The dialling is over: the horizon fills the ring, or the gate collapses if something was put in its way. */
+    static void open(ServerLevel level, ExpeditionTerminalBlockEntity terminal) {
+        BlockPos center = terminal.getGateCenter();
+        if (center == null) return;
+        Direction.Axis axis = axisOf(center, terminal.getBlockPos());
+        for (int[] i : INTERIOR) {
+            BlockState s = level.getBlockState(at(center, axis, i[0], i[1]));
+            if (!s.canBeReplaced() && !s.is(VEBlocks.VOID_HORIZON.get())) {
+                collapseFromTerminal(level, center, terminal.getBlockPos());
+                return;
+            }
+        }
+        BlockState horizon = VEBlocks.VOID_HORIZON.get().defaultBlockState().setValue(VoidHorizonBlock.AXIS, axis);
+        for (int[] i : INTERIOR) {
+            level.setBlock(at(center, axis, i[0], i[1]), horizon, Block.UPDATE_ALL);
+        }
+        level.playSound(null, center, SoundEvents.END_PORTAL_SPAWN, SoundSource.BLOCKS, 0.7f, 1.4f);
+    }
+
+    /** The axis along which the ring stands, from where its terminal is. */
+    private static Direction.Axis axisOf(BlockPos center, BlockPos terminal) {
+        return terminal.getX() == center.getX() ? Direction.Axis.X : Direction.Axis.Z;
+    }
+
+    /** The terminal was taken away: its whole ring goes out, open or still dialling. */
+    static void collapseFromTerminal(Level level, BlockPos center, BlockPos terminal) {
+        collapse(level, at(center, axisOf(center, terminal), 0, -RADIUS));
+    }
+
     /**
-     * A segment, the horizon or the terminal was taken away (for the terminal, {@code from} is the ring's middle):
+     * A segment, the horizon or the terminal was taken away (for the terminal, {@code from} is the lowest segment):
      * every horizon block and lit segment joined to it goes out, and the terminals linked to it are freed. Lit
      * segments touch each other only at corners, so the search goes through all 26 neighbours.
      */
@@ -174,6 +200,11 @@ public final class GateStructure {
             Deque<BlockPos> queue = new ArrayDeque<>();
             queue.add(from);
             seen.add(from);
+            Set<BlockPos> out = new HashSet<>(seen);
+            BlockState first = level.getBlockState(from);
+            if (first.is(VEBlocks.VOID_GATE_RING.get()) && first.getValue(VoidGateRingBlock.FORMED)) {
+                level.setBlock(from, first.setValue(VoidGateRingBlock.FORMED, false), Block.UPDATE_ALL);
+            }
             while (!queue.isEmpty()) {
                 BlockPos p = queue.poll();
                 for (BlockPos n : BlockPos.betweenClosed(p.offset(-1, -1, -1), p.offset(1, 1, 1))) {
@@ -182,15 +213,17 @@ public final class GateStructure {
                     if (s.is(VEBlocks.VOID_HORIZON.get())) {
                         level.setBlock(n, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
                         queue.add(n.immutable());
+                        out.add(n.immutable());
                     } else if (s.is(VEBlocks.VOID_GATE_RING.get()) && s.getValue(VoidGateRingBlock.FORMED)) {
                         level.setBlock(n, s.setValue(VoidGateRingBlock.FORMED, false), Block.UPDATE_ALL);
                         queue.add(n.immutable());
+                        out.add(n.immutable());
                     }
                 }
             }
-            int reach = RADIUS + TERMINAL_DISTANCE + 2;
+            int reach = 2 * RADIUS + TERMINAL_DISTANCE;
             for (BlockPos p : BlockPos.betweenClosed(from.offset(-reach, -reach, -reach), from.offset(reach, reach, reach))) {
-                if (level.getBlockEntity(p) instanceof ExpeditionTerminalBlockEntity t && t.isLinked() && seen.contains(t.getGateCenter())) {
+                if (level.getBlockEntity(p) instanceof ExpeditionTerminalBlockEntity t && t.isLinked() && isPartOf(out, t)) {
                     t.unlink();
                 }
             }
@@ -198,5 +231,15 @@ public final class GateStructure {
         } finally {
             collapsing = false;
         }
+    }
+
+    /** Whether any of these places is a segment of the terminal's gate. */
+    private static boolean isPartOf(Set<BlockPos> places, ExpeditionTerminalBlockEntity terminal) {
+        BlockPos center = terminal.getGateCenter();
+        Direction.Axis axis = axisOf(center, terminal.getBlockPos());
+        for (int[] f : FRAME) {
+            if (places.contains(at(center, axis, f[0], f[1]))) return true;
+        }
+        return false;
     }
 }
