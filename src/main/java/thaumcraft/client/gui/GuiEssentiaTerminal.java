@@ -17,6 +17,7 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import thaumcraft.Thaumcraft;
@@ -34,6 +35,8 @@ import thaumcraft.common.lib.SoundsTC;
 public class GuiEssentiaTerminal extends AbstractContainerScreen<ContainerEssentiaTerminal> {
     private static final ResourceLocation TEX = Thaumcraft.id("textures/gui/gui_logistics.png");
     private static final ResourceLocation BASE = Thaumcraft.id("textures/gui/gui_base.png");
+    private static final String DEPOSIT = "tc.terminal.deposit";
+    private static final String FILL = "tc.terminal.fill";
     private static final int COLUMNS = 9;
     /** Eight rows: the ninth holds the jar count and the deposit button. */
     private static final int ROWS = 8;
@@ -57,7 +60,9 @@ public class GuiEssentiaTerminal extends AbstractContainerScreen<ContainerEssent
     protected void init() {
         super.init();
         countbar = new GuiLogistics.Slider(leftPos + 24, topPos + 196, 32, 8, 1.0f, 64.0f, 1.0f, false);
-        searchField = new EditBox(font, leftPos + 143, topPos + 196, 55, font.lineHeight, Component.empty());
+        // Between the number of jars and the deposit button, on the panel instead of over its frame.
+        int searchX = leftPos + 86;
+        searchField = new EditBox(font, searchX, topPos + 174, depositX() - buttonWidth(DEPOSIT) / 2 - 4 - searchX, 12, Component.empty());
         searchField.setMaxLength(12);
         searchField.setBordered(true);
         searchField.setTextColor(0xFFFFFF);
@@ -112,7 +117,7 @@ public class GuiEssentiaTerminal extends AbstractContainerScreen<ContainerEssent
             int a = amount(over);
             lines.add(Component.translatable("tc.terminal.amount", a, a / ContainerEssentiaTerminal.PHIAL).withStyle(ChatFormatting.DARK_GRAY));
             g.renderComponentTooltip(font, lines, mouseX, mouseY);
-        } else if (overButton(mouseX, mouseY, depositX(), depositY())) {
+        } else if (overButton(mouseX, mouseY, depositX(), depositY(), DEPOSIT)) {
             g.renderTooltip(font, Component.translatable("tc.terminal.deposit.tip"), mouseX, mouseY);
         } else {
             renderTooltip(g, mouseX, mouseY);
@@ -139,40 +144,44 @@ public class GuiEssentiaTerminal extends AbstractContainerScreen<ContainerEssent
         if (selected != null) {
             drawPlusMinus(g, leftPos + 13, topPos + 195, true, mouseX, mouseY);
             drawPlusMinus(g, leftPos + 57, topPos + 195, false, mouseX, mouseY);
-            drawButton(g, leftPos + 116, topPos + 200, "tc.terminal.fill", maxPhials() > 0, mouseX, mouseY);
+            drawButton(g, leftPos + 116, topPos + 200, FILL, maxPhials() > 0, mouseX, mouseY);
         }
-        drawButton(g, depositX(), depositY(), "tc.terminal.deposit", true, mouseX, mouseY);
+        drawButton(g, depositX(), depositY(), DEPOSIT, true, mouseX, mouseY);
         searchField.render(g, mouseX, mouseY, partialTicks);
         if (!searchField.isFocused() && searchField.getValue().isEmpty()) {
-            g.drawString(font, Component.translatable("tc.logistics.search"), leftPos + 146, topPos + 197, 0x222222, false);
+            g.drawString(font, Component.translatable("tc.logistics.search"), searchField.getX() + 4, searchField.getY() + 2, 0x909090, false);
         }
         g.setColor(1.0f, 1.0f, 1.0f, 1.0f);
     }
 
     private int depositX() {
-        return leftPos + 178;
+        return leftPos + 198 - buttonWidth(DEPOSIT) / 2;
     }
 
     private int depositY() {
         return topPos + 180;
     }
 
-    /** GuiImageButton of the logistics screen: centred on its position, label at half size. */
-    private void drawButton(GuiGraphics g, int bx, int by, String key, boolean active, int mx, int my) {
-        boolean over = active && overButton(mx, my, bx, by);
-        float cc = !active ? 0.5f : over ? 1.0f : 0.9f;
-        g.setColor(cc, cc, cc, 1.0f);
-        UtilsFX.blit(g, BASE, bx - 20, by - 6, 37, 82, 40, 13);
-        g.setColor(1.0f, 1.0f, 1.0f, 1.0f);
-        g.pose().pushPose();
-        g.pose().translate(bx, by, 0.0f);
-        g.pose().scale(0.5f, 0.5f, 1.0f);
-        g.drawCenteredString(font, Component.translatable(key), 0, -4, !active ? 0x808080 : over ? 0xFFFFA0 : 0xFFFFFF);
-        g.pose().popPose();
+    /** The button of the logistics screen is 40 wide; longer labels get it made of its two ends. */
+    private int buttonWidth(String key) {
+        return Mth.clamp((font.width(Component.translatable(key)) + 11) / 2 * 2, 40, 80);
     }
 
-    private static boolean overButton(double mx, double my, int bx, int by) {
-        return mx >= bx - 20 && my >= by - 6 && mx < bx + 20 && my < by + 7;
+    /** GuiImageButton of the logistics screen, centred on its position. */
+    private void drawButton(GuiGraphics g, int bx, int by, String key, boolean active, int mx, int my) {
+        boolean over = active && overButton(mx, my, bx, by, key);
+        float cc = !active ? 0.5f : over ? 1.0f : 0.9f;
+        g.setColor(cc, cc, cc, 1.0f);
+        int half = buttonWidth(key) / 2;
+        UtilsFX.blit(g, BASE, bx - half, by - 6, 37, 82, half, 13);
+        UtilsFX.blit(g, BASE, bx, by - 6, 77 - half, 82, half, 13);
+        g.setColor(1.0f, 1.0f, 1.0f, 1.0f);
+        g.drawCenteredString(font, Component.translatable(key), bx, by - 4, !active ? 0x808080 : over ? 0xFFFFA0 : 0xFFFFFF);
+    }
+
+    private boolean overButton(double mx, double my, int bx, int by, String key) {
+        int half = buttonWidth(key) / 2;
+        return mx >= bx - half && my >= by - 6 && mx < bx + half && my < by + 7;
     }
 
     private void drawPlusMinus(GuiGraphics g, int x, int y, boolean minus, int mx, int my) {
@@ -228,7 +237,7 @@ public class GuiEssentiaTerminal extends AbstractContainerScreen<ContainerEssent
                 selected = a;
                 return true;
             }
-            if (overButton(mouseX, mouseY, depositX(), depositY())) {
+            if (overButton(mouseX, mouseY, depositX(), depositY(), DEPOSIT)) {
                 click();
                 send(ContainerEssentiaTerminal.DEPOSIT);
                 return true;
@@ -246,7 +255,7 @@ public class GuiEssentiaTerminal extends AbstractContainerScreen<ContainerEssent
                     countUpdated = true;
                     return true;
                 }
-                if (overButton(mouseX, mouseY, leftPos + 116, topPos + 200) && maxPhials() > 0) {
+                if (overButton(mouseX, mouseY, leftPos + 116, topPos + 200, FILL) && maxPhials() > 0) {
                     click();
                     int n = Screen.hasShiftDown() ? maxPhials() : Math.min(count, maxPhials());
                     send(ContainerEssentiaTerminal.FILL + ContainerEssentiaTerminal.ORDER.indexOf(selected) * 64 + (n - 1));
