@@ -45,7 +45,8 @@ public abstract class GateScreen extends Screen {
 
     private static final ResourceLocation PARTS = VoidExpeditions.id("textures/gui/gate_parts.png");
     private static final ResourceLocation HUD = Thaumcraft.id("textures/gui/hud.png");
-    private static final ResourceLocation SHARD = Thaumcraft.id("textures/items/nugget_void.png");
+    private static final ResourceLocation SHARD = VoidExpeditions.id("textures/item/void_shard.png");
+    protected static final ResourceLocation EXTRA_LIFE = Thaumcraft.id("textures/items/charm_undying.png");
     protected static final ResourceLocation FOCUS = Thaumcraft.id("textures/items/focus_3.png");
 
     /** A piece of gate_parts.png, in the pixels it is drawn with. */
@@ -213,10 +214,7 @@ public abstract class GateScreen extends Screen {
     }
 
     protected void shard(GuiGraphics g, int x, int y, int size) {
-        // Void metal is nearly black, as is everything behind it.
-        g.setColor(1.8f, 1.8f, 1.8f, 1.0f);
         picture(g, SHARD, x, y, size);
-        g.setColor(1.0f, 1.0f, 1.0f, 1.0f);
     }
 
     /** A shard and a number, together centred on {@code cx}. */

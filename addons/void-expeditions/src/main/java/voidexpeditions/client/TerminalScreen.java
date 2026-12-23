@@ -13,7 +13,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.network.PacketDistributor;
 import thaumcraft.Thaumcraft;
-import thaumcraft.api.aspects.Aspect;
 import voidexpeditions.VoidExpeditions;
 import voidexpeditions.network.BuyPayload;
 import voidexpeditions.network.ConfigureTerminalPayload;
@@ -34,7 +33,7 @@ public class TerminalScreen extends GateScreen {
     private static final ResourceLocation RING = VoidExpeditions.id("textures/gui/gate_ring.png");
     private static final ResourceLocation[] DIFFICULTY_ICONS = {
             Thaumcraft.id("textures/research/r_eldritchminor.png"),
-            Thaumcraft.id("textures/research/r_fluxrift.png"),
+            Thaumcraft.id("textures/research/r_outer.png"),
             Thaumcraft.id("textures/research/r_eldritchmajor.png")};
     /** The segments painted on the ring. */
     private static final int SEGMENTS = 16;
@@ -201,7 +200,7 @@ public class TerminalScreen extends GateScreen {
         loadoutRow(g, 86, Shop.Offer.EXTRA_LIFE, Component.translatable("voidexpeditions.shop.extra_life"));
         loadoutRow(g, 112, Shop.Offer.RANDOM_FOCUS, Component.translatable("voidexpeditions.shop.focus.short"));
         loadoutRow(g, 138, Shop.Offer.START_PERK, Component.translatable("voidexpeditions.shop.start_perk.short"));
-        aspect(g, Aspect.LIFE, RIGHT + 19, 98, 16);
+        picture(g, EXTRA_LIFE, RIGHT + 11, 90, 16);
         picture(g, FOCUS, RIGHT + 11, 116, 16);
         aspect(g, gift != null ? gift.aspect() : selectedPerk().aspect(), RIGHT + 19, 150, 16);
         if (gift != null) tooltipOver(RIGHT + 7, 138, 88, 23, name(gift));

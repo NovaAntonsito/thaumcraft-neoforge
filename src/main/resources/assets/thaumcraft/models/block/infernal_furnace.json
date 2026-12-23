@@ -1,6 +1,7 @@
 {
   "ambientocclusion": false,
   "textures": {
+    "particle": "thaumcraft:blocks/infernal_furnace",
     "side": "thaumcraft:blocks/infernal_furnace",
     "core": "minecraft:block/lava_still",
     "fire": "minecraft:block/fire_0"

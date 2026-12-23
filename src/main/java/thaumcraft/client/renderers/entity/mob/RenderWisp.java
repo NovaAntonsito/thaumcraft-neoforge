@@ -7,7 +7,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -15,12 +14,13 @@ import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.resources.ResourceLocation;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.client.lib.UtilsFX;
+import thaumcraft.client.renderers.GlowRenderType;
 import thaumcraft.common.entities.monster.EntityWisp;
 
 /**
  * The wisp has no model: three glowing animated quads facing the camera (UtilsFX.renderFacingQuad), a white core and a
  * faint white halo from particles.png and an aura node from auranodes.png in the color of its aspect.
- * The original blended with (SRC_ALPHA, ONE); RenderType.eyes blends (ONE, ONE), so colors are pre-multiplied by alpha.
+ * Colors are pre-multiplied by the alpha of each quad.
  */
 public class RenderWisp extends EntityRenderer<EntityWisp> {
     public RenderWisp(EntityRendererProvider.Context rm) {
@@ -41,9 +41,9 @@ public class RenderWisp extends EntityRenderer<EntityWisp> {
         pose.pushPose();
         pose.mulPose(entityRenderDispatcher.cameraOrientation());
         Matrix4f m = pose.last().pose();
-        facingQuad(buffer.getBuffer(RenderType.eyes(UtilsFX.PARTICLE_TEXTURE)), m, 64, 512 + entity.tickCount % 16, 0.4f, 0xFFFFFF, 1.0f);
-        facingQuad(buffer.getBuffer(RenderType.eyes(UtilsFX.PARTICLE_TEXTURE)), m, 64, 320 + entity.tickCount % 16, 0.75f, 0xFFFFFF, 0.25f);
-        facingQuad(buffer.getBuffer(RenderType.eyes(UtilsFX.nodeTexture)), m, 32, 800 + entity.tickCount % 16, 0.75f, color, 0.5f);
+        facingQuad(buffer.getBuffer(GlowRenderType.glow(UtilsFX.PARTICLE_TEXTURE)), m, 64, 512 + entity.tickCount % 16, 0.4f, 0xFFFFFF, 1.0f);
+        facingQuad(buffer.getBuffer(GlowRenderType.glow(UtilsFX.PARTICLE_TEXTURE)), m, 64, 320 + entity.tickCount % 16, 0.75f, 0xFFFFFF, 0.25f);
+        facingQuad(buffer.getBuffer(GlowRenderType.glow(UtilsFX.nodeTexture)), m, 32, 800 + entity.tickCount % 16, 0.75f, color, 0.5f);
         pose.popPose();
     }
 

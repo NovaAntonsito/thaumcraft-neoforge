@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "thaumcraft:items/nugget_void"
+    "layer0": "voidexpeditions:item/void_shard"
   }
 }

@@ -2,18 +2,18 @@
   "variants": {
     "snowy=false": [
       {
-        "model": "minecraft:block/grass_block"
+        "model": "thaumcraft:block/grass_ambient"
       },
       {
-        "model": "minecraft:block/grass_block",
+        "model": "thaumcraft:block/grass_ambient",
         "y": 90
       },
       {
-        "model": "minecraft:block/grass_block",
+        "model": "thaumcraft:block/grass_ambient",
         "y": 180
       },
       {
-        "model": "minecraft:block/grass_block",
+        "model": "thaumcraft:block/grass_ambient",
         "y": 270
       }
     ],

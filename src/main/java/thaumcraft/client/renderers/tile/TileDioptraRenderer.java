@@ -9,7 +9,6 @@ import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -17,13 +16,14 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
 import thaumcraft.Thaumcraft;
+import thaumcraft.client.renderers.GlowRenderType;
 import thaumcraft.common.blocks.devices.BlockDioptra;
 import thaumcraft.common.tiles.devices.TileDioptra;
 
 /**
  * Port of TileDioptraRenderer: the 12x12 aura grid floating on top of the dioptra and the four glowing side
- * panels above it. The original blended with (SRC_ALPHA, ONE); RenderType.eyes blends (ONE, ONE), so colors are
- * pre-multiplied by alpha. Quads are emitted with both windings because eyes culls back faces.
+ * panels above it. Colors are pre-multiplied by the alpha of each corner. Quads are emitted with both windings because
+ * the glow culls back faces.
  */
 public class TileDioptraRenderer implements BlockEntityRenderer<TileDioptra> {
     private static final ResourceLocation GRID = Thaumcraft.id("textures/misc/gridblock.png");
@@ -53,7 +53,7 @@ public class TileDioptraRenderer implements BlockEntityRenderer<TileDioptra> {
         pose.pushPose();
         pose.translate(-0.495, 0.501, -0.495);
         pose.scale(0.99f, 1.0f, 0.99f);
-        VertexConsumer vc = buffers.getBuffer(RenderType.eyes(GRID));
+        VertexConsumer vc = buffers.getBuffer(GlowRenderType.glow(GRID));
         Matrix4f m = pose.last().pose();
         float[] top = {A, A, A, A};
         for (int a = 0; a < 12; ++a) {
@@ -90,7 +90,7 @@ public class TileDioptraRenderer implements BlockEntityRenderer<TileDioptra> {
         pose.popPose();
 
         // The four side panels: UtilsFX.renderQuadCentered(sideTexture, 1, rc, gc, bc, 220, ONE, 0.8).
-        VertexConsumer side = buffers.getBuffer(RenderType.eyes(SIDE));
+        VertexConsumer side = buffers.getBuffer(GlowRenderType.glow(SIDE));
         pose.pushPose();
         pose.translate(0.0, 1.0, 0.0);
         pose.mulPose(Axis.ZP.rotationDegrees(270.0f));

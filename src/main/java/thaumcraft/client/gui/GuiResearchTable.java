@@ -291,7 +291,7 @@ public class GuiResearchTable extends AbstractContainerScreen<ContainerResearchT
             } else {
                 g.renderItem(new ItemStack(switch (t) {
                     case NOTE -> ConfigItems.researchNote.get();
-                    case EXCHANGE -> ConfigItems.cartographicNote.get();
+                    case EXCHANGE -> Items.EMERALD;
                     default -> Items.CHEST;
                 }), ix, ty + 2);
             }

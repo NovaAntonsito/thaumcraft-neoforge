@@ -1,6 +1,7 @@
 {
   "ambientocclusion": false,
   "textures": {
+    "particle": "#side",
     "side": "thaumcraft:items/grapple_gun"
   },
   "display": {

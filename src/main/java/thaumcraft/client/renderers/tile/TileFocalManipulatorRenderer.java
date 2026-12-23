@@ -23,6 +23,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.client.lib.UtilsFX;
+import thaumcraft.client.renderers.GlowRenderType;
 import thaumcraft.common.config.ConfigItems;
 import thaumcraft.common.tiles.crafting.TileFocalManipulator;
 
@@ -109,7 +110,7 @@ public class TileFocalManipulatorRenderer implements BlockEntityRenderer<TileFoc
         int cr = (int) (r * 0.66f * 255);
         int cg = (int) (g * 0.66f * 255);
         int cb = (int) (b * 0.66f * 255);
-        VertexConsumer vc = buffers.getBuffer(RenderType.eyes(UtilsFX.PARTICLE_TEXTURE));
+        VertexConsumer vc = buffers.getBuffer(GlowRenderType.glow(UtilsFX.PARTICLE_TEXTURE));
         PoseStack.Pose p = pose.last();
         vc.addVertex(p, -s, -s, 0).setColor(cr, cg, cb, 255).setUv(u2, v2).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(p, 0, 0, 1);
         vc.addVertex(p, s, -s, 0).setColor(cr, cg, cb, 255).setUv(u1, v2).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(p, 0, 0, 1);

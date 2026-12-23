@@ -5,7 +5,6 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import thaumcraft.api.aspects.Aspect;
 import voidexpeditions.VoidExpeditions;
 import voidexpeditions.shop.Shop;
 
@@ -44,7 +43,7 @@ public class ShopScreen extends GateScreen {
 
     private void icon(GuiGraphics g, Shop.Offer offer, int cx, int cy, int size) {
         switch (offer) {
-            case EXTRA_LIFE -> aspect(g, Aspect.LIFE, cx, cy, size);
+            case EXTRA_LIFE -> picture(g, EXTRA_LIFE, cx - size / 2, cy - size / 2, size);
             case START_PERK -> aspect(g, terminal.selectedPerk().aspect(), cx, cy, size);
             case RANDOM_FOCUS -> picture(g, FOCUS, cx - size / 2, cy - size / 2, size);
         }

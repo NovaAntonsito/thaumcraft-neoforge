@@ -113,7 +113,10 @@ final class RiftTearRenderer {
     private static void hull(VertexConsumer vc, Matrix4f m, Outline o, float grow, int r, int g, int b, int a) {
         float[][] prev = null;
         for (int i = 0; i <= N; ++i) {
-            float l = o.left[i] + grow, rt = o.right[i] + grow, d = (o.left[i] + o.right[i]) * 0.5f * (float) RiftTear.DEPTH + grow;
+            // The ends close in a point, however much it is grown.
+            boolean tip = i == 0 || i == N;
+            float l = tip ? 0.0f : o.left[i] + grow, rt = tip ? 0.0f : o.right[i] + grow;
+            float d = tip ? 0.0f : (o.left[i] + o.right[i]) * 0.5f * (float) RiftTear.DEPTH + grow;
             float end = i == 0 ? -grow * 2.0f : i == N ? grow * 2.0f : 0.0f;
             float x = o.x[i] + o.tx[i] * end, y = o.y[i] + o.ty[i] * end;
             float[][] ring = {{x - o.ty[i] * l, y + o.tx[i] * l, 0.0f}, {x, y, d}, {x + o.ty[i] * rt, y - o.tx[i] * rt, 0.0f}, {x, y, -d}};
