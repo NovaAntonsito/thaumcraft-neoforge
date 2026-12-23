@@ -207,6 +207,167 @@ def spider_beat():
                (grains(0.1, [(0, 560), (0.1, 320)], 260), 0.01, 0.4))
 
 
+# ---- The rib cage husk: 30 ticks breathing in, 36 breathing out ----
+
+
+DRY = [(520, 200, 1), (1050, 280, 0.8), (2700, 500, 0.5)]
+
+
+def husk_idle():
+    d = rng_u(1.0, 1.4)
+    p = rng_u(70, 85)
+    return mix(d + 0.2, (growl(d, [(0, p), (d * 0.4, p * 1.15), (d, p * 0.8)], DRY, rough=0.75, breath=1.6, drive=1.4), 0, 0.7),
+               (hiss(d, 700, 3200, [(0, 0), (d * 0.4, 0.7), (d, 0)]), 0, 0.4), (joints(0.25, 3), rng_u(0.2, 0.6), 0.35))
+
+
+def husk_hurt():
+    p = rng_u(125, 145)
+    return mix(0.6, (growl(0.42, [(0, p), (0.07, p * 1.4), (0.42, p * 0.7)], DRY, rough=0.7, breath=1.2, env=[(0, 0), (0.02, 1), (0.42, 0)]), 0, 0.8),
+               (ribs(4, 0.006), 0.01, 0.6), (crackle(N(0.2), 200, 1200, 6000, curve(N(0.2), [(0, 1), (0.2, 0)])), 0, 0.3))
+
+
+def husk_death():
+    return mix(1.9, (growl(1.3, [(0, 140), (0.2, 150), (1.3, 48)], DRY, rough=0.8, breath=1.6, env=[(0, 0), (0.04, 1), (0.6, 0.7), (1.3, 0)]), 0, 0.8),
+               (joints(0.7, 9), 0.4, 0.8), (slap(70, 0.07), 1.1, 0.9), (sand(0.6, [(0, 1), (0.6, 0)]), 1.1, 0.5))
+
+
+def sand(d, env):
+    """Grains running: a high dry hiss made of separate ticks."""
+    n = N(d)
+    e = curve(n, env)
+    y = crackle(n, 900, 1800, 9000, e) * 0.6 + noise(n, 1500, 8000, -3) * e * 0.25 * (0.5 + 0.5 * np.abs(noise(n, 18, 60)))
+    return norm(y)
+
+
+def husk_warn():
+    d = 1.5
+    n = N(d)
+    up = [(0, 0.1), (0.4, 0.4), (1.35, 1), (d, 0)]
+    # Air drawn in through a narrow dry throat: the pitch of the wind rises as the chest fills.
+    f = gcurve(n, [(0, 380), (1.35, 1500), (d, 1650)])
+    air = (nb(f, 260, n) + 0.6 * nb(f * 2.1, 500, n)) * curve(n, up)
+    rasp = growl(d, [(0, 60), (d, 118)], DRY, rough=0.85, breath=1.6, env=up)
+    return mix(d + 0.2, (norm(air), 0, 0.8), (rasp, 0, 0.5), (joints(1.25, 12), 0.1, 0.75), (sand(d, up), 0, 0.3))
+
+
+def husk_breath():
+    d = 1.9
+    n = N(d)
+    env = [(0, 0), (0.03, 1), (1.5, 0.75), (d, 0)]
+    wind = noise(n, 90, 2400, -3) * curve(n, env) * (0.65 + 0.35 * np.abs(noise(n, 5, 16)))
+    roar = growl(d, [(0, 120), (0.3, 105), (d, 62)], DRY, rough=0.8, breath=2, drive=2.4, env=env)
+    return mix(d + 0.2, (tear(0.25, 420), 0, 0.6), (ribs(6, 0.008), 0, 0.8), (norm(wind), 0, 0.8), (roar, 0, 0.6), (sand(d, env), 0, 0.6))
+
+
+# ---- The spider-headed skeleton: 28 ticks of chatter, 8 in the air, a bite every 8 ----
+
+
+def teeth(f=1.0):
+    """Two rows of teeth meeting."""
+    return mix(0.09, (tok([1250 * f, 2150 * f, 3400 * f], 0.007, 0.9), 0, 1), (tok([980 * f, 1800 * f, 2900 * f], 0.006, 0.8), 0.008, 0.6))
+
+
+def bones(d, m, f=1.0):
+    return mix(d + 0.15, *((tok([q * f, q * f * 2.3, q * f * 3.9], 0.014, 0.6), rng_u(0, d), rng_u(0.4, 1)) for q in g.rng.uniform(380, 760, m)))
+
+
+def skeleton_idle():
+    d = rng_u(0.7, 1.0)
+    return mix(d + 0.25, (bones(d, 9), 0, 0.8), *((teeth(rng_u(0.9, 1.1)), 0.1 + i * rng_u(0.08, 0.11), 0.45) for i in range(4)), (squelch(0.2, 480), d * 0.6, 0.12))
+
+
+def skeleton_hurt():
+    return mix(0.5, (bones(0.14, 8, 1.2), 0, 1), (tear(0.14, 700), 0, 0.25), (squeal(0.2, rng_u(420, 500)), 0.01, 0.25))
+
+
+def skeleton_death():
+    return mix(1.7, (squeal(0.6, 520), 0, 0.35), (bones(0.9, 26, 0.9), 0.3, 1), (slap(110, 0.05), 0.75, 0.6), (bones(0.3, 6, 0.7), 1.1, 0.6),
+               (tear(0.3, 380), 0.05, 0.4))
+
+
+def skeleton_warn():
+    d = 1.4
+    parts = []
+    t, gap = 0.15, 0.17
+    while t < d - 0.04:
+        parts.append((teeth(0.9 + 0.25 * t / d), t, 0.4 + 0.6 * t / d))
+        t += gap
+        gap = max(0.038, gap * 0.87)
+    return mix(d + 0.15, (tear(0.35, 420), 0, 0.55), (suck(0.2, 220, 700), 0.05, 0.4), *parts,
+               (squeal(1.1, 300) * curve(N(1.1), [(0, 0), (0.5, 0.2), (1.1, 1)]), d - 1.1, 0.25))
+
+
+def skeleton_leap():
+    n = N(0.45)
+    whoosh = nb(gcurve(n, [(0, 500), (0.18, 1500), (0.45, 700)]), 600, n) * curve(n, [(0, 0), (0.1, 1), (0.45, 0)])
+    return mix(0.6, (slap(150, 0.03, 0.8), 0, 0.6), (norm(whoosh), 0, 0.5), (squeal(0.4, 640), 0, 0.6), (tear(0.3, 520), 0, 0.4))
+
+
+def skeleton_bite():
+    return mix(0.35, (teeth(0.8), 0, 1), (slap(150, 0.035), 0.004, 0.7), (grains(0.16, [(0, 800), (0.16, 420)], 420), 0.01, 0.55), (suck(0.1, 300, 800), 0.16, 0.3))
+
+
+def skeleton_return():
+    n = N(0.45)
+    # A wet string let go: its pitch jumps up as it shortens.
+    snap = osc(gcurve(n, [(0, 95), (0.4, 330), (0.45, 340)]), n) * curve(n, [(0, 0), (0.01, 1), (0.4, 0.4), (0.45, 0)])
+    return mix(0.8, (suck(0.35, 200, 900), 0, 0.7), (lp(sat(snap, 2), 1800), 0, 0.35), (bones(0.08, 5), 0.47, 0.9), (squelch(0.2, 420), 0.46, 0.5))
+
+
+# ---- The endermite cluster: 26 ticks swelling; the larvae bite on their own ----
+
+
+def bubble(p):
+    n = N(0.09)
+    return osc(gcurve(n, [(0, p), (0.09, p * 2.4)]), n) * curve(n, [(0, 0), (0.01, 1), (0.09, 0)])
+
+
+def bubbles(d, rate, env, lo=170, hi=620):
+    y = np.zeros(N(d + 0.15))
+    e = curve(N(d), env)
+    t = 0.0
+    while t < d - 0.01:
+        put(y, bubble(rng_u(lo, hi)), t, e[int(t * g.SR)] * rng_u(0.4, 1))
+        t += rng_u(0.4, 1.6) / (rate * (0.4 + e[int(t * g.SR)] if t < d else 1))
+    return y
+
+
+def endermite_idle():
+    d = rng_u(0.5, 0.8)
+    return mix(d + 0.2, (chitter(d, 2100, 30), 0, 0.6), (bubbles(d, 10, [(0, 0.5), (d, 0.5)], 300, 800), 0, 0.35), (squeal(0.18, rng_u(1100, 1300)), rng_u(0.1, 0.4), 0.2))
+
+
+def endermite_hurt():
+    return mix(0.4, (squeal(0.2, rng_u(1050, 1250)), 0, 0.45), (squeal(0.16, rng_u(1500, 1700)), 0.03, 0.25), (squelch(0.12, 900), 0, 0.5))
+
+
+def endermite_death():
+    return mix(1.1, (squeal(0.5, 1100), 0, 0.4), (squeal(0.4, 1500), 0.1, 0.25), (slap(140, 0.05, 1.4), 0.4, 0.8),
+               (grains(0.4, [(0, 800), (0.4, 260)], 300), 0.4, 0.5), (bubbles(0.4, 18, [(0, 1), (0.4, 0.2)]), 0.45, 0.4))
+
+
+def endermite_warn():
+    d = 1.3
+    n = N(d)
+    up = [(0, 0.15), (0.5, 0.4), (1.2, 1), (d, 0.9)]
+    gut = osc(gcurve(n, [(0, 55), (d, 130)]), n) * curve(n, up) * (0.5 + 0.5 * np.abs(noise(n, 9, 26)))
+    return mix(d + 0.15, (bubbles(d, 26, up), 0, 0.9), (sat(gut, 2), 0, 0.4), (squeal(0.9, 700) * curve(N(0.9), [(0, 0), (0.9, 1)]), d - 0.9, 0.3),
+               (chitter(d, 1700, 34, up), 0, 0.4))
+
+
+def endermite_burst():
+    return mix(0.9, (slap(95, 0.07, 1.6, 2.6), 0, 1.1), (tear(0.25, 520), 0, 0.6), (grains(0.4, [(0, 900), (0.4, 300)], 380), 0.02, 0.6),
+               *((squeal(0.22, rng_u(1000, 1700)), 0.04 + i * 0.05, 0.22) for i in range(5)), (chitter(0.5, 2000, 50), 0.15, 0.5))
+
+
+def endermite_bite():
+    return mix(0.25, (teeth(1.35), 0, 0.8), (squelch(0.1, 1000), 0.004, 0.6), (grains(0.08, [(0, 1000), (0.08, 600)], 420), 0.01, 0.4))
+
+
+def endermite_gather():
+    return mix(0.8, (suck(0.4, 180, 800), 0, 0.9), (bubbles(0.45, 22, [(0, 1), (0.45, 0.3)]), 0.05, 0.6), (slap(100, 0.05, 1.3), 0.42, 0.7), (squelch(0.2, 500), 0.42, 0.5))
+
+
 # name: (maker, takes, peak). The idle voices sit lower than the attacks; the warnings are among the loudest.
 SOUNDS = {
     "zombie": {"idle": (zombie_idle, 3, 0.5), "hurt": (zombie_hurt, 2, 0.65), "death": (zombie_death, 1, 0.75), "warn": (zombie_warn, 1, 0.9),
@@ -216,6 +377,12 @@ SOUNDS = {
                    "burst": (silverfish_burst, 1, 0.95)},
     "spider": {"idle": (spider_idle, 3, 0.45), "hurt": (spider_hurt, 2, 0.6), "death": (spider_death, 1, 0.7), "warn": (spider_warn, 1, 0.9),
                "leap": (spider_leap, 1, 0.8), "land": (spider_land, 1, 0.9), "beat": (spider_beat, 3, 0.75)},
+    "husk": {"idle": (husk_idle, 3, 0.45), "hurt": (husk_hurt, 2, 0.6), "death": (husk_death, 1, 0.7), "warn": (husk_warn, 1, 0.9),
+             "breath": (husk_breath, 1, 0.95)},
+    "skeleton": {"idle": (skeleton_idle, 3, 0.45), "hurt": (skeleton_hurt, 2, 0.6), "death": (skeleton_death, 1, 0.7), "warn": (skeleton_warn, 1, 0.9),
+                 "leap": (skeleton_leap, 1, 0.8), "bite": (skeleton_bite, 3, 0.8), "return": (skeleton_return, 1, 0.75)},
+    "endermite": {"idle": (endermite_idle, 3, 0.4), "hurt": (endermite_hurt, 2, 0.5), "death": (endermite_death, 1, 0.65), "warn": (endermite_warn, 1, 0.9),
+                  "burst": (endermite_burst, 1, 0.95), "bite": (endermite_bite, 3, 0.65), "gather": (endermite_gather, 1, 0.7)},
 }
 
 

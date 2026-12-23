@@ -257,6 +257,16 @@ public abstract class EntityTaintedHost extends Monster implements ITaintedMob {
         return victim.hurt(damageSources().mobAttack(this), damage);
     }
 
+    /** A strike from something clinging to the victim: it does not push. */
+    protected boolean strikeClinging(LivingEntity victim, float part) {
+        Vec3 motion = victim.getDeltaMovement();
+        boolean marked = victim.hurtMarked;
+        boolean hit = strike(victim, part);
+        victim.setDeltaMovement(motion);
+        victim.hurtMarked = marked;
+        return hit;
+    }
+
     /** Holds the victim on its feet, or on the floor. It is renewed while the hold lasts and runs out by itself. */
     protected void hold(LivingEntity victim, boolean down) {
         victim.addEffect(new MobEffectInstance(TCMobEffects.TAINT_HOLD, 6, down ? 1 : 0, false, false, true), this);

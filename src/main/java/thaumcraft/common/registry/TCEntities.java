@@ -219,6 +219,19 @@ public final class TCEntities {
     public static final Supplier<EntityType<thaumcraft.common.entities.monster.tainted.host.EntityTaintedSpider>> TAINTED_SPIDER = ENTITY_TYPES.register("tainted_spider",
             () -> EntityType.Builder.<thaumcraft.common.entities.monster.tainted.host.EntityTaintedSpider>of(thaumcraft.common.entities.monster.tainted.host.EntityTaintedSpider::new, MobCategory.MONSTER)
                     .sized(1.4f, 0.9f).eyeHeight(0.65f).clientTrackingRange(8).build("tainted_spider"));
+    public static final Supplier<EntityType<thaumcraft.common.entities.monster.tainted.host.EntityTaintedHusk>> TAINTED_HUSK = ENTITY_TYPES.register("tainted_husk",
+            () -> EntityType.Builder.<thaumcraft.common.entities.monster.tainted.host.EntityTaintedHusk>of(thaumcraft.common.entities.monster.tainted.host.EntityTaintedHusk::new, MobCategory.MONSTER)
+                    .sized(0.6f, 1.95f).eyeHeight(1.74f).passengerAttachments(2.0125f).ridingOffset(-0.7f).clientTrackingRange(8).build("tainted_husk"));
+    public static final Supplier<EntityType<thaumcraft.common.entities.monster.tainted.host.EntityTaintedSkeleton>> TAINTED_SKELETON = ENTITY_TYPES.register("tainted_skeleton",
+            () -> EntityType.Builder.<thaumcraft.common.entities.monster.tainted.host.EntityTaintedSkeleton>of(thaumcraft.common.entities.monster.tainted.host.EntityTaintedSkeleton::new, MobCategory.MONSTER)
+                    .sized(0.6f, 1.99f).eyeHeight(1.74f).ridingOffset(-0.7f).clientTrackingRange(8).build("tainted_skeleton"));
+    public static final Supplier<EntityType<thaumcraft.common.entities.monster.tainted.host.EntityTaintedEndermite>> TAINTED_ENDERMITE = ENTITY_TYPES.register("tainted_endermite",
+            () -> EntityType.Builder.<thaumcraft.common.entities.monster.tainted.host.EntityTaintedEndermite>of(thaumcraft.common.entities.monster.tainted.host.EntityTaintedEndermite::new, MobCategory.MONSTER)
+                    .sized(0.7f, 0.55f).eyeHeight(0.3f).clientTrackingRange(8).build("tainted_endermite"));
+    /** One of the larvae the endermite bursts into. Never saved: it goes back to its body or dies with it. */
+    public static final Supplier<EntityType<thaumcraft.common.entities.monster.tainted.host.EntityTaintedLarva>> TAINTED_LARVA = ENTITY_TYPES.register("tainted_larva",
+            () -> EntityType.Builder.<thaumcraft.common.entities.monster.tainted.host.EntityTaintedLarva>of(thaumcraft.common.entities.monster.tainted.host.EntityTaintedLarva::new, MobCategory.MONSTER)
+                    .sized(0.4f, 0.3f).eyeHeight(0.15f).clientTrackingRange(8).noSave().build("tainted_larva"));
 
     /** Attributes of the living entities above. */
     public static void registerAttributes(net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent event) {
@@ -252,6 +265,10 @@ public final class TCEntities {
         event.put(TAINTED_ZOMBIE.get(), thaumcraft.common.entities.monster.tainted.host.EntityTaintedZombie.createAttributes().build());
         event.put(TAINTED_SILVERFISH.get(), thaumcraft.common.entities.monster.tainted.host.EntityTaintedSilverfish.createAttributes().build());
         event.put(TAINTED_SPIDER.get(), thaumcraft.common.entities.monster.tainted.host.EntityTaintedSpider.createAttributes().build());
+        event.put(TAINTED_HUSK.get(), thaumcraft.common.entities.monster.tainted.host.EntityTaintedHusk.createAttributes().build());
+        event.put(TAINTED_SKELETON.get(), thaumcraft.common.entities.monster.tainted.host.EntityTaintedSkeleton.createAttributes().build());
+        event.put(TAINTED_ENDERMITE.get(), thaumcraft.common.entities.monster.tainted.host.EntityTaintedEndermite.createAttributes().build());
+        event.put(TAINTED_LARVA.get(), thaumcraft.common.entities.monster.tainted.host.EntityTaintedLarva.createAttributes().build());
     }
 
     /** Where the mobs that spawn on their own may appear (getCanSpawnHere of the original). */

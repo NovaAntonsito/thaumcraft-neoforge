@@ -185,6 +185,10 @@ public class ThaumcraftClient {
         event.registerEntityRenderer(TCEntities.TAINTED_ZOMBIE.get(), thaumcraft.client.renderers.entity.mob.RenderTaintedZombie::new);
         event.registerEntityRenderer(TCEntities.TAINTED_SILVERFISH.get(), thaumcraft.client.renderers.entity.mob.RenderTaintedSilverfish::new);
         event.registerEntityRenderer(TCEntities.TAINTED_SPIDER.get(), thaumcraft.client.renderers.entity.mob.RenderTaintedSpider::new);
+        event.registerEntityRenderer(TCEntities.TAINTED_HUSK.get(), thaumcraft.client.renderers.entity.mob.RenderTaintedHusk::new);
+        event.registerEntityRenderer(TCEntities.TAINTED_SKELETON.get(), thaumcraft.client.renderers.entity.mob.RenderTaintedSkeleton::new);
+        event.registerEntityRenderer(TCEntities.TAINTED_ENDERMITE.get(), thaumcraft.client.renderers.entity.mob.RenderTaintedEndermite::new);
+        event.registerEntityRenderer(TCEntities.TAINTED_LARVA.get(), thaumcraft.client.renderers.entity.mob.RenderTaintedLarva::new);
     }
 
     /** The Outer Lands sky and fog (dimension_type effects "thaumcraft:outer_lands"). */
