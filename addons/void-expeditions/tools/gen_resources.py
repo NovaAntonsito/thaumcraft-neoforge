@@ -38,7 +38,7 @@ w(D + 'recipe/void_gate_ring.json', {
             "S": {"item": "thaumcraft:void_seed"}},
     "result": {"id": "voidexpeditions:void_gate_ring", "count": 4}})
 
-for b in ("expedition_terminal", "void_gate_ring"):
+for b in ("expedition_terminal", "void_gate_ring", "cracked_ancient_stone"):
     w(D + 'loot_table/blocks/' + b + '.json', {"type": "minecraft:block", "pools": [{
         "rolls": 1, "entries": [{"type": "minecraft:item", "name": "voidexpeditions:" + b}],
         "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
@@ -53,7 +53,7 @@ w(A + 'blockstates/void_horizon.json', {"variants": {
     "axis=z": {"model": "voidexpeditions:block/void_horizon", "y": 90}}})
 
 w('data/minecraft/tags/block/mineable/pickaxe.json',
-  {"replace": False, "values": ["voidexpeditions:expedition_terminal", "voidexpeditions:void_gate_ring"]})
+  {"replace": False, "values": ["voidexpeditions:cracked_ancient_stone", "voidexpeditions:expedition_terminal", "voidexpeditions:void_gate_ring"]})
 
 w(A + 'research/expeditions.json', {"entries": [{
     "key": "VOIDGATE", "name": "research.VOIDGATE.title", "icons": ["voidexpeditions:void_gate_ring"],
@@ -92,6 +92,21 @@ w(A + 'models/block/void_gate_ring_formed.json', {
         {"name": "chevron", "from": [-0.01, -0.01, -0.01], "to": [16.01, 16.01, 16.01], "shade": False,
          "faces": {d: {"uv": [0, 0, 16, 16], "texture": "#chevron", "cullface": d, "neoforge_data": GLOW} for d in SIDES}},
     ]})
+# Six stones, each with its glowing veins over it; the textures come from gen_cracked_stone.py.
+STONES = range(1, 7)
+w(A + 'blockstates/cracked_ancient_stone.json', {"variants": {"": [
+    {"model": "voidexpeditions:block/cracked_ancient_stone_%d" % n, "y": y} for n in STONES for y in (0, 90, 180, 270)]}})
+for n in STONES:
+    t = "voidexpeditions:block/cracked_ancient_stone_%d" % n
+    w(A + 'models/block/cracked_ancient_stone_%d.json' % n, {
+        "parent": "minecraft:block/block", "render_type": "minecraft:cutout",
+        "textures": {"particle": t, "stone": t, "veins": t + "_veins"},
+        "elements": [
+            {"name": "stone", "from": [0, 0, 0], "to": [16, 16, 16], "faces": cube_faces("#stone", True)},
+            {"name": "veins", "from": [0, 0, 0], "to": [16, 16, 16], "shade": False,
+             "faces": {d: {"uv": [0, 0, 16, 16], "texture": "#veins", "cullface": d, "neoforge_data": GLOW} for d in SIDES}},
+        ]})
+w(A + 'models/item/cracked_ancient_stone.json', {"parent": "voidexpeditions:block/cracked_ancient_stone_1"})
 w(A + 'models/block/void_horizon.json', {
     "parent": "minecraft:block/block", "render_type": "minecraft:translucent",
     "textures": {"particle": "minecraft:block/nether_portal", "veil": "minecraft:block/nether_portal"},
@@ -110,6 +125,7 @@ en = {
     "block.voidexpeditions.expedition_terminal": "Expedition Terminal",
     "block.voidexpeditions.void_gate_ring": "Void Gate Ring",
     "block.voidexpeditions.void_horizon": "Void Horizon",
+    "block.voidexpeditions.cracked_ancient_stone": "Cracked Ancient Stone",
     "voidexpeditions.gate.incomplete": "The ring is not whole: sixteen segments in a circle seven blocks across, empty inside.",
     "voidexpeditions.gate.no_ring": "There is no whole ring before this terminal.",
     "voidexpeditions.gate.no_terminal_slot": "The ring needs its terminal: on the ground, two blocks in front of or behind its lowest segment.",
@@ -151,6 +167,7 @@ es = {
     "block.voidexpeditions.expedition_terminal": "Terminal de expedición",
     "block.voidexpeditions.void_gate_ring": "Segmento de la Puerta del Vacío",
     "block.voidexpeditions.void_horizon": "Horizonte del vacío",
+    "block.voidexpeditions.cracked_ancient_stone": "Piedra antigua agrietada",
     "voidexpeditions.gate.incomplete": "El anillo no está completo: dieciséis segmentos en un círculo de siete bloques, vacío por dentro.",
     "voidexpeditions.gate.no_ring": "No hay un anillo completo frente a esta terminal.",
     "voidexpeditions.gate.no_terminal_slot": "El anillo necesita su terminal: en el suelo, a dos bloques delante o detrás de su segmento más bajo.",

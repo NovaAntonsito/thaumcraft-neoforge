@@ -26,6 +26,7 @@ public class MazeFeature extends Feature<NoneFeatureConfiguration> {
         // Other maze worlds share the maze map; each dimension only builds its own cells.
         IMazeWorld maze = MazeWorlds.get(context.level().getLevel());
         if (maze != null ? !maze.ownsChunk(cx, cz) : MazeWorlds.isClaimed(cx, cz)) return true;
+        if (maze != null && maze.generateChunk(context.level(), context.random(), cx, cz)) return true;
         MazeHandler.generateEldritch(context.level(), context.random(), cx, cz);
         return true;
     }

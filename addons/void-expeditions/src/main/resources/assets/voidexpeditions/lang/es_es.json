@@ -3,6 +3,7 @@
   "block.voidexpeditions.expedition_terminal": "Terminal de expedición",
   "block.voidexpeditions.void_gate_ring": "Segmento de la Puerta del Vacío",
   "block.voidexpeditions.void_horizon": "Horizonte del vacío",
+  "block.voidexpeditions.cracked_ancient_stone": "Piedra antigua agrietada",
   "voidexpeditions.gate.incomplete": "El anillo no está completo: dieciséis segmentos en un círculo de siete bloques, vacío por dentro.",
   "voidexpeditions.gate.no_ring": "No hay un anillo completo frente a esta terminal.",
   "voidexpeditions.gate.no_terminal_slot": "El anillo necesita su terminal: en el suelo, a dos bloques delante o detrás de su segmento más bajo.",
