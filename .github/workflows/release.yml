@@ -1,0 +1,79 @@
+name: Release
+
+# Builds both mods (Thaumcraft and the Void Expeditions addon) with the same version and
+# attaches the two jars to one GitHub release. Two ways to publish:
+#  - push a tag such as v6.1.1 (or create the release with that tag on GitHub)
+#  - run it by hand from the Actions tab; the tag is created for you
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version without the v, e.g. 6.1.1 (empty = mod_version from gradle.properties)'
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve version
+        id: version
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            version="${GITHUB_REF_NAME#v}"
+          else
+            version="${INPUT_VERSION:-$(sed -n 's/^mod_version=//p' gradle.properties | tr -d '\r')}"
+            version="${version#v}"
+          fi
+          if ! [[ "$version" =~ ^[0-9]+(\.[0-9]+)*([.+-][0-9A-Za-z.+-]+)?$ ]]; then
+            echo "::error::Invalid version '$version'"
+            exit 1
+          fi
+          # A manual run must not attach a jar to a tag that points at another commit.
+          if [ "$GITHUB_EVENT_NAME" != push ] && [ -n "$(git ls-remote --tags origin "refs/tags/v$version")" ]; then
+            echo "::error::Tag v$version already exists, pick another version"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - run: chmod +x gradlew
+
+      - name: Build jars
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        # -P overrides mod_version in the root project and in the addon.
+        run: |
+          ./gradlew build "-Pmod_version=$VERSION" --no-configuration-cache
+          mkdir dist
+          cp "build/libs/thaumcraft-$VERSION.jar" \
+             "addons/void-expeditions/build/libs/voidexpeditions-$VERSION.jar" dist/
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          tag="v$VERSION"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" dist/*.jar --clobber
+          else
+            gh release create "$tag" dist/*.jar --target "$GITHUB_SHA" --title "Thaumcraft $VERSION" --generate-notes
+          fi
