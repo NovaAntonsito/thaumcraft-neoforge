@@ -60,8 +60,7 @@ public class EntityTaintedZombie extends EntityTaintedHost {
         victim = null;
         face(target.position());
         mark(PacketFXTelegraph.Shape.LANE, position(), getYRot(), LANE, 1.6f, WARN_TICKS);
-        playGore(0.8f);
-        playSound(SoundEvents.ZOMBIE_VILLAGER_CONVERTED, 0.7f, 0.6f);
+        playSound(SoundsTC.TAINTED_ZOMBIE_WARN.get(), 1.5f, 1.0f);
     }
 
     @Override
@@ -71,7 +70,7 @@ public class EntityTaintedZombie extends EntityTaintedHost {
                 stand();
                 if (ticks >= WARN_TICKS) {
                     setPhase(CHARGE);
-                    playSound(SoundEvents.ZOMBIE_AMBIENT, 1.2f, 0.6f);
+                    playSound(SoundsTC.TAINTED_ZOMBIE_CHARGE.get(), 1.2f, 1.0f);
                 }
             }
             case CHARGE -> {
@@ -121,7 +120,7 @@ public class EntityTaintedZombie extends EntityTaintedHost {
             release(victim);
             victim.knockback(1.0, -dir.x, -dir.z);
             victim.hurtMarked = true;
-            playSound(SoundEvents.PLAYER_BURP, 1.0f, 0.5f);
+            playSound(SoundsTC.TAINTED_ZOMBIE_SPIT.get(), 1.0f, 1.0f);
             setPhase(SPIT);
             return;
         }
@@ -135,7 +134,7 @@ public class EntityTaintedZombie extends EntityTaintedHost {
         }
         if (ticks % CHEW_EVERY == 1) {
             strike(victim, 0.6f);
-            playSound(SoundsTC.GORE.get(), 0.8f, 1.1f + random.nextFloat() * 0.2f);
+            playSound(SoundsTC.TAINTED_ZOMBIE_CHEW.get(), 1.0f, 0.9f + random.nextFloat() * 0.2f);
         }
     }
 
@@ -162,22 +161,17 @@ public class EntityTaintedZombie extends EntityTaintedHost {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.ZOMBIE_AMBIENT;
-    }
-
-    @Override
-    public float getVoicePitch() {
-        return super.getVoicePitch() * 0.75f;
+        return SoundsTC.TAINTED_ZOMBIE_IDLE.get();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.ZOMBIE_HURT;
+        return SoundsTC.TAINTED_ZOMBIE_HURT.get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.ZOMBIE_DEATH;
+        return SoundsTC.TAINTED_ZOMBIE_DEATH.get();
     }
 
     @Override

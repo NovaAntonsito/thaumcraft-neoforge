@@ -15,6 +15,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import thaumcraft.common.lib.SoundsTC;
 import thaumcraft.common.lib.network.fx.PacketFXTelegraph;
 
 /**
@@ -64,8 +65,7 @@ public class EntityTaintedSpider extends EntityTaintedHost {
         victim = null;
         face(spot);
         mark(PacketFXTelegraph.Shape.CIRCLE, spot, 0.0f, RADIUS, RADIUS, WARN_TICKS + LEAP_TICKS);
-        playGore(1.0f);
-        playSound(SoundEvents.SPIDER_AMBIENT, 1.2f, 0.5f);
+        playSound(SoundsTC.TAINTED_SPIDER_WARN.get(), 1.5f, 1.0f);
     }
 
     @Override
@@ -77,7 +77,7 @@ public class EntityTaintedSpider extends EntityTaintedHost {
                     from = position();
                     setPhase(LEAP);
                     leap(0);
-                    playSound(SoundEvents.SPIDER_HURT, 1.0f, 0.6f);
+                    playSound(SoundsTC.TAINTED_SPIDER_LEAP.get(), 1.2f, 1.0f);
                 }
             }
             case LEAP -> {
@@ -113,7 +113,7 @@ public class EntityTaintedSpider extends EntityTaintedHost {
     private void land() {
         stand();
         groundParticles(position(), 25, 0.8, 0.2);
-        playSound(SoundEvents.GENERIC_BIG_FALL, 1.0f, 0.7f);
+        playSound(SoundsTC.TAINTED_SPIDER_LAND.get(), 1.0f, 1.0f);
         for (LivingEntity e : victimsInCircle(spot, RADIUS)) {
             // Held first, so that the blow does not push it out of reach. A shield saves from the beating too.
             boolean chosen = victim == null || e == getTarget();
@@ -162,7 +162,7 @@ public class EntityTaintedSpider extends EntityTaintedHost {
         }
         if (ticks > 0 && ticks % BEAT_EVERY == 0) {
             strike(victim, 0.6f);
-            playSound(SoundEvents.PLAYER_ATTACK_STRONG, 1.0f, 0.7f + random.nextFloat() * 0.2f);
+            playSound(SoundsTC.TAINTED_SPIDER_BEAT.get(), 1.0f, 0.9f + random.nextFloat() * 0.2f);
         }
     }
 
@@ -208,22 +208,17 @@ public class EntityTaintedSpider extends EntityTaintedHost {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.SPIDER_AMBIENT;
-    }
-
-    @Override
-    public float getVoicePitch() {
-        return super.getVoicePitch() * 0.75f;
+        return SoundsTC.TAINTED_SPIDER_IDLE.get();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.SPIDER_HURT;
+        return SoundsTC.TAINTED_SPIDER_HURT.get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.SPIDER_DEATH;
+        return SoundsTC.TAINTED_SPIDER_DEATH.get();
     }
 
     @Override

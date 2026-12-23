@@ -9,8 +9,6 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
@@ -311,13 +309,16 @@ public abstract class EntityTaintedHost extends Monster implements ITaintedMob {
         }
     }
 
-    /** The wet crack of the wound, at the start of each warning. */
-    protected void playGore(float pitch) {
-        playSound(thaumcraft.common.lib.SoundsTC.GORE.get(), 1.0f, pitch);
+    /** No idle voice over an attack: it would cover the warning. */
+    @Override
+    public void playAmbientSound() {
+        if (getPhase() == IDLE) {
+            super.playAmbientSound();
+        }
     }
 
-    @Override
-    protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.ZOMBIE_HURT;
+    /** The wet crack of the body opening, when the taint takes it over. */
+    protected void playGore(float pitch) {
+        playSound(thaumcraft.common.lib.SoundsTC.GORE.get(), 1.0f, pitch);
     }
 }

@@ -14,6 +14,7 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import thaumcraft.common.lib.SoundsTC;
 import thaumcraft.common.lib.network.fx.PacketFXTelegraph;
 
 /**
@@ -72,7 +73,7 @@ public class EntityTaintedSilverfish extends EntityTaintedHost {
     protected void startSpecial(LivingEntity target) {
         setPhase(DIG);
         face(target.position());
-        playSound(SoundEvents.ROOTED_DIRT_BREAK, 1.0f, 0.7f);
+        playSound(SoundsTC.TAINTED_SILVERFISH_DIG.get(), 1.0f, 1.0f);
     }
 
     @Override
@@ -104,7 +105,7 @@ public class EntityTaintedSilverfish extends EntityTaintedHost {
                     spot = target.position();
                     setPhase(WARN);
                     mark(PacketFXTelegraph.Shape.CIRCLE, spot, 0.0f, RADIUS, RADIUS, WARN_TICKS);
-                    playSound(SoundEvents.ROOTED_DIRT_BREAK, 1.2f, 0.5f);
+                    playSound(SoundsTC.TAINTED_SILVERFISH_WARN.get(), 1.5f, 1.0f);
                 } else if (ticks % 4 == 1) {
                     getNavigation().moveTo(target, 1.6);
                 }
@@ -122,6 +123,7 @@ public class EntityTaintedSilverfish extends EntityTaintedHost {
                 if (ticks >= BURST_TICKS && onGround()) {
                     if (canDig()) {
                         setPhase(DIG_AWAY);
+                        playSound(SoundsTC.TAINTED_SILVERFISH_DIG.get(), 1.0f, 1.0f);
                     } else {
                         setPhase(IDLE);
                     }
@@ -145,8 +147,7 @@ public class EntityTaintedSilverfish extends EntityTaintedHost {
     private void burst() {
         setPhase(BURST);
         groundParticles(spot, 50, 0.5, 0.4);
-        playSound(SoundEvents.GENERIC_EXPLODE.value(), 0.5f, 1.6f);
-        playGore(1.2f);
+        playSound(SoundsTC.TAINTED_SILVERFISH_BURST.get(), 1.2f, 1.0f);
         for (LivingEntity victim : victimsInCircle(spot, RADIUS)) {
             if (strike(victim, 2.0f)) {
                 Vec3 out = victim.position().subtract(spot);
@@ -163,13 +164,14 @@ public class EntityTaintedSilverfish extends EntityTaintedHost {
         getNavigation().stop();
         setPhase(EMERGE);
         groundParticles(position(), 14, 0.3, 0.2);
-        playSound(SoundEvents.ROOTED_DIRT_BREAK, 1.0f, 0.9f);
+        playSound(SoundsTC.TAINTED_SILVERFISH_DIG.get(), 1.0f, 1.2f);
     }
 
     private void rumble(int ticks) {
         groundParticles(position(), 2, 0.25, 0.05);
-        if (ticks % 5 == 0) {
-            playSound(SoundEvents.ROOTED_DIRT_STEP, 1.0f, 0.6f);
+        // The warning has a sound of its own, which already rumbles.
+        if (getPhase() != WARN && ticks % 10 == 1) {
+            playSound(SoundsTC.TAINTED_SILVERFISH_TUNNEL.get(), 1.0f, 0.9f + random.nextFloat() * 0.2f);
         }
     }
 
@@ -208,22 +210,17 @@ public class EntityTaintedSilverfish extends EntityTaintedHost {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return isUnderground() ? null : SoundEvents.SILVERFISH_AMBIENT;
-    }
-
-    @Override
-    public float getVoicePitch() {
-        return super.getVoicePitch() * 0.7f;
+        return SoundsTC.TAINTED_SILVERFISH_IDLE.get();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.SILVERFISH_HURT;
+        return SoundsTC.TAINTED_SILVERFISH_HURT.get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.SILVERFISH_DEATH;
+        return SoundsTC.TAINTED_SILVERFISH_DEATH.get();
     }
 
     @Override
