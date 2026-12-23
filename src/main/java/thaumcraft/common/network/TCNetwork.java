@@ -88,6 +88,8 @@ public final class TCNetwork {
                         PacketPlaceArcaneRecipeToServer::handle)
                 .playToServer(PacketSelectThaumotoriumRecipeToServer.TYPE, PacketSelectThaumotoriumRecipeToServer.STREAM_CODEC,
                         PacketSelectThaumotoriumRecipeToServer::handle)
+                .playToServer(thaumcraft.common.lib.network.misc.PacketInfusionGuideToServer.TYPE, thaumcraft.common.lib.network.misc.PacketInfusionGuideToServer.STREAM_CODEC,
+                        thaumcraft.common.lib.network.misc.PacketInfusionGuideToServer::handle)
                 .playToClient(thaumcraft.common.lib.network.fx.PacketFXFocusEffect.TYPE, thaumcraft.common.lib.network.fx.PacketFXFocusEffect.STREAM_CODEC,
                         thaumcraft.common.lib.network.fx.PacketFXFocusEffect::handle)
                 .playToClient(thaumcraft.common.lib.network.fx.PacketFXFocusPartImpact.TYPE, thaumcraft.common.lib.network.fx.PacketFXFocusPartImpact.STREAM_CODEC,

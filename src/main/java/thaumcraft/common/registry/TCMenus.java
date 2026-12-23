@@ -64,6 +64,10 @@ public final class TCMenus {
     public static final Supplier<MenuType<thaumcraft.common.container.ContainerLogistics>> LOGISTICS = MENUS.register("logistics",
             () -> IMenuTypeExtension.create(thaumcraft.common.container.ContainerLogistics::fromNetwork));
 
+    /** Not in Thaumcraft: the infusion guide's book. */
+    public static final Supplier<MenuType<thaumcraft.common.container.ContainerInfusionGuide>> INFUSION_GUIDE = MENUS.register("infusion_guide",
+            () -> IMenuTypeExtension.create(thaumcraft.common.container.ContainerInfusionGuide::new));
+
     private TCMenus() {
     }
 

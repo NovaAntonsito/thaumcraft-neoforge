@@ -16,6 +16,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.neoforged.neoforge.network.PacketDistributor;
 import thaumcraft.api.aspects.Aspect;
+import thaumcraft.api.aspects.AspectList;
 import thaumcraft.api.aspects.IAspectSource;
 import thaumcraft.common.lib.network.fx.PacketFXEssentiaSource;
 import thaumcraft.common.tiles.devices.TileMirrorEssentia;
@@ -192,7 +193,16 @@ public final class EssentiaHandler {
             }
             sourcesDelay.remove(tileLoc);
         }
-        BlockPos origin = tileLoc.pos();
+        List<BlockPos> sourceList = findSources(world, tileLoc.pos(), direction, range);
+        if (!sourceList.isEmpty()) {
+            sources.put(tileLoc, sourceList);
+        } else {
+            sourcesDelay.put(tileLoc, System.currentTimeMillis() + DELAY);
+        }
+    }
+
+    /** The essentia sources in range of a position, nearest first. */
+    private static List<BlockPos> findSources(Level world, BlockPos origin, @Nullable Direction direction, int range) {
         BlockEntity sourceTile = world.getBlockEntity(origin);
         List<BlockPos> sourceList = new ArrayList<>();
         int start = 0;
@@ -226,12 +236,36 @@ public final class EssentiaHandler {
                 }
             }
         }
-        if (!sourceList.isEmpty()) {
-            sourceList.sort((a, b) -> Double.compare(a.distSqr(origin), b.distSqr(origin)));
-            sources.put(tileLoc, sourceList);
-        } else {
-            sourcesDelay.put(tileLoc, System.currentTimeMillis() + DELAY);
+        sourceList.sort((a, b) -> Double.compare(a.distSqr(origin), b.distSqr(origin)));
+        return sourceList;
+    }
+
+    /**
+     * The total of each aspect a tile could draw from the sources in range, always searched again. When "nearest" is
+     * given, it gets the closest source holding each aspect.
+     */
+    public static AspectList countEssentia(BlockEntity tile, @Nullable Direction direction, int range, boolean ignoreMirror,
+                                           @Nullable Map<Aspect, BlockPos> nearest) {
+        AspectList total = new AspectList();
+        Level world = tile.getLevel();
+        if (world == null) return total;
+        for (BlockPos source : findSources(world, tile.getBlockPos(), direction, range)) {
+            if (!(world.getBlockEntity(source) instanceof IAspectSource as) || as.isBlocked()) continue;
+            AspectList held;
+            if (as instanceof TileMirrorEssentia mirror) {
+                if (ignoreMirror) continue;
+                held = mirror.getLinkedEssentia();
+            } else {
+                held = as.getAspects();
+            }
+            if (held == null) continue;
+            for (Aspect a : held.getAspects()) {
+                if (a == null || held.getAmount(a) <= 0) continue;
+                total.add(a, held.getAmount(a));
+                if (nearest != null) nearest.putIfAbsent(a, source);
+            }
         }
+        return total;
     }
 
     /** An essentia mirror never counts its own twin as a source. */
