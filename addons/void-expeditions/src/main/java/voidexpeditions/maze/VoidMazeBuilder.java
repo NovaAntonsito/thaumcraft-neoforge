@@ -38,7 +38,8 @@ import voidexpeditions.registry.VEBlocks;
 /**
  * Builds the labyrinths of the expeditions, a chunk at a time: vaulted passages nine blocks wide, eight-sided rooms and
  * a domed arena, all torn open by breaches where the void shows. The more ruined the labyrinth, the more breaches and
- * the larger.
+ * the larger. In the {@link VoidStyle#LIVING living} ones the walls swell, most of the stone is flesh held up by ribs,
+ * and an eye watches the arena.
  * <p>
  * Every block is worked out from its position alone: {@link #inside} says how far it is from the space inside the
  * labyrinth and {@link #breach} from the nearest breach, so chunks fit together whatever order they are made in.
@@ -72,6 +73,13 @@ final class VoidMazeBuilder {
     private static final byte RUBBLE = 10;
     /** Empty space beyond the labyrinth, which is not to be decorated. */
     private static final byte OUTSIDE = 11;
+    private static final byte FLESH = 12;
+    private static final byte BONE = 13;
+    private static final byte NODULE = 14;
+
+    /** The eye in the arena's vault: how high its middle is over the floor, and its size. */
+    private static final double EYE_HEIGHT = 17.0;
+    private static final double EYE = 4.7;
 
     /** A hole torn by the void: a rough ball that eats walls, vault and the edges of the floor. */
     private record Breach(double x, double y, double z, float radius, long seed) {
@@ -82,15 +90,17 @@ final class VoidMazeBuilder {
     private final int cx;
     private final int cz;
     private final float ruin;
+    private final boolean living;
     private final long seed;
     private final BlockPos.MutableBlockPos mpos = new BlockPos.MutableBlockPos();
 
-    VoidMazeBuilder(WorldGenLevel level, RandomSource random, int cx, int cz, float ruin) {
+    VoidMazeBuilder(WorldGenLevel level, RandomSource random, int cx, int cz, float ruin, VoidStyle style) {
         this.level = level;
         this.random = random;
         this.cx = cx;
         this.cz = cz;
         this.ruin = ruin;
+        this.living = style == VoidStyle.LIVING;
         this.seed = level.getSeed() ^ (cx * 341873128712L + cz * 132897987541L);
     }
 
@@ -143,6 +153,8 @@ final class VoidMazeBuilder {
                 if (near[a][b] != null) addBreaches(near[a][b], breaches);
             }
         }
+        // Flesh closes over half of them.
+        if (living) breaches.removeIf(b -> (b.seed & 1) == 0);
         breaches.removeIf(b -> b.x < x0 - 14 || b.x > x0 + 30 || b.z < z0 - 14 || b.z > z0 + 30);
 
         // The chunk and two blocks around it: one for the void behind the walls, and one for that void's neighbours.
@@ -208,6 +220,11 @@ final class VoidMazeBuilder {
      * The floor counts as wall.
      */
     private float inside(Place p, double x, double y, double z) {
+        return Math.max(walls(p, x, y, z), (float) (FLOOR + 1 - y));
+    }
+
+    /** The same without the floor: how far a point is from the walls and vault alone. */
+    private float walls(Place p, double x, double y, double z) {
         if (p == null) return 99.0f;
         double u = x - p.midX - 0.5;
         double w = z - p.midZ - 0.5;
@@ -235,7 +252,22 @@ final class VoidMazeBuilder {
             double side = across(p, d, u, w, along);
             best = Math.min(best, Math.hypot(side, Math.max(0.0, h - 3.5)) - PASSAGE);
         }
-        return (float) Math.max(best, -h);
+        if (living) best += swell(p, x, y, z);
+        return (float) best;
+    }
+
+    /** How much the walls of a living labyrinth bulge in or out. They are still around the arena's door. */
+    private double swell(Place p, double x, double y, double z) {
+        double still = 1.0;
+        if (p.boss()) {
+            for (Direction d : Direction.Plane.HORIZONTAL) {
+                if (!p.open(d)) continue;
+                double away = Math.hypot(x - p.midX - 0.5 - d.getStepX() * DOOR, z - p.midZ - 0.5 - d.getStepZ() * DOOR);
+                still = Mth.clamp((away - 6.0) / 6.0, 0.0, 1.0);
+            }
+        }
+        return still * (1.15 * VoidNoise.smooth(x * 0.17, y * 0.17, z * 0.17, seed + 20)
+                + 0.5 * VoidNoise.smooth(x * 0.5, y * 0.5, z * 0.5, seed + 21));
     }
 
     /** How far to the side of a passage's middle line a point is. Passages sway, but meet straight at each end. */
@@ -349,6 +381,7 @@ final class VoidMazeBuilder {
         if (in < 0.0f) {
             byte door = doorAt(p, bx, by, bz);
             if (door != AIR) return door;
+            if (living) return growth(p, x, y, z, walls(p, x, y, z));
             // Pieces of the ribs that hold up the vault, where the void has not reached them.
             if (in > -1.0f && by > FLOOR + 1 && torn > 0.7f && rib(p, x, z)) return ROCK;
             return AIR;
@@ -362,6 +395,10 @@ final class VoidMazeBuilder {
             return CRACKED;
         }
         if (in >= WALL) return OUTSIDE;
+        if (living) {
+            byte grown = digested(p, x, y, z, in, torn);
+            if (grown != AIR) return grown;
+        }
         // Cracks spread around the breaches, and further the more ruined the labyrinth.
         float veins = Math.abs(VoidNoise.smooth(x * 0.13, y * 0.13, z * 0.13, seed + 7));
         if (torn < 0.9f + 0.8f * ruin && VoidNoise.hash(bx, by, bz, seed + 6) < 0.75f || veins < 0.035f * ruin) return CRACKED;
@@ -373,6 +410,73 @@ final class VoidMazeBuilder {
         if (p.boss()) return by > FLOOR && by < FLOOR + 9 ? ROCK : NO_SPAWN;
         if (p.cell.feature == VoidMazes.PORTAL) return NO_SPAWN;
         return p.cell.feature == VoidMazes.KEY && by > FLOOR && by < FLOOR + 9 ? ROCK : STONE;
+    }
+
+    /** What a living labyrinth grows in its open space: ribs along the walls, mounds, tendrils and the arena's eye. */
+    private byte growth(Place p, double x, double y, double z, float wall) {
+        double h = y - FLOOR - 1;
+        if (p.boss()) {
+            double dx = x - p.arenaX();
+            double dy = h - EYE_HEIGHT;
+            double dz = z - p.arenaZ();
+            double d = Math.sqrt(dx * dx + dy * dy + dz * dz);
+            if (d < EYE) {
+                // It looks down: the pupil, the iris and its rim.
+                double down = -dy / d;
+                return down > 0.95 ? NOTHING : down > 0.76 ? NODULE : down > 0.6 ? BONE : FLESH;
+            }
+            if (tendril(dx, dz, h, 17.0, 0.0, 2.3)) return FLESH;
+        } else if (p.room() && p.cell.feature != VoidMazes.LIBRARY && tendril(x - p.midX - 0.5, z - p.midZ - 0.5, h, 9.0, Math.PI / 4.0, 1.5)) {
+            return FLESH;
+        }
+        if (wall > -1.1f && bone(p, x, z)) return BONE;
+        if (h < 1.0 && wall > -1.8f && !walked(p, x, z) && VoidNoise.smooth(x * 0.3, 0.0, z * 0.3, seed + 22) > 0.0f) return FLESH;
+        return AIR;
+    }
+
+    /** Whether a point is in one of the four tendrils that rise around the middle of a room and lean over it. */
+    private static boolean tendril(double dx, double dz, double h, double reach, double turn, double width) {
+        double thick = width - 0.09 * h;
+        if (thick < 0.5) return false;
+        double r = reach - 0.025 * h * h;
+        for (int i = 0; i < 4; i++) {
+            double a = turn + i * Math.PI / 2.0 + 0.25 * Math.sin(h * 0.35 + i * 2.0);
+            if (Math.hypot(dx - Math.cos(a) * r, dz - Math.sin(a) * r) < thick) return true;
+        }
+        return false;
+    }
+
+    /** Where the ribs of a living labyrinth are: every five blocks along its passages, and out from the middle of its rooms. */
+    private boolean bone(Place p, double x, double z) {
+        double u = x - p.midX - 0.5;
+        double w = z - p.midZ - 0.5;
+        if (p.boss()) return ray(x - p.arenaX(), z - p.arenaZ(), 12);
+        if (p.room() && Math.hypot(u, w) < 13.0) return ray(u, w, 8);
+        for (Direction d : Direction.Plane.HORIZONTAL) {
+            if (!p.open(d)) continue;
+            double along = u * d.getStepX() + w * d.getStepZ();
+            if (along > 5.0 && Math.floorMod(Mth.floor(along), 5) == 3 && Math.abs(across(p, d, u, w, along)) < 7.0) return true;
+        }
+        return false;
+    }
+
+    /** Whether a point is on one of n lines out from the origin, with none along the axes. */
+    private static boolean ray(double dx, double dz, int n) {
+        double step = Math.PI * 2.0 / n;
+        double off = Math.atan2(dz, dx) / step;
+        off = (off - Math.floor(off) - 0.5) * step;
+        return Math.abs(Math.sin(off)) * Math.hypot(dx, dz) < 0.7;
+    }
+
+    /** What the walls of a living labyrinth have turned into, or AIR where the stone is still itself. */
+    private byte digested(Place p, double x, double y, double z, float in, float torn) {
+        if (p == null || p.cell.feature == VoidMazes.NEST || torn < 0.6f) return AIR;
+        boolean floor = y < FLOOR + 1;
+        // Nothing grows where the boss and the portal stand, so that nothing spawns there.
+        if (floor && (p.boss() || p.cell.feature == VoidMazes.PORTAL)) return AIR;
+        if (!floor && in < 1.0f && bone(p, x, z)) return BONE;
+        float whole = VoidNoise.smooth(x * 0.11, y * 0.11, z * 0.11, seed + 23) + 0.35f * VoidNoise.smooth(x * 0.45, y * 0.45, z * 0.45, seed + 24);
+        return whole < 0.2f ? FLESH : whole < 0.3f ? CRACKED : AIR;
     }
 
     /** Arches across the passages, one in each half between two cells. */
@@ -438,6 +542,9 @@ final class VoidMazeBuilder {
             case CRACKED -> cracked();
             case ROCK -> ConfigBlocks.ancientRock.get().defaultBlockState();
             case CRUST -> ConfigBlocks.crustedStone.get().defaultBlockState();
+            case FLESH -> VEBlocks.VOID_FLESH.get().defaultBlockState();
+            case BONE -> VEBlocks.VOID_BONE.get().defaultBlockState();
+            case NODULE -> VEBlocks.VOID_NODULE.get().defaultBlockState();
             case NO_SPAWN -> ConfigBlocks.ancientStoneNospawn.get().defaultBlockState();
             case NOTHING -> (exposed ? ConfigBlocks.eldritchNothingExposed : ConfigBlocks.eldritchNothing).get().defaultBlockState();
             case DOORWAY -> ConfigBlocks.ancientDoorway.get().defaultBlockState();
@@ -456,6 +563,10 @@ final class VoidMazeBuilder {
                     state = (kind < 0.67f ? ConfigBlocks.eldritchStoneGlowing : kind < 0.96f || b != STONE
                             ? ConfigBlocks.eldritchStoneGlyphed : ConfigBlocks.runedStone).get().defaultBlockState();
                 }
+            } else if (b == FLESH) {
+                float vein = Math.abs(VoidNoise.smooth(wx * 0.12, wy * 0.12, wz * 0.12, seed + 25));
+                if (roll < 0.022f) state = VEBlocks.VOID_NODULE.get().defaultBlockState();
+                else if (vein < 0.045f) state = VEBlocks.VEINED_VOID_FLESH.get().defaultBlockState();
             } else if (b == CRUST) {
                 if (roll < 0.035f) {
                     state = ConfigBlocks.eldritchStoneGlowing.get().defaultBlockState();
@@ -466,7 +577,7 @@ final class VoidMazeBuilder {
         }
         set(wx, wy, wz, state);
         // Urns here and there on whole floor.
-        if (wy == FLOOR && blocks[index(x, y + 1, z)] == AIR && (b == STONE || b == CRUST)
+        if (wy == FLOOR && blocks[index(x, y + 1, z)] == AIR && (b == STONE || b == CRUST || b == FLESH)
                 && VoidNoise.hash(wx, wy, wz, seed + 13) < (b == CRUST ? 0.03f : 0.004f)) {
             float rare = VoidNoise.hash(wx, wy, wz, seed + 14);
             set(wx, wy + 1, wz, (rare < 0.025f ? ConfigBlocks.lootUrnRare : rare < 0.1f ? ConfigBlocks.lootUrnUncommon

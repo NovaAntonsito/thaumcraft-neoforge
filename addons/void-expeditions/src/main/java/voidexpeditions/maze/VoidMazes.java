@@ -28,6 +28,8 @@ public final class VoidMazes {
     private static final int PLAN = 500000;
     /** Where a plan keeps how broken its labyrinth is: this far from its middle, past any cell. */
     private static final int RUIN_OFFSET = 18;
+    /** Beside it, its style: the ordinal plus one, or nothing for the labyrinths made when all were {@link VoidStyle#CRACKS}. */
+    private static final int STYLE_OFFSET = 19;
 
     static final int PORTAL = 1;
     static final int BOSS = 2;
@@ -49,6 +51,7 @@ public final class VoidMazes {
         float progress = length <= 1 ? 1.0f : (encounter - 1) / (float) (length - 1);
         int ruin = Math.min(100, 25 + Math.round(55 * progress) + 10 * difficulty.ordinal());
         MazeHandler.putToHashMapRaw(new CellLoc(cx + PLAN, cz + RUIN_OFFSET), (short) ruin);
+        MazeHandler.putToHashMapRaw(new CellLoc(cx + PLAN, cz + STYLE_OFFSET), (short) (VoidStyle.at(progress).ordinal() + 1));
         for (int a = -size; a <= size; a++) {
             for (int b = -size; b <= size; b++) {
                 Cell c = cell(cx + a, cz + b);
@@ -106,7 +109,8 @@ public final class VoidMazes {
         int cz = Math.round(chunkZ / (float) ExpeditionDim.SPACING) * ExpeditionDim.SPACING;
         short ruin = MazeHandler.getFromHashMapRaw(new CellLoc(cx + PLAN, cz + RUIN_OFFSET));
         if (ruin <= 0) return false;
-        new VoidMazeBuilder(level, random, cx, cz, ruin / 100.0f).build(chunkX, chunkZ);
+        int style = MazeHandler.getFromHashMapRaw(new CellLoc(cx + PLAN, cz + STYLE_OFFSET));
+        new VoidMazeBuilder(level, random, cx, cz, ruin / 100.0f, VoidStyle.values()[Math.max(0, style - 1)]).build(chunkX, chunkZ);
         return true;
     }
 }

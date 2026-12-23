@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "voidexpeditions:block/void_bone",
+        "y": 0
+      },
+      {
+        "model": "voidexpeditions:block/void_bone",
+        "y": 90
+      },
+      {
+        "model": "voidexpeditions:block/void_bone",
+        "y": 180
+      },
+      {
+        "model": "voidexpeditions:block/void_bone",
+        "y": 270
+      }
+    ]
+  }
+}

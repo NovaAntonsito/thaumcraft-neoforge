@@ -24,6 +24,10 @@ public final class VEItems {
             new Item.Properties().rarity(Rarity.RARE));
 
     public static final DeferredItem<BlockItem> CRACKED_ANCIENT_STONE = ITEMS.registerSimpleBlockItem(VEBlocks.CRACKED_ANCIENT_STONE);
+    public static final DeferredItem<BlockItem> VOID_FLESH = ITEMS.registerSimpleBlockItem(VEBlocks.VOID_FLESH);
+    public static final DeferredItem<BlockItem> VEINED_VOID_FLESH = ITEMS.registerSimpleBlockItem(VEBlocks.VEINED_VOID_FLESH);
+    public static final DeferredItem<BlockItem> VOID_BONE = ITEMS.registerSimpleBlockItem(VEBlocks.VOID_BONE);
+    public static final DeferredItem<BlockItem> VOID_NODULE = ITEMS.registerSimpleBlockItem(VEBlocks.VOID_NODULE);
 
     private VEItems() {
     }
