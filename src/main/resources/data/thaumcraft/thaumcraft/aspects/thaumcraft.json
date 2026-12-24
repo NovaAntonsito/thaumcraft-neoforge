@@ -230,6 +230,26 @@
     },
     {
       "items": [
+        "thaumcraft:pedestal_ancient",
+        "thaumcraft:pedestal_eldritch"
+      ],
+      "complex": true,
+      "aspects": {
+        "praecantatio": 3,
+        "alienis": 3
+      }
+    },
+    {
+      "items": [
+        "thaumcraft:stone_eldritch_tile"
+      ],
+      "aspects": {
+        "terra": 5,
+        "alienis": 5
+      }
+    },
+    {
+      "items": [
         "thaumcraft:pedestal_arcane"
       ],
       "complex": true,

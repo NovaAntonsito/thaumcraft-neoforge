@@ -31,10 +31,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.BlockHitResult;
 import thaumcraft.api.crafting.IInfusionStabiliserExt;
+import thaumcraft.common.config.ConfigBlocks;
 import thaumcraft.common.tiles.crafting.TilePedestal;
 
 /**
- * Port of BlockPedestal (arcane pedestal). Holds one item for infusion; right click to place or take it.
+ * Port of BlockPedestal (arcane, ancient and eldritch pedestals). Holds one item for infusion; right click to place or take it.
  * CHARGE is the vis inlay charge reaching the pedestal from an infusion stabilizer (BlockInlay).
  */
 public class BlockPedestal extends BaseEntityBlock implements IInfusionStabiliserExt {
@@ -156,10 +157,10 @@ public class BlockPedestal extends BaseEntityBlock implements IInfusionStabilise
         return true;
     }
 
-    /** Only eldritch pedestals stabilise (0.1); arcane ones give 0. */
+    /** Only eldritch pedestals stabilise (0.1); arcane and ancient ones give 0. */
     @Override
     public float getStabilizationAmount(Level world, BlockPos pos) {
-        return 0.0f;
+        return world.getBlockState(pos).is(ConfigBlocks.pedestalEldritch.get()) ? 0.1f : 0.0f;
     }
 
     /** A pair of pedestals is unbalanced when only one of them holds an item. */

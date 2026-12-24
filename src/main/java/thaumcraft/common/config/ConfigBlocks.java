@@ -176,6 +176,18 @@ public final class ConfigBlocks {
     public static final DeferredBlock<Block> pedestalArcane = register("pedestal_arcane", BlockPedestal::new);
     public static final DeferredBlock<Block> pillarArcane = register("pillar_arcane", BlockPillar::new);
     public static final DeferredBlock<Block> infusionMatrix = register("infusion_matrix", BlockInfusionMatrix::new);
+    // The ancient and eldritch infusion altars. The ancient one is built from ancientStone (stage 12c).
+    /** BlockStoneTC with hardness 15 and resistance 1000 (600 in 1.21 units). */
+    public static final DeferredBlock<Block> stoneEldritchTile = register("stone_eldritch_tile",
+            () -> new Block(stoneProps().mapColor(MapColor.COLOR_BLACK).strength(15.0f, 600.0f)));
+    public static final DeferredBlock<Block> slabEldritch = register("slab_eldritch", () -> new SlabBlock(stoneProps().mapColor(MapColor.COLOR_BLACK)));
+    public static final DeferredBlock<Block> pedestalAncient = register("pedestal_ancient", BlockPedestal::new);
+    public static final DeferredBlock<Block> pedestalEldritch = register("pedestal_eldritch", BlockPedestal::new);
+    public static final DeferredBlock<Block> pillarAncient = register("pillar_ancient", BlockPillar::new);
+    public static final DeferredBlock<Block> pillarEldritch = register("pillar_eldritch", BlockPillar::new);
+    /** Under the altar pillars: faster but dearer infusions, or cheaper but slower ones. */
+    public static final DeferredBlock<Block> matrixSpeed = register("matrix_speed", () -> stone());
+    public static final DeferredBlock<Block> matrixCost = register("matrix_cost", () -> stone());
     /** Not in Thaumcraft: a floating book that lists the infusions and puts the ingredients on the pedestals. */
     public static final DeferredBlock<Block> infusionGuide = register("infusion_guide", thaumcraft.common.blocks.crafting.BlockInfusionGuide::new);
     /** One candle and one nitor per dye color, as in the original BlocksTC.candles and BlocksTC.nitor maps. */
