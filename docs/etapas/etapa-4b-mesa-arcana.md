@@ -37,6 +37,5 @@ Las recetas arcanas también generan aspectos: lo de los ingredientes más praec
 
 ## Pendiente (TODO)
 - Investigación: el original pide conocer la investigación de cada receta (`BASEARTIFICE`, etc.). Por ahora todas están abiertas.
-- Cargador de la mesa (`arcane_workbench_charger`): toma vis de los 9 chunks de alrededor.
 - Descuento de vis por túnicas y casters.
 - El resto de las recetas arcanas: llegan con sus ítems (taumómetro, gafas, tubos…).

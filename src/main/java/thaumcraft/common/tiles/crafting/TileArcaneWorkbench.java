@@ -8,11 +8,12 @@ import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import thaumcraft.common.blocks.crafting.BlockArcaneWorkbenchCharger;
 import thaumcraft.common.container.InventoryArcaneWorkbench;
 import thaumcraft.common.registry.TCBlockEntities;
 import thaumcraft.common.world.aura.AuraHandler;
 
-/** Port of TileArcaneWorkbench. Holds the grid and crystals; draws vis from the aura of its chunk. */
+/** Port of TileArcaneWorkbench. Holds the grid and crystals; draws vis from the aura of its chunk, or of the 3x3 chunks around it with a charger on top. */
 public class TileArcaneWorkbench extends BlockEntity {
     public final InventoryArcaneWorkbench inventoryCraft = new InventoryArcaneWorkbench(this);
     public int auraVisServer;
@@ -42,20 +43,22 @@ public class TileArcaneWorkbench extends BlockEntity {
         ContainerHelper.saveAllItems(tag, stacks, registries);
     }
 
-    /**
-     * Vis available to the workbench.
-     * TODO: with a workbench charger on top it reads the 3x3 chunks around it; the charger is not ported yet.
-     */
+    /** Vis available to the workbench. */
     public void getAura() {
         if (level != null && !level.isClientSide) {
-            auraVisServer = (int) AuraHandler.getVis(level, worldPosition);
+            auraVisServer = (int) (BlockArcaneWorkbenchCharger.isCharged(level, worldPosition)
+                    ? BlockArcaneWorkbenchCharger.getVisAround(level, worldPosition)
+                    : AuraHandler.getVis(level, worldPosition));
         }
     }
 
-    /** TODO: the charger variant drains the 3x3 chunks around it in steps. */
     public void spendAura(int vis) {
         if (level != null && !level.isClientSide) {
-            AuraHandler.drainVis(level, worldPosition, vis, false);
+            if (BlockArcaneWorkbenchCharger.isCharged(level, worldPosition)) {
+                BlockArcaneWorkbenchCharger.drainAllVisAround(level, worldPosition, vis);
+            } else {
+                AuraHandler.drainVis(level, worldPosition, vis, false);
+            }
         }
     }
 }

@@ -21,6 +21,7 @@ import thaumcraft.api.aspects.AspectList;
 import thaumcraft.api.capabilities.ThaumcraftCapabilities;
 import thaumcraft.api.casters.FocusModSplit;
 import thaumcraft.api.casters.FocusPackage;
+import thaumcraft.common.blocks.crafting.BlockArcaneWorkbenchCharger;
 import thaumcraft.common.config.ConfigItems;
 import thaumcraft.common.items.casters.ItemFocus;
 import thaumcraft.common.lib.SoundsTC;
@@ -33,7 +34,7 @@ import thaumcraft.common.world.aura.AuraHandler;
 /**
  * The focal manipulator (wand_workbench). The GUI sends the node grid; starting the craft takes the crystals and
  * experience, then the vis is drained from the aura (up to 20 a second) and the package is written on the focus.
- * TODO: the arcane workbench charger on top (draw from the 3x3 chunks around) is not ported yet.
+ * With a workbench charger on top it draws from the 3x3 chunks around.
  */
 public class TileFocalManipulator extends TileThaumcraft implements Container {
     public float vis = 0.0f;
@@ -83,7 +84,9 @@ public class TileFocalManipulator extends TileThaumcraft implements Container {
     }
 
     public float spendAura(float vis) {
-        return AuraHandler.drainVis(level, worldPosition, vis, false);
+        return BlockArcaneWorkbenchCharger.isCharged(level, worldPosition)
+                ? BlockArcaneWorkbenchCharger.drainVisAround(level, worldPosition, vis)
+                : AuraHandler.drainVis(level, worldPosition, vis, false);
     }
 
     public static void tick(Level world, BlockPos pos, BlockState state, TileFocalManipulator tile) {

@@ -55,6 +55,7 @@ import thaumcraft.Thaumcraft;
 import thaumcraft.common.blocks.basic.BlockMetalTC;
 import thaumcraft.common.blocks.basic.BlockTranslucent;
 import thaumcraft.common.blocks.crafting.BlockArcaneWorkbench;
+import thaumcraft.common.blocks.crafting.BlockArcaneWorkbenchCharger;
 import thaumcraft.common.blocks.crafting.BlockCrucible;
 import thaumcraft.common.blocks.essentia.BlockAlembic;
 import thaumcraft.common.blocks.essentia.BlockJar;
@@ -110,6 +111,7 @@ public final class ConfigBlocks {
     public static final DeferredBlock<Block> metalBlockThaumium = register("metal_thaumium", () -> new BlockMetalTC(MapColor.COLOR_PURPLE));
     public static final DeferredBlock<Block> crucible = register("crucible", BlockCrucible::new);
     public static final DeferredBlock<Block> arcaneWorkbench = register("arcane_workbench", BlockArcaneWorkbench::new);
+    public static final DeferredBlock<Block> arcaneWorkbenchCharger = register("arcane_workbench_charger", BlockArcaneWorkbenchCharger::new);
     public static final DeferredBlock<Block> wandWorkbench = register("wand_workbench", thaumcraft.common.blocks.crafting.BlockFocalManipulator::new);
 
     public static final DeferredBlock<Block> metalBlockVoid = register("metal_void", () -> new BlockMetalTC(MapColor.COLOR_BLACK));
