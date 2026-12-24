@@ -3,6 +3,8 @@ package thaumcraft.common.entities.monster.tainted.host;
 import java.util.EnumSet;
 import java.util.List;
 
+import org.joml.Vector3f;
+
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -30,6 +32,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
+import org.jetbrains.annotations.Nullable;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.entities.ITaintedMob;
 import thaumcraft.common.config.ConfigItems;
@@ -52,9 +55,14 @@ public abstract class EntityTaintedHost extends Monster implements ITaintedMob {
     public static final int FLASH = 4;
 
     private static final EntityDataAccessor<Byte> PHASE = SynchedEntityData.defineId(EntityTaintedHost.class, EntityDataSerializers.BYTE);
+    /** Who the attack has caught, or 0. */
+    private static final EntityDataAccessor<Integer> CAUGHT = SynchedEntityData.defineId(EntityTaintedHost.class, EntityDataSerializers.INT);
+    /** Where the attack goes, from the feet of this mob. */
+    private static final EntityDataAccessor<Vector3f> AIM = SynchedEntityData.defineId(EntityTaintedHost.class, EntityDataSerializers.VECTOR3);
 
     private int phaseTicks;
     private int specialCooldown = 40;
+    private float suffered;
     /** Client only: how open the wound is, 0 to 1 or a little more, eased towards {@link #getOpenTarget()}. */
     private float open;
     private float openO;
@@ -89,13 +97,17 @@ public abstract class EntityTaintedHost extends Monster implements ITaintedMob {
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(1, new FloatGoal(this));
-        goalSelector.addGoal(2, new SpecialAttackGoal());
+        goalSelector.addGoal(2, specialAttackGoal());
         goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.0, false));
         goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.8));
         goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 8.0f));
         goalSelector.addGoal(8, new RandomLookAroundGoal(this));
         targetSelector.addGoal(1, new HurtByTargetGoal(this));
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+    }
+
+    protected final Goal specialAttackGoal() {
+        return new SpecialAttackGoal();
     }
 
     /** Runs the special attack over the normal movement and melee. */
@@ -129,6 +141,7 @@ public abstract class EntityTaintedHost extends Monster implements ITaintedMob {
         @Override
         public void start() {
             getNavigation().stop();
+            suffered = 0.0f;
             setPhase(WARN);
             startSpecial(getTarget());
         }
@@ -141,6 +154,7 @@ public abstract class EntityTaintedHost extends Monster implements ITaintedMob {
         @Override
         public void stop() {
             setPhase(IDLE);
+            setCaught(null);
             specialCooldown = getSpecialCooldown();
         }
     }
@@ -151,6 +165,28 @@ public abstract class EntityTaintedHost extends Monster implements ITaintedMob {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(PHASE, (byte) IDLE);
+        builder.define(CAUGHT, 0);
+        builder.define(AIM, new Vector3f());
+    }
+
+    /** Who the attack has caught, on both sides, or null. */
+    @Nullable
+    public LivingEntity getCaught() {
+        int id = entityData.get(CAUGHT);
+        return id != 0 && level().getEntity(id) instanceof LivingEntity victim ? victim : null;
+    }
+
+    protected void setCaught(@Nullable LivingEntity victim) {
+        entityData.set(CAUGHT, victim == null ? 0 : victim.getId());
+    }
+
+    /** Where the attack goes, from the feet of this mob. */
+    public Vec3 getAim() {
+        return new Vec3(entityData.get(AIM));
+    }
+
+    protected void setAim(Vec3 aim) {
+        entityData.set(AIM, aim.toVector3f());
     }
 
     public int getPhase() {
@@ -215,6 +251,47 @@ public abstract class EntityTaintedHost extends Monster implements ITaintedMob {
     }
 
     // ---- Tools for the attacks ----
+
+    /** The damage this mob has taken since the attack began, or since {@link #resetSuffered()}. */
+    protected float getSuffered() {
+        return suffered;
+    }
+
+    protected void resetSuffered() {
+        suffered = 0.0f;
+    }
+
+    @Override
+    public boolean hurt(DamageSource source, float amount) {
+        float before = getHealth();
+        boolean hit = super.hurt(source, amount);
+        if (hit) {
+            suffered += before - getHealth();
+        }
+        return hit;
+    }
+
+    /** Whether a victim is light enough to be carried about. */
+    protected static boolean canCarry(LivingEntity victim) {
+        return victim.getBbWidth() <= 1.4f && victim.getBbHeight() <= 2.5f && !victim.isPassenger();
+    }
+
+    /**
+     * Takes a held victim to a place, in steps no longer than the given one. It does not count as a fall.
+     *
+     * @param drift how much that place moves each tick
+     */
+    protected static void carry(LivingEntity victim, Vec3 to, Vec3 drift, double step) {
+        Vec3 way = to.subtract(victim.position());
+        if (victim instanceof Player) {
+            // Players move on their own side and tell late where they are: correcting all of it at once makes them bounce.
+            way = drift.add(way.subtract(drift).scale(0.35));
+        }
+        double length = way.length();
+        victim.setDeltaMovement(length > step ? way.scale(step / length) : way);
+        victim.hurtMarked = true;
+        victim.fallDistance = 0.0f;
+    }
 
     /** Shows a mark on the floor to everyone near. It goes away by itself, or at once if this mob dies. */
     protected void mark(PacketFXTelegraph.Shape shape, Vec3 pos, float yaw, float length, float width, int ticks) {

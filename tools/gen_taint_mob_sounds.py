@@ -498,6 +498,222 @@ def creeper_warn():
     return mix(d + 0.05, (tear(0.4, 300), 0, 0.7), (joints(0.5, 6), 0.05, 0.6), (slosh(0.4, 420, 4), 0.1, 0.4), (fuse, 0, 0.7), (lp(sat(whine, 2), 2600), 0, 0.35))
 
 
+# ---- The flayed phantom: 28 ticks shrieking in the air, 8 diving, a crush every 9 ----
+
+
+def shriek(d, f, env, rough=0.4):
+    n = N(d)
+    p = gcurve(n, f) * (1 + 0.03 * noise(n, 6, 40))
+    y = osc(p, n) + 0.7 * osc(p * 1.47, n) + 0.8 * nb(p * 2, 700, n)
+    return sat(norm(y * (1 - rough + rough * np.abs(noise(n, 18, 60))) * curve(n, env)), 2.4)
+
+
+def flap(k=1.0):
+    n = N(0.3)
+    return norm(nb(gcurve(n, [(0, 160), (0.12, 420), (0.3, 180)]), 260, n) * curve(n, [(0, 0), (0.1, 1), (0.3, 0)])) * k
+
+
+def phantom_idle():
+    d = rng_u(0.6, 0.9)
+    p = rng_u(520, 640)
+    return mix(d + 0.3, (shriek(d, [(0, p), (d * 0.3, p * 1.3), (d, p * 0.7)], [(0, 0), (d * 0.2, 0.8), (d, 0)], 0.6), 0, 0.5),
+               (growl(d, [(0, 95), (d, 70)], THROAT, rough=0.8), 0.05, 0.5), (bones(0.3, 3, 1.2), 0.2, 0.25))
+
+
+def phantom_hurt():
+    p = rng_u(760, 880)
+    return mix(0.6, (shriek(0.35, [(0, p), (0.05, p * 1.4), (0.35, p * 0.6)], [(0, 0), (0.02, 1), (0.35, 0)]), 0, 0.6), (bones(0.15, 3), 0, 0.5), (squelch(0.15, 560), 0, 0.4))
+
+
+def phantom_death():
+    return mix(1.7, (shriek(1.1, [(0, 900), (0.2, 1050), (1.1, 240)], [(0, 0), (0.03, 1), (0.6, 0.7), (1.1, 0)], 0.6), 0, 0.6), (tear(0.4, 360), 0.3, 0.5),
+               (bones(0.5, 8, 0.9), 0.9, 0.7), (slap(75, 0.07), 0.95, 0.8))
+
+
+def phantom_warn():
+    d = 1.4
+    y = shriek(d, [(0, 420), (0.35, 640), (1.1, 1180), (d, 1300)], [(0, 0), (0.25, 0.35), (1.1, 0.95), (1.33, 1), (d, 0)], 0.45)
+    low = growl(d, [(0, 80), (d, 190)], GAPE, rough=0.6, drive=2.4, env=[(0, 0), (0.3, 0.4), (1.3, 1), (d, 0)])
+    return mix(d + 0.4, (joints(0.4, 6), 0, 0.6), (verb(y, 0.6, 0.3), 0, 0.75), (low, 0, 0.5))
+
+
+def phantom_dive():
+    d = 0.5
+    n = N(d)
+    wind = nb(gcurve(n, [(0, 300), (0.35, 1500), (d, 700)]), 600, n) * curve(n, [(0, 0), (0.33, 1), (d, 0)])
+    return mix(0.7, (norm(wind), 0, 0.9), (shriek(0.4, [(0, 1250), (0.4, 700)], [(0, 0), (0.02, 0.8), (0.4, 0)]), 0, 0.4))
+
+
+def phantom_shut():
+    return mix(0.8, (slap(70, 0.09, 1.3, 2), 0, 1), (ribs(7, 0.006), 0, 1), (bones(0.12, 6, 0.8), 0.02, 0.8), (squelch(0.25, 360), 0.03, 0.5))
+
+
+def phantom_crush():
+    return mix(0.5, (ribs(5, 0.008), 0, 0.9), (slap(95, 0.05), 0, 0.7), (squelch(0.2, 480), 0.02, 0.5), (flap(), 0.1, 0.5))
+
+
+def phantom_drop():
+    return mix(0.8, (bones(0.15, 4, 1.1), 0, 0.7), (suck(0.18, 300, 1100), 0, 0.5), (flap(), 0.05, 0.8), (flap(), 0.32, 0.6))
+
+
+# ---- The living crossbow: 28 ticks drawing the string, then hauls and grinds every 9 ----
+
+
+def pillager_idle():
+    d = rng_u(0.6, 0.9)
+    p = rng_u(105, 122)
+    return mix(d + 0.3, (growl(d, [(0, p), (d * 0.4, p * 1.2), (d, p * 0.8)], NASAL, rough=0.6, breath=0.5), 0, 0.8), (joints(0.3, 3), 0.25, 0.3))
+
+
+def pillager_hurt():
+    p = rng_u(165, 185)
+    return mix(0.6, (growl(0.4, [(0, p), (0.06, p * 1.4), (0.4, p * 0.7)], NASAL, env=[(0, 0), (0.02, 1), (0.4, 0)]), 0, 0.8), (bones(0.12, 3), 0, 0.5))
+
+
+def pillager_death():
+    return mix(1.8, (growl(1.1, [(0, 185), (0.2, 205), (1.1, 60)], NASAL, rough=0.7, env=[(0, 0), (0.04, 1), (0.5, 0.8), (1.1, 0)]), 0, 0.8), (bones(0.6, 9, 0.8), 0.6, 0.6),
+               (slap(72, 0.08), 1.0, 0.9))
+
+
+def sinew(d, a, b):
+    """A string of sinew drawn tighter: small slips that climb, over a creak."""
+    y = np.zeros(N(d + 0.1))
+    t = 0.0
+    while t < d:
+        k = t / d
+        f = a * (b / a) ** k
+        put(y, tok([f, f * 2.02, f * 3.1], 0.012, 0.5, rng_u(0.95, 1.05)), t, 0.35 + 0.65 * k)
+        t += rng_u(0.7, 1.3) * (0.05 - 0.028 * k)
+    return y
+
+
+def pillager_warn():
+    d = 1.4
+    return mix(d + 0.25, (sinew(d, 170, 620), 0, 0.9), (joints(1.2, 9), 0.05, 0.7), (growl(d, [(0, 70), (d, 130)], THROAT, rough=0.8, env=[(0, 0), (1.3, 0.8), (d, 0)]), 0, 0.4))
+
+
+def twang(f, d=0.5):
+    n = N(d)
+    return norm((osc(gcurve(n, [(0, f * 1.3), (0.04, f), (d, f * 0.96)]), n) + 0.5 * osc(np.full(n, f * 2.03), n)) * ad(n, 0.002, 0.11))
+
+
+def pillager_shoot():
+    n = N(0.35)
+    whoosh = nb(gcurve(n, [(0, 1800), (0.35, 600)]), 700, n) * ad(n, 0.01, 0.09)
+    return mix(0.7, (twang(118), 0, 0.9), (slap(120, 0.04), 0, 0.8), (norm(whoosh), 0.02, 0.6), (squelch(0.2, 520), 0.04, 0.4))
+
+
+def pillager_hit():
+    return mix(0.6, (slap(105, 0.05, 1.3), 0, 1), (ribs(3, 0.004), 0, 0.8), (squelch(0.2, 420), 0.01, 0.8))
+
+
+def pillager_grind():
+    return mix(0.5, (teeth(0.75), 0, 0.7), (ribs(5, 0.012), 0.02, 0.8), (slap(90, 0.05), 0, 0.7), (grains(0.25, [(0, 520), (0.25, 260)], 360), 0.04, 0.6))
+
+
+def pillager_return():
+    return mix(0.8, (suck(0.4, 220, 900), 0, 0.7), (sinew(0.4, 480, 200), 0, 0.5), (bones(0.1, 3), 0.42, 0.8), (slap(110, 0.04), 0.45, 0.6))
+
+
+# ---- The free brain: heart beats that run for 28 ticks, 6 lashing, a jerk every 9, the slam 4 after ----
+
+
+def beat(k=1.0):
+    return mix(0.3, (slap(58, 0.06, 1.2), 0, 1), (slap(74, 0.045, 1.2), 0.1, 0.65), (squelch(0.1, 340), 0.01, 0.25 * k))
+
+
+def zap(d, f):
+    n = N(d)
+    buzz = osc(np.full(n, f), n) * (0.5 + 0.5 * np.sign(noise(n, 30, 90)))
+    return sat(norm((hp(sat(buzz, 5), 500) + 0.8 * crackle(n, 240, 1500, 8000, np.ones(n))) * curve(n, [(0, 0), (0.01, 1), (d, 0)])), 2)
+
+
+def brain_idle():
+    d = rng_u(0.7, 1.0)
+    return mix(d + 0.3, (slosh(d, 420, 5), 0, 0.6), (beat(), 0.1, 0.5), (growl(d, [(0, 66), (d, 54)], THROAT, rough=0.9), 0, 0.5), (chitter(0.3, 1100, 18), 0.35, 0.3))
+
+
+def brain_hurt():
+    return mix(0.55, (squeal(0.25, rng_u(520, 620)), 0, 0.5), (squelch(0.2, 480), 0, 0.7), (zap(0.12, 95), 0.02, 0.25))
+
+
+def brain_death():
+    return mix(1.7, (squeal(0.8, 640), 0, 0.5), (growl(1.1, [(0, 110), (1.1, 40)], THROAT, rough=0.8), 0.1, 0.6), (slap(80, 0.1, 1.5), 0.8, 1), (slosh(0.5, 340, 8), 0.8, 0.7),
+               (zap(0.3, 70), 0.3, 0.2))
+
+
+def brain_warn():
+    d = 1.4
+    parts = []
+    t, gap = 0.0, 0.33
+    while t < d - 0.08:
+        k = t / d
+        parts.append((beat(), t, 0.45 + 0.55 * k))
+        t += gap
+        gap = max(0.11, gap * 0.8)
+    n = N(d)
+    hum = osc(gcurve(n, [(0, 160), (d, 520)]), n) * curve(n, [(0, 0), (0.5, 0.2), (1.3, 1), (d, 0)]) * (0.6 + 0.4 * np.abs(noise(n, 20, 60)))
+    return mix(d + 0.3, (tear(0.3, 420), 0, 0.5), *parts, (lp(sat(hum, 2), 2400), 0, 0.3))
+
+
+def brain_lash():
+    n = N(0.35)
+    whip = nb(gcurve(n, [(0, 500), (0.2, 2600), (0.35, 900)]), 800, n) * curve(n, [(0, 0), (0.18, 1), (0.35, 0)])
+    return mix(0.6, (norm(whip), 0, 0.8), (norm(whip), 0.05, 0.5), (zap(0.25, 110), 0.12, 0.5), (squelch(0.2, 520), 0, 0.5))
+
+
+def brain_jerk():
+    return mix(0.45, (zap(0.16, rng_u(85, 120)), 0, 0.55), (joints(0.12, 3), 0, 0.7), (suck(0.15, 300, 800), 0.05, 0.4))
+
+
+def brain_slam():
+    return mix(1.0, (slap(48, 0.14, 1.3, 2), 0, 1.1), (rock(0.12, 120, 0.8), 0, 0.8), (bones(0.15, 5, 0.8), 0.01, 0.7), (grains(0.4, [(0, 500), (0.4, 180)], 300), 0.03, 0.5))
+
+
+# ---- The hatching husk: 28 ticks of shell cracking, a pinch every 9 ----
+
+
+def crab_click(k=1.0):
+    return mix(0.2, (tok([900 * k, 1700 * k, 2900 * k], 0.005, 0.8, rng_u(0.9, 1.1)), 0, 1), (tok([700 * k, 1450 * k], 0.006, 0.8, rng_u(0.9, 1.1)), 0.035, 0.7))
+
+
+def inhabited_idle():
+    d = rng_u(0.7, 1.0)
+    return mix(d + 0.3, (growl(d, [(0, 68), (d, 52)], THROAT, rough=0.85, breath=0.6), 0, 0.6), *((crab_click(), rng_u(0, d), rng_u(0.3, 0.6)) for _ in range(4)))
+
+
+def inhabited_hurt():
+    return mix(0.55, (growl(0.3, [(0, 105), (0.05, 140), (0.3, 75)], THROAT), 0, 0.6), (crab_click(0.8), 0, 0.8), (squelch(0.18, 460), 0, 0.5))
+
+
+def inhabited_death():
+    return mix(1.8, (growl(1.2, [(0, 105), (1.2, 40)], GAPE, rough=0.8), 0, 0.7), (chitter(0.9, 900, 26, [(0, 1), (0.9, 0.1)]), 0.3, 0.6), (rock(0.1, 260, 0.8), 0.9, 0.7),
+               (slap(70, 0.08), 1.0, 0.9))
+
+
+def inhabited_warn():
+    d = 1.4
+    cracks = []
+    for i in range(9):
+        cracks.append((rock(0.05, rng_u(260, 520), 0.8), 1.3 * (1 - (1 - i / 9) ** 1.6), 0.4 + 0.06 * i))
+    return mix(d + 0.25, (tear(0.35, 330), 0, 0.6), *cracks, (chitter(d, 1000, 30, [(0, 0.1), (0.7, 0.4), (d, 1)]), 0, 0.6),
+               (growl(d, [(0, 50), (d, 120)], GAPE, rough=0.8, env=[(0, 0), (0.9, 0.5), (1.3, 1), (d, 0)]), 0, 0.5))
+
+
+def inhabited_throw():
+    n = N(0.4)
+    whoosh = nb(gcurve(n, [(0, 260), (0.2, 900), (0.4, 420)]), 420, n) * curve(n, [(0, 0), (0.1, 1), (0.4, 0)])
+    return mix(0.7, (suck(0.15, 180, 900), 0, 0.7), (slap(88, 0.06), 0.02, 0.9), (norm(whoosh), 0.03, 0.6), (squeal(0.3, 700), 0.04, 0.4), (squelch(0.3, 360), 0.02, 0.6))
+
+
+def inhabited_bite():
+    return mix(0.45, (crab_click(0.7), 0, 1), (rock(0.05, 340, 0.8), 0.03, 0.7), (squelch(0.16, 480), 0.04, 0.6), (slap(110, 0.04), 0.03, 0.6))
+
+
+def inhabited_return():
+    return mix(0.85, (suck(0.4, 260, 1000), 0, 0.7), (slosh(0.35, 320, 5), 0, 0.5), (chitter(0.4, 1000, 28), 0, 0.5), (slap(85, 0.06), 0.46, 0.8), (rock(0.05, 300, 0.7), 0.47, 0.5))
+
+
 # name: (maker, takes, peak). The idle voices sit lower than the attacks; the warnings are among the loudest.
 SOUNDS = {
     "zombie": {"idle": (zombie_idle, 3, 0.5), "hurt": (zombie_hurt, 2, 0.65), "death": (zombie_death, 1, 0.75), "warn": (zombie_warn, 1, 0.9),
@@ -519,6 +735,14 @@ SOUNDS = {
               "warn": (slime_warn, 1, 0.9), "leap": (slime_leap, 1, 0.8), "swallow": (slime_swallow, 1, 0.95), "digest": (slime_digest, 3, 0.75),
               "spit": (slime_spit, 1, 0.9)},
     "creeper": {"hurt": (creeper_hurt, 2, 0.55), "death": (creeper_death, 1, 0.65), "warn": (creeper_warn, 1, 0.95)},
+    "phantom": {"idle": (phantom_idle, 3, 0.45), "hurt": (phantom_hurt, 2, 0.6), "death": (phantom_death, 1, 0.7), "warn": (phantom_warn, 1, 0.9),
+        "dive": (phantom_dive, 1, 0.85), "shut": (phantom_shut, 1, 0.95), "crush": (phantom_crush, 3, 0.75), "drop": (phantom_drop, 1, 0.75)},
+    "pillager": {"idle": (pillager_idle, 3, 0.45), "hurt": (pillager_hurt, 2, 0.6), "death": (pillager_death, 1, 0.7), "warn": (pillager_warn, 1, 0.9),
+        "shoot": (pillager_shoot, 1, 0.95), "hit": (pillager_hit, 1, 0.85), "grind": (pillager_grind, 3, 0.75), "return": (pillager_return, 1, 0.7)},
+    "brainy_zombie": {"idle": (brain_idle, 3, 0.45), "hurt": (brain_hurt, 2, 0.6), "death": (brain_death, 1, 0.7), "warn": (brain_warn, 1, 0.9),
+        "lash": (brain_lash, 1, 0.85), "jerk": (brain_jerk, 3, 0.7), "slam": (brain_slam, 1, 0.95)},
+    "inhabited_zombie": {"idle": (inhabited_idle, 3, 0.45), "hurt": (inhabited_hurt, 2, 0.6), "death": (inhabited_death, 1, 0.7), "warn": (inhabited_warn, 1, 0.9),
+        "throw": (inhabited_throw, 1, 0.85), "bite": (inhabited_bite, 3, 0.8), "return": (inhabited_return, 1, 0.75)},
 }
 
 

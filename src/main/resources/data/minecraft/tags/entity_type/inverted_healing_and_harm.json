@@ -7,6 +7,9 @@
     "thaumcraft:tainted_zombie",
     "thaumcraft:tainted_husk",
     "thaumcraft:tainted_skeleton",
-    "thaumcraft:tainted_zombie_villager"
+    "thaumcraft:tainted_zombie_villager",
+    "thaumcraft:tainted_phantom",
+    "thaumcraft:tainted_brainy_zombie",
+    "thaumcraft:tainted_inhabited_zombie"
   ]
 }

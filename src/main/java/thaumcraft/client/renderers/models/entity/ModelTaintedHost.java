@@ -3,8 +3,8 @@ package thaumcraft.client.renderers.models.entity;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
+import org.joml.Vector3f;
+
 
 import net.minecraft.client.model.HierarchicalModel;
 import net.minecraft.client.model.geom.ModelPart;
@@ -13,17 +13,18 @@ import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
 import thaumcraft.common.entities.monster.tainted.host.EntityTaintedHost;
 
 /**
- * Base of the tainted host models. Each bone may carry up to three sets of cubes, drawn apart because they use
- * different textures: "skin" with the vanilla texture of the original mob, "flesh" with tainted_flesh.png, and "glow"
- * with the same one at full brightness.
+ * Base of the tainted host models. Each bone may carry several sets of cubes, drawn apart because they use
+ * different textures: "skin" with the texture of the original mob, "flesh" with tainted_flesh.png, "glow" with the same
+ * one at full brightness, and "second" with that of another creature, for the hosts that carry one.
  */
 public abstract class ModelTaintedHost<T extends EntityTaintedHost> extends HierarchicalModel<T> {
     /** Which cubes the next render draws. */
     public enum Pass {
-        SKIN, FLESH, GLOW
+        SKIN, FLESH, GLOW, SECOND
     }
 
     /** The regions of tainted_flesh.png (128x128), one material each. */
@@ -76,6 +77,7 @@ public abstract class ModelTaintedHost<T extends EntityTaintedHost> extends Hier
     private final List<ModelPart> skin = new ArrayList<>();
     private final List<ModelPart> flesh = new ArrayList<>();
     private final List<ModelPart> glow = new ArrayList<>();
+    private final List<ModelPart> second = new ArrayList<>();
 
     protected ModelTaintedHost(ModelPart root) {
         this.root = root;
@@ -83,6 +85,7 @@ public abstract class ModelTaintedHost<T extends EntityTaintedHost> extends Hier
             if (p.hasChild("skin")) skin.add(p.getChild("skin"));
             if (p.hasChild("flesh")) flesh.add(p.getChild("flesh"));
             if (p.hasChild("glow")) glow.add(p.getChild("glow"));
+            if (p.hasChild("second")) second.add(p.getChild("second"));
         });
         show(Pass.SKIN);
     }
@@ -96,6 +99,7 @@ public abstract class ModelTaintedHost<T extends EntityTaintedHost> extends Hier
         skin.forEach(p -> p.visible = pass == Pass.SKIN);
         flesh.forEach(p -> p.visible = pass == Pass.FLESH);
         glow.forEach(p -> p.visible = pass == Pass.GLOW);
+        second.forEach(p -> p.visible = pass == Pass.SECOND);
     }
 
     @Override
@@ -126,6 +130,57 @@ public abstract class ModelTaintedHost<T extends EntityTaintedHost> extends Hier
 
     protected static void glow(PartDefinition bone, Flesh cubes) {
         bone.addOrReplaceChild("glow", cubes.cubes, PartPose.ZERO);
+    }
+
+    protected static void second(PartDefinition bone, CubeListBuilder cubes) {
+        bone.addOrReplaceChild("second", cubes, PartPose.ZERO);
+    }
+
+    /** A jointed limb that grows along x: each joint is a bone inside the last one, and the tip is bone. */
+    protected static void limb(PartDefinition parent, String name, PartPose pose, Mat[] mats, float[] lengths, float r0, float r1, int texWidth, int texHeight) {
+        PartDefinition p = parent;
+        for (int i = 0; i < lengths.length; i++) {
+            float r = Mth.lerp(i / (float) (lengths.length - 1), r0, r1);
+            p = bone(p, name + i, i == 0 ? pose : PartPose.offset(lengths[i - 1], 0.0f, 0.0f));
+            flesh(p, new Flesh(texWidth, texHeight).box(mats[i], -0.2f, -r / 2.0f, -r / 2.0f, lengths[i] + 0.4f, r, r));
+        }
+    }
+
+    /** From an offset in blocks, from the feet of the entity, to the space of the model, which hangs upside down from 1.501 blocks up. */
+    protected static Vector3f toModel(EntityTaintedHost entity, Vec3 at, float partial) {
+        float yaw = Mth.rotLerp(partial, entity.yBodyRotO, entity.yBodyRot) * Mth.DEG_TO_RAD;
+        double side = at.x * Mth.cos(yaw) + at.z * Mth.sin(yaw);
+        double front = -at.x * Mth.sin(yaw) + at.z * Mth.cos(yaw);
+        return new Vector3f((float) side * 16.0f, (1.501f - (float) at.y) * 16.0f, (float) -front * 16.0f);
+    }
+
+    /** Points a piece made along z, of the given length, from one place to another of its parent, and stretches it to reach. */
+    protected static void span(ModelPart piece, Vector3f from, Vector3f to, float pieceLength) {
+        float dx = to.x - from.x;
+        float dy = to.y - from.y;
+        float dz = to.z - from.z;
+        float d = Math.max(0.01f, Mth.sqrt(dx * dx + dy * dy + dz * dz));
+        piece.setPos(from.x, from.y, from.z);
+        piece.yRot = (float) Mth.atan2(dx, dz);
+        piece.xRot = (float) -Math.asin(dy / d);
+        piece.zScale = (d + 0.5f) / pieceLength;
+    }
+
+    /** A string of pieces from one place to another, which hangs a little and trembles. Too short, it is not drawn. */
+    protected static void stretch(ModelPart[] string, Vector3f from, Vector3f to, float pieceLength, float age) {
+        float length = from.distance(to);
+        boolean shown = length > 3.0f;
+        Vector3f last = from;
+        for (int i = 0; i < string.length; i++) {
+            string[i].visible = shown;
+            if (shown) {
+                float k = (i + 1.0f) / string.length;
+                float bend = Mth.sin(k * Mth.PI);
+                Vector3f next = new Vector3f(from).lerp(to, k).add(bend * 1.2f * Mth.sin(age * 0.6f + i), bend * Math.min(length * 0.07f, 4.0f), 0.0f);
+                span(string[i], last, next, pieceLength);
+                last = next;
+            }
+        }
     }
 
     /** A tentacle that grows upwards: n joints of the same length, thinner and thinner, with a bone tip. */

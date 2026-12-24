@@ -1,5 +1,7 @@
 package thaumcraft.client.renderers.models.entity;
 
+import org.joml.Vector3f;
+
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
@@ -7,7 +9,6 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
-import net.minecraft.world.phys.Vec3;
 import thaumcraft.common.entities.monster.tainted.host.EntityTaintedHost;
 import thaumcraft.common.entities.monster.tainted.host.EntityTaintedSkeleton;
 
@@ -149,13 +150,15 @@ public class ModelTaintedSkeleton extends ModelTaintedHost<EntityTaintedSkeleton
                 leftArm.zRot -= 0.5f * k;
                 body.xRot = -0.08f * k;
             }
-            case EntityTaintedSkeleton.LEAP, EntityTaintedSkeleton.BITE, EntityTaintedSkeleton.RETURN -> {
-                placeHead(entity, age - entity.tickCount);
+            case EntityTaintedSkeleton.THROW, EntityTaintedSkeleton.CLING, EntityTaintedSkeleton.RETURN -> {
+                float partial = age - entity.tickCount;
+                Vector3f at = toModel(entity, entity.getPieceOffset(partial), partial);
+                head.setPos(at.x, at.y, at.z);
                 head.yRot = 0.0f;
-                head.xRot = phase == EntityTaintedSkeleton.LEAP ? -0.25f : 0.0f;
+                head.xRot = phase == EntityTaintedSkeleton.THROW ? -0.25f : 0.0f;
                 jaw.xRot = 0.85f;
                 wild = 0.6f;
-                if (phase == EntityTaintedSkeleton.BITE) {
+                if (phase == EntityTaintedSkeleton.CLING) {
                     float bite = time % EntityTaintedSkeleton.BITE_EVERY / EntityTaintedSkeleton.BITE_EVERY;
                     jaw.xRot = 0.8f * Mth.sin(bite * Mth.PI);
                     head.zRot = 0.12f * Mth.sin(age * 1.4f);
@@ -185,7 +188,7 @@ public class ModelTaintedSkeleton extends ModelTaintedHost<EntityTaintedSkeleton
             }
         }
 
-        boolean clinging = phase == EntityTaintedSkeleton.BITE;
+        boolean clinging = phase == EntityTaintedSkeleton.CLING;
         for (int s = 0; s < 2; s++) {
             for (int i = 0; i < LEGS; i++) {
                 ModelPart leg = head.getChild("leg" + s + i);
@@ -206,50 +209,7 @@ public class ModelTaintedSkeleton extends ModelTaintedHost<EntityTaintedSkeleton
             }
             wave(stalks[s], Mth.clamp(open * 1.2f - 0.2f, 0.0f, 1.0f), 0.05f, 0.16f, age * 0.3f + s * 2.0f);
         }
-        stretchTendon(age);
-    }
-
-    /** From where the entity says the skull is to the space of the model, which hangs upside down from 1.501 blocks up. */
-    private void placeHead(EntityTaintedSkeleton entity, float partial) {
-        Vec3 at = entity.getHeadOffset(partial);
-        float yaw = Mth.rotLerp(partial, entity.yBodyRotO, entity.yBodyRot) * Mth.DEG_TO_RAD;
-        double side = at.x * Mth.cos(yaw) + at.z * Mth.sin(yaw);
-        double front = -at.x * Mth.sin(yaw) + at.z * Mth.cos(yaw);
-        head.setPos((float) side * 16.0f, (1.501f - (float) at.y) * 16.0f, (float) -front * 16.0f);
-    }
-
-    private void stretchTendon(float age) {
         // From the stump of the neck to the base of the skull.
-        float x = head.x;
-        float y = head.y - 1.0f;
-        float z = head.z + 2.0f;
-        float length = Mth.sqrt(x * x + y * y + z * z);
-        boolean shown = length > 3.0f;
-        float px = 0.0f;
-        float py = 0.0f;
-        float pz = 0.0f;
-        for (int i = 0; i < TENDON; i++) {
-            ModelPart t = tendon[i];
-            t.visible = shown;
-            if (!shown) {
-                continue;
-            }
-            float k = (i + 1.0f) / TENDON;
-            float bend = Mth.sin(k * Mth.PI);
-            float nx = x * k + bend * 1.2f * Mth.sin(age * 0.6f + i);
-            float ny = y * k + bend * Math.min(length * 0.07f, 4.0f);
-            float nz = z * k;
-            float dx = nx - px;
-            float dy = ny - py;
-            float dz = nz - pz;
-            float d = Mth.sqrt(dx * dx + dy * dy + dz * dz);
-            t.setPos(px, py, pz);
-            t.yRot = (float) Mth.atan2(dx, dz);
-            t.xRot = (float) -Math.asin(dy / d);
-            t.zScale = (d + 0.5f) / TENDON_PIECE;
-            px = nx;
-            py = ny;
-            pz = nz;
-        }
+        stretch(tendon, new Vector3f(), new Vector3f(head.x, head.y - 1.0f, head.z + 2.0f), TENDON_PIECE, age);
     }
 }

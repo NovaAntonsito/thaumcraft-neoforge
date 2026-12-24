@@ -141,6 +141,36 @@ public final class SoundsTC {
     public static final Supplier<SoundEvent> TAINTED_CREEPER_HURT = register("tainted_creeper_hurt");
     public static final Supplier<SoundEvent> TAINTED_CREEPER_DEATH = register("tainted_creeper_death");
     public static final Supplier<SoundEvent> TAINTED_CREEPER_WARN = register("tainted_creeper_warn");
+    public static final Supplier<SoundEvent> TAINTED_PHANTOM_IDLE = register("tainted_phantom_idle");
+    public static final Supplier<SoundEvent> TAINTED_PHANTOM_HURT = register("tainted_phantom_hurt");
+    public static final Supplier<SoundEvent> TAINTED_PHANTOM_DEATH = register("tainted_phantom_death");
+    public static final Supplier<SoundEvent> TAINTED_PHANTOM_WARN = register("tainted_phantom_warn");
+    public static final Supplier<SoundEvent> TAINTED_PHANTOM_DIVE = register("tainted_phantom_dive");
+    public static final Supplier<SoundEvent> TAINTED_PHANTOM_SHUT = register("tainted_phantom_shut");
+    public static final Supplier<SoundEvent> TAINTED_PHANTOM_CRUSH = register("tainted_phantom_crush");
+    public static final Supplier<SoundEvent> TAINTED_PHANTOM_DROP = register("tainted_phantom_drop");
+    public static final Supplier<SoundEvent> TAINTED_PILLAGER_IDLE = register("tainted_pillager_idle");
+    public static final Supplier<SoundEvent> TAINTED_PILLAGER_HURT = register("tainted_pillager_hurt");
+    public static final Supplier<SoundEvent> TAINTED_PILLAGER_DEATH = register("tainted_pillager_death");
+    public static final Supplier<SoundEvent> TAINTED_PILLAGER_WARN = register("tainted_pillager_warn");
+    public static final Supplier<SoundEvent> TAINTED_PILLAGER_SHOOT = register("tainted_pillager_shoot");
+    public static final Supplier<SoundEvent> TAINTED_PILLAGER_HIT = register("tainted_pillager_hit");
+    public static final Supplier<SoundEvent> TAINTED_PILLAGER_GRIND = register("tainted_pillager_grind");
+    public static final Supplier<SoundEvent> TAINTED_PILLAGER_RETURN = register("tainted_pillager_return");
+    public static final Supplier<SoundEvent> TAINTED_BRAINY_ZOMBIE_IDLE = register("tainted_brainy_zombie_idle");
+    public static final Supplier<SoundEvent> TAINTED_BRAINY_ZOMBIE_HURT = register("tainted_brainy_zombie_hurt");
+    public static final Supplier<SoundEvent> TAINTED_BRAINY_ZOMBIE_DEATH = register("tainted_brainy_zombie_death");
+    public static final Supplier<SoundEvent> TAINTED_BRAINY_ZOMBIE_WARN = register("tainted_brainy_zombie_warn");
+    public static final Supplier<SoundEvent> TAINTED_BRAINY_ZOMBIE_LASH = register("tainted_brainy_zombie_lash");
+    public static final Supplier<SoundEvent> TAINTED_BRAINY_ZOMBIE_JERK = register("tainted_brainy_zombie_jerk");
+    public static final Supplier<SoundEvent> TAINTED_BRAINY_ZOMBIE_SLAM = register("tainted_brainy_zombie_slam");
+    public static final Supplier<SoundEvent> TAINTED_INHABITED_ZOMBIE_IDLE = register("tainted_inhabited_zombie_idle");
+    public static final Supplier<SoundEvent> TAINTED_INHABITED_ZOMBIE_HURT = register("tainted_inhabited_zombie_hurt");
+    public static final Supplier<SoundEvent> TAINTED_INHABITED_ZOMBIE_DEATH = register("tainted_inhabited_zombie_death");
+    public static final Supplier<SoundEvent> TAINTED_INHABITED_ZOMBIE_WARN = register("tainted_inhabited_zombie_warn");
+    public static final Supplier<SoundEvent> TAINTED_INHABITED_ZOMBIE_THROW = register("tainted_inhabited_zombie_throw");
+    public static final Supplier<SoundEvent> TAINTED_INHABITED_ZOMBIE_BITE = register("tainted_inhabited_zombie_bite");
+    public static final Supplier<SoundEvent> TAINTED_INHABITED_ZOMBIE_RETURN = register("tainted_inhabited_zombie_return");
 
     // The taint structures, the mother heart and the infested land, made by tools/gen_taint_zone_sounds.py.
     public static final Supplier<SoundEvent> TAINT_MORTAR_SWELL = register("taint_mortar_swell");
