@@ -284,6 +284,8 @@ public final class ConfigBlocks {
     public static final DeferredBlock<Block> spa = register("spa", BlockSpa::new);
     public static final DeferredBlock<Block> potionSprayer = register("potion_sprayer", BlockPotionSprayer::new);
     public static final DeferredBlock<Block> everfullUrn = register("everfull_urn", BlockWaterJug::new);
+    /** Switches turrets and arcane bores on and off. */
+    public static final DeferredBlock<Block> activatorRail = register("activator_rail", thaumcraft.common.blocks.devices.BlockActivatorRail::new);
     /** Not in Thaumcraft: the essentia terminal of the dream branch. */
     public static final DeferredBlock<Block> essentiaTerminal = register("essentia_terminal", thaumcraft.common.blocks.essentia.BlockEssentiaTerminal::new);
     /** Not in Thaumcraft 6: the aura node of Thaumcraft 4 (dream branch). No item. */
