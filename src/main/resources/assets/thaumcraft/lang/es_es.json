@@ -2569,5 +2569,11 @@
   "subtitles.thaumcraft.taint_tier_up": "La infestación despierta",
   "subtitles.thaumcraft.taint_zone_enter": "La tierra infestada te rodea",
   "subtitles.thaumcraft.taint_zone_drip": "Algo gotea",
-  "subtitles.thaumcraft.taint_zone_moan": "Algo gime a lo lejos"
+  "subtitles.thaumcraft.taint_zone_moan": "Algo gime a lo lejos",
+  "block.thaumcraft.activator_rail": "Raíl activador arcano",
+  "item.thaumcraft.turret_basic": "Ballesta automática",
+  "item.thaumcraft.turret_advanced": "Ballesta automática avanzada",
+  "entity.thaumcraft.turret_basic": "Ballesta automática",
+  "entity.thaumcraft.turret_advanced": "Ballesta automática avanzada",
+  "button.turretfocus.4.tip": "Invierte la elección de arriba: de esos, solo dispara a tus aliados y mascotas, nunca a vos."
 }
