@@ -8,6 +8,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.monster.Slime;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.event.EventHooks;
 import org.jetbrains.annotations.Nullable;
@@ -28,7 +29,13 @@ public final class TaintedHosts {
         HOSTS.put(EntityType.HUSK, new Host(TCEntities.TAINTED_HUSK, 1));
         HOSTS.put(EntityType.SKELETON, new Host(TCEntities.TAINTED_SKELETON, 1));
         HOSTS.put(EntityType.ENDERMITE, new Host(TCEntities.TAINTED_ENDERMITE, 1));
+        HOSTS.put(EntityType.ZOMBIE_VILLAGER, new Host(TCEntities.TAINTED_ZOMBIE_VILLAGER, 2));
+        HOSTS.put(EntityType.SLIME, new Host(TCEntities.TAINTED_SLIME, 2));
+        HOSTS.put(EntityType.CREEPER, new Host(TCEntities.TAINTED_CREEPER, 2));
     }
+
+    /** Vanilla slimes are born with size 1, 2 or 4. */
+    private static final int BIG_SLIME = 4;
 
     private TaintedHosts() {
     }
@@ -40,10 +47,11 @@ public final class TaintedHosts {
         return host == null || tier < host.tier ? null : host.type.get().create(world);
     }
 
-    /** Whether the taint has a form for this mob where it stands. Babies are too small to split. */
+    /** Whether the taint has a form for this mob where it stands. Babies and small slimes are too small for it. */
     public static boolean canConvert(LivingEntity target) {
         Host host = HOSTS.get(target.getType());
-        return host != null && !target.isBaby() && tierAt(target.level(), target.blockPosition()) >= host.tier;
+        return host != null && !target.isBaby() && !(target instanceof Slime slime && slime.getSize() < BIG_SLIME)
+                && tierAt(target.level(), target.blockPosition()) >= host.tier;
     }
 
     /**

@@ -48,6 +48,26 @@ Mirando la matriz activa se ve su estabilidad. Mientras craftea, también se ve 
 - Cada vela o calavera extra del mismo tipo suma un poco menos que la anterior.
 - Con estabilidad negativa pueden pasar cosas: un ítem salta del pedestal, una descarga, una explosión pequeña, warp, flux en el aura.
 
+## Altares antiguo y eldritch
+Se arman igual que el arcano, con salis mundus, pero todo del mismo material: 8 piedras y el pedestal del centro.
+
+| Qué | Ticks por ciclo | Costo de esencia | Estabilidad por ciclo |
+|---|---|---|---|
+| Altar arcano | 10 | 100% | 0 |
+| 4 pilares antiguos | -1 | -10% | -0,1 |
+| 4 pilares eldritch | -3 | +5% | +0,2 |
+| Cada pedestal antiguo de alrededor | — | -1% | — |
+| Cada pedestal eldritch de alrededor | — | +0,25% | hasta +0,1 por par simétrico |
+| Cada piedra de velocidad, bajo un pilar | -1 | +1% | — |
+| Cada piedra de costo, bajo un pilar | +1 | -2% | — |
+
+La matriz da un paso cada medio ciclo, redondeado para abajo. El costo nunca baja del 50%.
+
+- **Piedra antigua**: sale del laberinto de las Outer Lands. Escanearla da `!ORBLOCK1`, que abre `INFUSIONANCIENT`.
+- **Piedra eldritch** (`stone_eldritch_tile`): crisol, piedra antigua + 10 alienis. Pide `INFUSIONANCIENT` completa. No está en el original, donde el bloque no tenía forma de conseguirse. Escanearla da `!ORBLOCK2`, que abre `INFUSIONELDRITCH`.
+- `pedestal_ancient` es el pedestal de infusión de TC6. `ancient_pedestal` es el bloque decorativo del laberinto (TC4), que no guarda ítems.
+- Pruebas: `InfusionAltarTests` (`./gradlew runGameTestServer`).
+
 ## Encantamientos de infusión
 Se infunden poniendo la herramienta en el centro, y en los pedestales un **libro encantado** (cualquiera) más el componente.
 
@@ -96,7 +116,6 @@ Cada rango extra, y cada otro encantamiento de infusión que ya tenga, encarece 
 
 ## Pendiente (TODO en el código)
 - Investigación: hoy no se exige ninguna. Tampoco se registra `!INSTABILITY`.
-- Altares antiguo y eldritch, bloques de velocidad y costo de la matriz, estabilizador de inestabilidad.
 - Goo de flux y las pociones Flux Taint y Vis Exhaust en los eventos de inestabilidad.
 - Encantamientos Refining y Essence Harvester (necesitan clusters y aspectos de entidades).
 - Efectos visuales propios de Thaumcraft (runas, chispas, corriente de esencia): etapa 10.

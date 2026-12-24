@@ -230,6 +230,12 @@ public final class ConfigItems {
             p -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(thaumcraft.common.registry.TCEntities.TAINTED_SKELETON, 12698049, 10618530, p));
     public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> taintedEndermiteSpawnEgg = ITEMS.registerItem("tainted_endermite_spawn_egg",
             p -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(thaumcraft.common.registry.TCEntities.TAINTED_ENDERMITE, 1447446, 10618530, p));
+    public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> taintedZombieVillagerSpawnEgg = ITEMS.registerItem("tainted_zombie_villager_spawn_egg",
+            p -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(thaumcraft.common.registry.TCEntities.TAINTED_ZOMBIE_VILLAGER, 5651507, 10618530, p));
+    public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> taintedSlimeSpawnEgg = ITEMS.registerItem("tainted_slime_spawn_egg",
+            p -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(thaumcraft.common.registry.TCEntities.TAINTED_SLIME, 5349438, 10618530, p));
+    public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> taintedCreeperSpawnEgg = ITEMS.registerItem("tainted_creeper_spawn_egg",
+            p -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(thaumcraft.common.registry.TCEntities.TAINTED_CREEPER, 894731, 10618530, p));
 
     // Stage 8a.
     public static final DeferredItem<thaumcraft.common.golems.ItemGolemPlacer> golemPlacer =

@@ -17,9 +17,10 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * Port of BlockPillar: the lower half of an infusion altar pillar, formed by salis mundus from arcane stone.
+ * Port of BlockPillar: the lower half of an infusion altar pillar, formed by salis mundus from arcane, ancient or
+ * eldritch stone.
  * The model is two blocks tall and so is the collision box; the outline only covers the bottom half block.
- * Breaking it gives back its two arcane stones (loot table; the original spawned them in breakBlock).
+ * Breaking it gives back its two stones (loot table; the original spawned them in breakBlock).
  */
 public class BlockPillar extends HorizontalDirectionalBlock {
     public static final MapCodec<BlockPillar> CODEC = simpleCodec(p -> new BlockPillar());

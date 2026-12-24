@@ -82,7 +82,8 @@ public final class TCBlockEntities {
 
     @SuppressWarnings("DataFlowIssue")
     public static final Supplier<BlockEntityType<TilePedestal>> PEDESTAL = BLOCK_ENTITIES.register("pedestal",
-            () -> BlockEntityType.Builder.of(TilePedestal::new, ConfigBlocks.pedestalArcane.get()).build(null));
+            () -> BlockEntityType.Builder.of(TilePedestal::new, ConfigBlocks.pedestalArcane.get(), ConfigBlocks.pedestalAncient.get(),
+                    ConfigBlocks.pedestalEldritch.get()).build(null));
 
     @SuppressWarnings("DataFlowIssue")
     public static final Supplier<BlockEntityType<thaumcraft.common.tiles.crafting.TileInfusionGuide>> INFUSION_GUIDE = BLOCK_ENTITIES.register("infusion_guide",
