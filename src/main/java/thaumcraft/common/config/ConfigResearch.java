@@ -136,6 +136,9 @@ public final class ConfigResearch {
         ScanningManager.addScannableThing(new ScanBlock("!OREAMBER", ConfigBlocks.oreAmber.get()));
         // TC4's OUTERREV item triggers: Glyphed Stone and Runed Stone.
         ScanningManager.addScannableThing(new ScanBlock("!OUTERREV", ConfigBlocks.eldritchStoneGlyphed.get(), ConfigBlocks.runedStone.get()));
+        // !ORBLOCK1 also took the ancient stone tile, which is not ported; the no-spawn stone looks just like the ancient one.
+        ScanningManager.addScannableThing(new ScanBlock("!ORBLOCK1", ConfigBlocks.ancientStone.get(), ConfigBlocks.ancientStoneNospawn.get()));
+        ScanningManager.addScannableThing(new ScanBlock("!ORBLOCK2", ConfigBlocks.stoneEldritchTile.get()));
         ScanningManager.addScannableThing(new ScanBlock("!ORECINNABAR", ConfigBlocks.oreCinnabar.get()));
         ScanningManager.addScannableThing(new ScanBlock("!ORECRYSTAL", crystals));
         ScanningManager.addScannableThing(new ScanBlock("PLANTS", ConfigBlocks.logGreatwood.get(), ConfigBlocks.logSilverwood.get(),

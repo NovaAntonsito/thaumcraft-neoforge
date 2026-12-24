@@ -150,39 +150,47 @@ public class Thaumcraft {
             thaumcraft.common.world.biomes.TCBiomes.registerRegions();
             ConfigItems.registerSeals();
             thaumcraft.common.lib.utils.CropUtils.registerDefaults();
-            registerInfusionAltar();
+            registerInfusionAltars();
             registerFakeRecipes();
             // CommonProxy: dispensers throw alumentum (BehaviorDispenseAlumetum).
             net.minecraft.world.level.block.DispenserBlock.registerProjectileBehavior(ConfigItems.alumentum.get());
         });
     }
 
-    /**
-     * ConfigRecipes.initializeAlchemyRecipes: the infusion altar blueprint (top layer first).
-     * Arcane stone in the corners: the upper ones vanish and the lower ones become pillars.
-     */
-    private static void registerInfusionAltar() {
-        Block stone = ConfigBlocks.stoneArcane.get();
-        Part im = new Part(ConfigBlocks.infusionMatrix.get(), null);
-        Part snt = new Part(stone, Blocks.AIR);
-        Part snb1 = new Part(stone, pillar(Direction.EAST));
-        Part snb2 = new Part(stone, pillar(Direction.NORTH));
-        Part snb3 = new Part(stone, pillar(Direction.SOUTH));
-        Part snb4 = new Part(stone, pillar(Direction.WEST));
-        Part pn = new Part(ConfigBlocks.pedestalArcane.get().defaultBlockState(), null);
-        Part[][][] infusionAltarNormalBlueprint = {
-                {{null, null, null}, {null, im, null}, {null, null, null}},
-                {{snt, null, snt}, {null, null, null}, {snt, null, snt}},
-                {{snb1, null, snb2}, {null, pn, null}, {snb3, null, snb4}}};
-        IDustTrigger.registerDustTrigger(new DustTriggerMultiblock("INFUSION", infusionAltarNormalBlueprint));
-        ThaumcraftApi.addMultiblockRecipeToCatalog(id("infusionaltar"), new ThaumcraftApi.BluePrint("INFUSION", infusionAltarNormalBlueprint,
-                new ItemStack(stone, 8), new ItemStack(ConfigBlocks.pedestalArcane.get()), new ItemStack(ConfigBlocks.infusionMatrix.get())));
-        // TODO: the ancient and eldritch altars (their stones are not ported yet).
+    /** ConfigRecipes.initializeAlchemyRecipes: the arcane, ancient and eldritch infusion altars. */
+    private static void registerInfusionAltars() {
+        registerInfusionAltar("infusionaltar", "INFUSION", ConfigBlocks.stoneArcane.get(), ConfigBlocks.pillarArcane.get(), ConfigBlocks.pedestalArcane.get());
+        registerInfusionAltar("infusionaltarancient", "INFUSIONANCIENT", ConfigBlocks.ancientStone.get(), ConfigBlocks.pillarAncient.get(),
+                ConfigBlocks.pedestalAncient.get());
+        registerInfusionAltar("infusionaltareldritch", "INFUSIONELDRITCH", ConfigBlocks.stoneEldritchTile.get(), ConfigBlocks.pillarEldritch.get(),
+                ConfigBlocks.pedestalEldritch.get());
         registerThaumatorium();
         registerGolemPress();
         registerInfernalFurnace();
         registerSmeltingBonuses();
         registerRobeWashing();
+    }
+
+    /**
+     * An infusion altar blueprint (top layer first): two stones in each corner, the upper ones vanish and the lower
+     * ones become pillars.
+     */
+    private static void registerInfusionAltar(String id, String research, Block stone, Block pillar, Block pedestal) {
+        Part im = new Part(ConfigBlocks.infusionMatrix.get(), null);
+        Part st = new Part(stone, Blocks.AIR);
+        Part sb1 = new Part(stone, pillar(pillar, Direction.EAST));
+        Part sb2 = new Part(stone, pillar(pillar, Direction.NORTH));
+        Part sb3 = new Part(stone, pillar(pillar, Direction.SOUTH));
+        Part sb4 = new Part(stone, pillar(pillar, Direction.WEST));
+        // Any charge: the original only took an uncharged arcane pedestal, and by mistake charges 2 and 1 of the other two.
+        Part pn = new Part(pedestal, null);
+        Part[][][] blueprint = {
+                {{null, null, null}, {null, im, null}, {null, null, null}},
+                {{st, null, st}, {null, null, null}, {st, null, st}},
+                {{sb1, null, sb2}, {null, pn, null}, {sb3, null, sb4}}};
+        IDustTrigger.registerDustTrigger(new DustTriggerMultiblock(research, blueprint));
+        ThaumcraftApi.addMultiblockRecipeToCatalog(id(id), new ThaumcraftApi.BluePrint(research, blueprint,
+                new ItemStack(stone, 8), new ItemStack(pedestal), new ItemStack(ConfigBlocks.infusionMatrix.get())));
     }
 
     /** ItemRobeArmor and ItemVoidRobeArmor.onItemUseFirst: a water cauldron washes the dye out. */
@@ -303,8 +311,8 @@ public class Thaumcraft {
         }
     }
 
-    private static BlockState pillar(Direction facing) {
-        return ConfigBlocks.pillarArcane.get().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, facing);
+    private static BlockState pillar(Block pillar, Direction facing) {
+        return pillar.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, facing);
     }
 
     /** The crucible's water tank, so pipes and buckets from other mods can fill it (the original IFluidHandler). */
