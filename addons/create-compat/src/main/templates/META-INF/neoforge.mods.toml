@@ -2,6 +2,9 @@ modLoader="javafml"
 loaderVersion="${loader_version_range}"
 license="${mod_license}"
 
+[[mixins]]
+config="thaumcraftcreate.mixins.json"
+
 [[mods]]
 modId="${mod_id}"
 version="${mod_version}"
@@ -23,11 +26,10 @@ serve infusion pedestals, display links read essentia and the aura, and essentia
     versionRange="${minecraft_version_range}"
     ordering="NONE"
     side="BOTH"
-# Releases build every mod with one version, and this addon uses hooks that older Thaumcraft versions lack.
 [[dependencies.${mod_id}]]
     modId="thaumcraft"
     type="required"
-    versionRange="[${mod_version},)"
+    versionRange="[6.1.0-port,)"
     ordering="AFTER"
     side="BOTH"
 [[dependencies.${mod_id}]]

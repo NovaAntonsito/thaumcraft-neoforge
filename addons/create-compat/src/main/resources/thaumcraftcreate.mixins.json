@@ -1,0 +1,11 @@
+{
+  "required": true,
+  "package": "thaumcraftcreate.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "EntityUtilsMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
