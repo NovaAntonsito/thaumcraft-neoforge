@@ -62,7 +62,8 @@ El evento con historia del diseño (`investigacion/susurros-del-vacio.md`). Los 
   - se cierra la grieta.
 - **Capítulo VOID:** VOIDWHISPERS, VOIDPAGE1–5 y VOIDEXPLORER.
 - **Textos:** el de VOIDWHISPERS lo escribí yo y explica cómo funciona.
-  - **Las 5 páginas y el texto final quedan con la clave vacía** (`research.VOIDPAGEn.stage.1`, `research.VOIDEXPLORER.stage.1`) para que vos escribas el lore.
+  - **Páginas I y II:** tienen el lore de Anton, en español y traducido al inglés. Los glifos del final de la II son la textura `textures/research/void_glyphs.png`, y la palabra tachada es texto ofuscado (`§k`).
+  - **Las páginas III a V y el texto final siguen con la clave vacía** (`research.VOIDPAGEn.stage.1`, `research.VOIDEXPLORER.stage.1`) hasta que Anton escriba ese lore.
 
 ## Warp del vacío
 

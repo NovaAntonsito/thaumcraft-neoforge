@@ -22,17 +22,20 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import thaumcraft.Thaumcraft;
+import thaumcraft.common.config.ConfigBlocks;
 import thaumcraft.common.tiles.crafting.TileInfusionMatrix;
 
 /**
  * Port of TileInfusionMatrixRenderer: eight stone cubes that start spinning once the matrix is active, a purple
- * glow over them, and a halo of rays while crafting.
- * TODO: the ancient and eldritch textures (infuser_ancient, infuser_eldritch) when those pillars are ported.
+ * glow over them, and a halo of rays while crafting. The stone follows the altar's pillars.
  */
 public class TileInfusionMatrixRenderer implements BlockEntityRenderer<TileInfusionMatrix> {
-    private static final ResourceLocation TEX1 = Thaumcraft.id("textures/blocks/infuser_normal.png");
+    static final ResourceLocation TEX1 = Thaumcraft.id("textures/blocks/infuser_normal.png");
+    private static final ResourceLocation TEX2 = Thaumcraft.id("textures/blocks/infuser_ancient.png");
+    private static final ResourceLocation TEX3 = Thaumcraft.id("textures/blocks/infuser_eldritch.png");
     private final ModelPart model;
     private final ModelPart modelOver;
 
@@ -42,11 +45,21 @@ public class TileInfusionMatrixRenderer implements BlockEntityRenderer<TileInfus
     }
 
     /** ModelCube(shift): a 16x16x16 box on a 64x64 texture. */
-    private static ModelPart cube(int shift) {
+    static ModelPart cube(int shift) {
         MeshDefinition mesh = new MeshDefinition();
         mesh.getRoot().addOrReplaceChild("cube", CubeListBuilder.create().texOffs(0, shift).mirror()
                 .addBox(-8.0f, -8.0f, -8.0f, 16, 16, 16), PartPose.ZERO);
         return LayerDefinition.create(mesh, 64, 64).bakeRoot();
+    }
+
+    /** The texture of the altar the matrix floats over, read from one of its pillars. */
+    private static ResourceLocation texture(TileInfusionMatrix is) {
+        if (is.getLevel() != null) {
+            BlockState bs = is.getLevel().getBlockState(is.getBlockPos().offset(-1, -2, -1));
+            if (bs.is(ConfigBlocks.pillarAncient.get())) return TEX2;
+            if (bs.is(ConfigBlocks.pillarEldritch.get())) return TEX3;
+        }
+        return TEX1;
     }
 
     @Override
@@ -61,10 +74,11 @@ public class TileInfusionMatrixRenderer implements BlockEntityRenderer<TileInfus
         int craftcount = is.craftCount;
         float startup = is.startUp;
         float instability = Math.min(6.0f, 1.0f + (inst < 0.0f ? -inst * 0.66f : 1.0f) * (Math.min(craftcount, 50) / 50.0f));
-        VertexConsumer solid = buffers.getBuffer(RenderType.entitySolid(TEX1));
+        ResourceLocation tex = texture(is);
+        VertexConsumer solid = buffers.getBuffer(RenderType.entitySolid(tex));
         drawCubes(pose, solid, model, ticks, startup, instability, is.active, light, overlay, false);
         if (is.active) {
-            drawCubes(pose, buffers.getBuffer(RenderType.eyes(TEX1)), modelOver, ticks, startup, instability, true,
+            drawCubes(pose, buffers.getBuffer(RenderType.eyes(tex)), modelOver, ticks, startup, instability, true,
                     LightTexture.FULL_BRIGHT, overlay, true);
         }
         pose.popPose();

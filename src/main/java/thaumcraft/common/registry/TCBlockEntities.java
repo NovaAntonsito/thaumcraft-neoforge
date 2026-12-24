@@ -82,9 +82,13 @@ public final class TCBlockEntities {
 
     @SuppressWarnings("DataFlowIssue")
     public static final Supplier<BlockEntityType<TilePedestal>> PEDESTAL = BLOCK_ENTITIES.register("pedestal",
-            () -> BlockEntityType.Builder.of(TilePedestal::new, ConfigBlocks.pedestalArcane.get()).build(null));
+            () -> BlockEntityType.Builder.of(TilePedestal::new, ConfigBlocks.pedestalArcane.get(), ConfigBlocks.pedestalAncient.get(),
+                    ConfigBlocks.pedestalEldritch.get()).build(null));
 
     @SuppressWarnings("DataFlowIssue")
+    public static final Supplier<BlockEntityType<thaumcraft.common.tiles.crafting.TileInfusionGuide>> INFUSION_GUIDE = BLOCK_ENTITIES.register("infusion_guide",
+            () -> BlockEntityType.Builder.of(thaumcraft.common.tiles.crafting.TileInfusionGuide::new, ConfigBlocks.infusionGuide.get()).build(null));
+
     public static final Supplier<BlockEntityType<TileInfusionMatrix>> INFUSION_MATRIX = BLOCK_ENTITIES.register("infusion_matrix",
             () -> BlockEntityType.Builder.of(TileInfusionMatrix::new, ConfigBlocks.infusionMatrix.get()).build(null));
 
@@ -217,6 +221,10 @@ public final class TCBlockEntities {
     @SuppressWarnings("DataFlowIssue")
     public static final Supplier<BlockEntityType<thaumcraft.common.tiles.essentia.TileEssentiaTerminal>> ESSENTIA_TERMINAL = BLOCK_ENTITIES.register("essentia_terminal",
             () -> BlockEntityType.Builder.of(thaumcraft.common.tiles.essentia.TileEssentiaTerminal::new, ConfigBlocks.essentiaTerminal.get()).build(null));
+    /** The cores of the taint structures, all with the same block entity. */
+    public static final Supplier<BlockEntityType<thaumcraft.common.tiles.taint.TileTaintStructure>> TAINT_STRUCTURE = BLOCK_ENTITIES.register("taint_structure",
+            () -> BlockEntityType.Builder.of(thaumcraft.common.tiles.taint.TileTaintStructure::new, ConfigBlocks.taintStructures.values().stream()
+                    .map(net.neoforged.neoforge.registries.DeferredBlock::get).toArray(net.minecraft.world.level.block.Block[]::new)).build(null));
     public static final Supplier<BlockEntityType<thaumcraft.common.tiles.misc.TileAuraNode>> AURA_NODE = BLOCK_ENTITIES.register("aura_node",
             () -> BlockEntityType.Builder.of(thaumcraft.common.tiles.misc.TileAuraNode::new, ConfigBlocks.auraNode.get()).build(null));
     public static final Supplier<BlockEntityType<thaumcraft.common.tiles.misc.TileJarNode>> JAR_NODE = BLOCK_ENTITIES.register("jar_node",

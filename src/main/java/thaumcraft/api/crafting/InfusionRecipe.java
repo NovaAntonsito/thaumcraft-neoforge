@@ -85,11 +85,21 @@ public class InfusionRecipe implements Recipe<InfusionRecipe.Input> {
      * (the original assumed a player; without one, as for automation, nothing matches).
      */
     public boolean matches(List<ItemStack> input, ItemStack central, Level world, @Nullable Player player) {
-        if (player == null || !ThaumcraftCapabilities.getKnowledge(player).isResearchKnown(research)) {
+        if (player == null || !isKnownBy(player)) {
             return false;
         }
-        return (getRecipeInput().isEmpty() || getRecipeInput().test(central))
+        return acceptsCentral(central)
                 && RecipeMatcher.findMatches(new ArrayList<>(input), getComponents()) != null;
+    }
+
+    /** Whether the player has the research this recipe needs. */
+    public boolean isKnownBy(Player player) {
+        return ThaumcraftCapabilities.getKnowledge(player).isResearchKnown(research);
+    }
+
+    /** Whether an item can go on the central pedestal. */
+    public boolean acceptsCentral(ItemStack central) {
+        return getRecipeInput().isEmpty() || getRecipeInput().test(central);
     }
 
     public String getResearch() {

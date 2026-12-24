@@ -323,7 +323,14 @@ public final class EntityUtils {
         }
     }
 
+    /**
+     * Taints a mob. If the taint has a form of its own for it there (TaintedHosts), the mob is replaced by it and is no
+     * longer in the world; otherwise it stays itself, tougher, with the "tainted" champion modifier.
+     */
     public static void makeTainted(LivingEntity target) {
+        if (thaumcraft.common.entities.monster.tainted.host.TaintedHosts.convert(target)) {
+            return;
+        }
         AttributeInstance modai = target.getAttribute(TCAttributes.CHAMPION_MOD);
         if (modai == null || modai.getValue() > -1.0) {
             return;

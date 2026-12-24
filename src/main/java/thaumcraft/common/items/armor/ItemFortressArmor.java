@@ -2,6 +2,8 @@ package thaumcraft.common.items.armor;
 
 import java.util.List;
 
+import javax.annotation.Nullable;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
@@ -46,6 +48,14 @@ public class ItemFortressArmor extends ArmorItem implements IGoggles, IRevealer 
             tooltip.add(Component.translatable("item.fortress_helm.mask." + mask).withStyle(ChatFormatting.GOLD));
         }
         super.appendHoverText(stack, context, tooltip, flag);
+    }
+
+    /** What an infusion added to a fortress helm (a mask or the goggles), or null. The helm's name does not change with it. */
+    @Nullable
+    public static Component getAddition(ItemStack stack) {
+        int mask = getMask(stack);
+        if (mask >= 0) return Component.translatable("item.fortress_helm.mask." + mask);
+        return hasGoggles(stack) ? Component.translatable("item.goggles.name") : null;
     }
 
     public static boolean hasGoggles(ItemStack stack) {

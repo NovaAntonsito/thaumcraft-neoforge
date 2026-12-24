@@ -1,0 +1,71 @@
+name: Beta
+
+# Every push to dev publishes a GitHub pre-release with the jars of that commit, versioned
+# <base>-beta-N (tag v6.1.5-beta-1, thaumcraft-6.1.5-beta-1.jar, and the same version in
+# neoforge.mods.toml). Stable releases are made by release.yml.
+#  - base: the patch after the last stable tag (v6.1.4 gives 6.1.5). A manual run can choose a
+#    higher one, such as 6.2.0, and the next betas stay on it.
+#  - N: counts up from 1 for each base.
+# A manual run is only offered by GitHub once this file is also on the default branch.
+on:
+  push:
+    branches: [dev]
+    paths-ignore: ['docs/**', '**.md']
+  workflow_dispatch:
+    inputs:
+      base:
+        description: 'Base version without the v or the beta suffix, e.g. 6.2.0 (empty = automatic)'
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+# One at a time, so that two runs cannot pick the same number.
+concurrency:
+  group: beta
+  cancel-in-progress: false
+
+jobs:
+  beta:
+    if: github.ref == 'refs/heads/dev'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve version
+        id: version
+        env:
+          INPUT_BASE: ${{ inputs.base }}
+        run: .github/scripts/next-beta.sh "$INPUT_BASE" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - run: chmod +x gradlew
+
+      - name: Build jars
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        # -P overrides mod_version in the root project and in the addons. Every addon that dev has is included.
+        run: |
+          ./gradlew build "-Pmod_version=$VERSION" --no-configuration-cache
+          mkdir dist
+          cp "build/libs/thaumcraft-$VERSION.jar" dist/
+          for addon in addons/*/; do
+            cp "$addon"build/libs/*-"$VERSION.jar" dist/
+          done
+          ls -l dist
+
+      - name: Publish pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+          PREVIOUS: ${{ steps.version.outputs.previous }}
+        run: |
+          notes=(--generate-notes)
+          if [ -n "$PREVIOUS" ]; then notes+=(--notes-start-tag "$PREVIOUS"); fi
+          gh release create "v$VERSION" dist/*.jar --prerelease --target "$GITHUB_SHA" \
+            --title "Thaumcraft $VERSION" "${notes[@]}"

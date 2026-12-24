@@ -72,6 +72,7 @@
           "recipes": [
             "thaumcraft:InfusionMatrix",
             "thaumcraft:ArcanePedestal",
+            "thaumcraft:infusion_guide",
             "thaumcraft:infusionaltar"
           ]
         }
@@ -156,7 +157,7 @@
       "key": "INFUSIONANCIENT",
       "name": "research.INFUSIONANCIENT.title",
       "icons": [
-        "thaumcraft:stone_ancient"
+        "thaumcraft:ancient_stone"
       ],
       "category": "INFUSION",
       "location": [
@@ -178,14 +179,15 @@
             "OBSERVATION;BASICS;1"
           ],
           "required_item": [
-            "thaumcraft:stone_ancient"
+            "thaumcraft:ancient_stone"
           ]
         },
         {
           "text": "research.INFUSIONANCIENT.stage.2",
           "recipes": [
             "thaumcraft:AncientPedestal",
-            "thaumcraft:infusionaltarancient"
+            "thaumcraft:infusionaltarancient",
+            "thaumcraft:EldritchStone"
           ]
         }
       ]

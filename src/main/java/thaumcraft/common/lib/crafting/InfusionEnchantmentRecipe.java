@@ -55,7 +55,19 @@ public class InfusionEnchantmentRecipe extends InfusionRecipe {
 
     @Override
     public boolean matches(List<ItemStack> input, ItemStack central, Level world, @Nullable Player player) {
-        if (central == null || central.isEmpty() || player == null || !ThaumcraftCapabilities.knowsResearch(player, research)) {
+        return player != null && isKnownBy(player) && acceptsCentral(central)
+                && RecipeMatcher.findMatches(new java.util.ArrayList<>(input), getComponents()) != null;
+    }
+
+    @Override
+    public boolean isKnownBy(Player player) {
+        return ThaumcraftCapabilities.knowsResearch(player, research);
+    }
+
+    /** A tool of the right class that can still take a rank. */
+    @Override
+    public boolean acceptsCentral(ItemStack central) {
+        if (central == null || central.isEmpty()) {
             return false;
         }
         if (EnumInfusionEnchantment.getInfusionEnchantmentLevel(central, enchantment) >= enchantment.maxLevel) {
@@ -64,8 +76,7 @@ public class InfusionEnchantmentRecipe extends InfusionRecipe {
         if (!enchantment.toolClasses.contains("all") && !fitsToolClass(central)) {
             return false;
         }
-        return (getRecipeInput().isEmpty() || getRecipeInput().test(central))
-                && RecipeMatcher.findMatches(new java.util.ArrayList<>(input), getComponents()) != null;
+        return getRecipeInput().isEmpty() || getRecipeInput().test(central);
     }
 
     /**

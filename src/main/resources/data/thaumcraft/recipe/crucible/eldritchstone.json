@@ -1,0 +1,19 @@
+{
+  "type": "thaumcraft:crucible",
+  "research": "INFUSIONANCIENT",
+  "catalyst": [
+    {
+      "item": "thaumcraft:ancient_stone"
+    },
+    {
+      "item": "thaumcraft:ancient_stone_nospawn"
+    }
+  ],
+  "aspects": {
+    "alienis": 10
+  },
+  "result": {
+    "id": "thaumcraft:stone_eldritch_tile",
+    "count": 1
+  }
+}

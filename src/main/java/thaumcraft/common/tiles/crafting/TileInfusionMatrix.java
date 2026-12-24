@@ -59,6 +59,7 @@ import thaumcraft.api.crafting.IInfusionStabiliserExt;
 import thaumcraft.api.crafting.InfusionRecipe;
 import thaumcraft.common.blocks.basic.BlockPillar;
 import thaumcraft.common.blocks.devices.BlockPedestal;
+import thaumcraft.common.config.ConfigBlocks;
 import thaumcraft.common.lib.InternalMethodHandler;
 import thaumcraft.common.lib.SoundsTC;
 import thaumcraft.common.lib.crafting.ThaumcraftCraftingManager;
@@ -78,10 +79,14 @@ import thaumcraft.common.tiles.devices.TileStabilizer;
  * symmetric stabilizers (candles, skulls) and lost each cycle according to the recipe's instability; while
  * negative, random instability events can fire.
  * <p>
- * TODO: research (!INSTABILITY), the eldritch and ancient
- * pillars and pedestals, matrix speed and cost upgrades, the instability stabilizer and XP recipes (recipeType 1).
+ * Ancient and eldritch pillars and pedestals, and the speed and cost stones under the pillars, change its speed, cost
+ * and stability (getSurroundings).
+ * <p>
+ * TODO: XP recipes (recipeType 1).
  */
 public class TileInfusionMatrix extends TileThaumcraft implements thaumcraft.api.items.IGogglesDisplayExtended, IInteractWithCaster, IAspectContainer {
+    /** The x and z offsets of the four pillars. */
+    private static final int[][] CORNERS = {{-1, -1}, {1, -1}, {1, 1}, {-1, 1}};
     private static final DecimalFormat myFormatter = new DecimalFormat("#######.##");
 
     private final List<BlockPos> pedestals = new ArrayList<>();
@@ -533,6 +538,12 @@ public class TileInfusionMatrix extends TileThaumcraft implements thaumcraft.api
         level.playSound(null, worldPosition, SoundsTC.WAND.get(), SoundSource.BLOCKS, 0.5f, 1.0f);
     }
 
+    /** The pedestals this matrix takes ingredients from (not the central one), searched again now. */
+    public List<BlockPos> findPedestals() {
+        getSurroundings();
+        return List.copyOf(pedestals);
+    }
+
     private void getSurroundings() {
         Set<Long> stuff = new HashSet<>();
         pedestals.clear();
@@ -588,8 +599,49 @@ public class TileInfusionMatrix extends TileThaumcraft implements thaumcraft.api
             stuff.remove(c2.asLong());
             stuff.remove(lp);
         }
-        // TODO: ancient and eldritch pillars, matrix speed/cost blocks below the corners, ancient and eldritch pedestals.
+        if (allPillars(ConfigBlocks.pillarAncient.get())) {
+            --cycleTime;
+            costMult -= 0.1f;
+            stabilityReplenish -= 0.1f;
+        }
+        if (allPillars(ConfigBlocks.pillarEldritch.get())) {
+            cycleTime -= 3;
+            costMult += 0.05f;
+            stabilityReplenish += 0.2f;
+        }
+        for (int[] c : CORNERS) {
+            BlockState below = level.getBlockState(worldPosition.offset(c[0], -3, c[1]));
+            if (below.is(ConfigBlocks.matrixSpeed.get())) {
+                --cycleTime;
+                costMult += 0.01f;
+            }
+            if (below.is(ConfigBlocks.matrixCost.get())) {
+                ++cycleTime;
+                costMult -= 0.02f;
+            }
+        }
         countDelay = cycleTime / 2;
+        for (BlockPos cc : pedestals) {
+            BlockState ped = level.getBlockState(cc);
+            if (ped.is(ConfigBlocks.pedestalEldritch.get())) {
+                costMult += 0.0025f;
+            }
+            if (ped.is(ConfigBlocks.pedestalAncient.get())) {
+                costMult -= 0.01f;
+            }
+        }
+    }
+
+    private boolean allPillars(Block pillar) {
+        for (int[] c : CORNERS) {
+            if (!level.getBlockState(worldPosition.offset(c[0], -2, c[1])).is(pillar)) return false;
+        }
+        return true;
+    }
+
+    /** Ticks between two steps of a craft, as of the last look at the surroundings. */
+    public int getCountDelay() {
+        return countDelay;
     }
 
     private float calcDeminishingReturns(Block b, float base) {
