@@ -53,6 +53,8 @@ public final class TCNetwork {
                         thaumcraft.common.lib.network.fx.PacketFXBlockSparkle::handle)
                 .playToClient(thaumcraft.common.lib.network.fx.PacketFXBlockZap.TYPE, thaumcraft.common.lib.network.fx.PacketFXBlockZap.STREAM_CODEC,
                         thaumcraft.common.lib.network.fx.PacketFXBlockZap::handle)
+                .playToClient(thaumcraft.common.lib.network.fx.PacketFXBoreDig.TYPE, thaumcraft.common.lib.network.fx.PacketFXBoreDig.STREAM_CODEC,
+                        thaumcraft.common.lib.network.fx.PacketFXBoreDig::handle)
                 .playToClient(PacketFXBlockMist.TYPE, PacketFXBlockMist.STREAM_CODEC, PacketFXBlockMist::handle)
                 .playToClient(PacketFXScanSource.TYPE, PacketFXScanSource.STREAM_CODEC, PacketFXScanSource::handle)
                 .playToClient(PacketSyncKnowledge.TYPE, PacketSyncKnowledge.STREAM_CODEC, PacketSyncKnowledge::handle)

@@ -242,11 +242,13 @@ public final class ConfigItems {
             ITEMS.registerItem("golem", thaumcraft.common.golems.ItemGolemPlacer::new);
     public static final DeferredItem<thaumcraft.common.golems.ItemGolemBell> golemBell =
             ITEMS.registerItem("golem_bell", thaumcraft.common.golems.ItemGolemBell::new);
-    /** ItemTurretPlacer: "basic","advanced" */
+    /** ItemTurretPlacer: "basic","advanced","bore" */
     public static final DeferredItem<thaumcraft.common.entities.construct.ItemTurretPlacer> turretBasic = ITEMS.registerItem("turret_basic",
             p -> new thaumcraft.common.entities.construct.ItemTurretPlacer(thaumcraft.common.registry.TCEntities.TURRET_BASIC, p));
     public static final DeferredItem<thaumcraft.common.entities.construct.ItemTurretPlacer> turretAdvanced = ITEMS.registerItem("turret_advanced",
             p -> new thaumcraft.common.entities.construct.ItemTurretPlacer(thaumcraft.common.registry.TCEntities.TURRET_ADVANCED, p));
+    public static final DeferredItem<thaumcraft.common.entities.construct.ItemTurretPlacer> turretBore = ITEMS.registerItem("turret_bore",
+            p -> new thaumcraft.common.entities.construct.ItemTurretPlacer(thaumcraft.common.registry.TCEntities.ARCANE_BORE, p));
     public static final DeferredItem<Item> moduleVision = ITEMS.registerSimpleItem("module_vision");
     public static final DeferredItem<Item> moduleAggression = ITEMS.registerSimpleItem("module_aggression");
 

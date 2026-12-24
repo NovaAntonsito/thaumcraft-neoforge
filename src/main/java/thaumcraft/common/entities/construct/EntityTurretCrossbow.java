@@ -6,16 +6,11 @@ import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.SimpleMenuProvider;
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -27,7 +22,6 @@ import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.monster.RangedAttackMob;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.entity.player.Inventory;
@@ -36,7 +30,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.BaseRailBlock;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.entity.DispenserBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -51,7 +44,7 @@ import thaumcraft.common.lib.SoundsTC;
  * Port of EntityTurretCrossbow: a crossbow on a tripod that shoots the hostile mobs it sees. It spends the arrows in
  * its hand, takes more from an upward dispenser right below, and an arcane activator rail switches it on and off.
  */
-public class EntityTurretCrossbow extends EntityOwnedConstruct implements RangedAttackMob {
+public class EntityTurretCrossbow extends EntityPlacedConstruct implements RangedAttackMob {
     private static final byte EVENT_SHOOT = 16;
     private static final byte EVENT_LOAD = 17;
     private static final int LOAD_TICKS = 10;
@@ -167,19 +160,10 @@ public class EntityTurretCrossbow extends EntityOwnedConstruct implements Ranged
         if (tickCount % 80 == 0) {
             heal(1.0f);
         }
-        BlockState rail = getRail(this);
+        BlockState rail = getRail();
         if (rail != null && rail.getBlock() instanceof BlockActivatorRail) {
             setNoAi(rail.getValue(BlockActivatorRail.POWERED));
         }
-    }
-
-    /** The rail a construct is on, standing or in a cart. */
-    @Nullable
-    static BlockState getRail(EntityOwnedConstruct construct) {
-        BlockPos pos = construct.blockPosition();
-        BlockState below = construct.level().getBlockState(pos.below());
-        BlockState state = BaseRailBlock.isRail(below) ? below : construct.level().getBlockState(pos);
-        return BaseRailBlock.isRail(state) ? state : null;
     }
 
     private void updateLoadProgress() {
@@ -218,32 +202,10 @@ public class EntityTurretCrossbow extends EntityOwnedConstruct implements Ranged
         }
     }
 
-    // ---- Being hit and moved ----
-
-    @Override
-    public boolean hurt(DamageSource source, float amount) {
-        setYRot(getYRot() + (float) (random.nextGaussian() * 45.0));
-        setXRot(getXRot() + (float) (random.nextGaussian() * 20.0));
-        return super.hurt(source, amount);
-    }
-
-    @Override
-    public void knockback(double strength, double x, double z) {
-        super.knockback(strength, x, z);
-        Vec3 motion = getDeltaMovement();
-        if (motion.y > 0.1) {
-            setDeltaMovement(motion.x, 0.1, motion.z);
-        }
-    }
-
     /** How many times less it moves sideways. */
+    @Override
     protected double getHeaviness() {
         return 20.0;
-    }
-
-    @Override
-    public void move(MoverType type, Vec3 pos) {
-        super.move(type, new Vec3(pos.x / getHeaviness(), pos.y, pos.z / getHeaviness()));
     }
 
     @Override
@@ -253,38 +215,14 @@ public class EntityTurretCrossbow extends EntityOwnedConstruct implements Ranged
 
     // ---- The owner ----
 
-    /** Whatever arrows it had left always drop. */
     @Override
-    public void die(DamageSource cause) {
-        boolean first = !dead;
-        super.die(cause);
-        if (first && dead && !level().isClientSide) {
-            dropHeldItem();
-        }
-    }
-
     protected Item getPlacer() {
         return ConfigItems.turretBasic.get();
     }
 
+    @Override
     protected AbstractContainerMenu createMenu(int id, Inventory inventory) {
         return new ContainerTurretBasic(id, inventory, this);
-    }
-
-    @Override
-    protected InteractionResult mobInteract(Player player, InteractionHand hand) {
-        if (!isAlive() || !isOwner(player)) {
-            return super.mobInteract(player, hand);
-        }
-        if (!level().isClientSide) {
-            if (player.isShiftKeyDown()) {
-                pickUp(getPlacer());
-            } else {
-                player.openMenu(new SimpleMenuProvider((id, inventory, p) -> createMenu(id, inventory), getDisplayName()),
-                        buf -> buf.writeVarInt(getId()));
-            }
-        }
-        return InteractionResult.sidedSuccess(level().isClientSide);
     }
 
     /** Aims at the target when not shooting, and for a while after losing it (EntityAIWatchTarget). */

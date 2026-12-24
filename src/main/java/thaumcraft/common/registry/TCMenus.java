@@ -73,6 +73,9 @@ public final class TCMenus {
             () -> IMenuTypeExtension.create(thaumcraft.common.container.ContainerTurretBasic::new));
     public static final Supplier<MenuType<thaumcraft.common.container.ContainerTurretAdvanced>> TURRET_ADVANCED = MENUS.register("turret_advanced",
             () -> IMenuTypeExtension.create(thaumcraft.common.container.ContainerTurretAdvanced::new));
+    /** ProxyGUI id 14: the arcane bore. */
+    public static final Supplier<MenuType<thaumcraft.common.container.ContainerArcaneBore>> ARCANE_BORE = MENUS.register("arcane_bore",
+            () -> IMenuTypeExtension.create(thaumcraft.common.container.ContainerArcaneBore::new));
 
     private TCMenus() {
     }

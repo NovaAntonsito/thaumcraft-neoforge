@@ -589,7 +589,7 @@
       "key": "ARCANEBORE",
       "name": "research.ARCANEBORE.title",
       "icons": [
-        "thaumcraft:turret;1;2"
+        "thaumcraft:turret_bore"
       ],
       "category": "ARTIFICE",
       "location": [

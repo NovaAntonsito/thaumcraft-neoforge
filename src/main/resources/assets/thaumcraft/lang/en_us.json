@@ -2584,5 +2584,11 @@
   "item.thaumcraft.turret_advanced": "Advanced Automated Crossbow",
   "entity.thaumcraft.turret_basic": "Automated Crossbow",
   "entity.thaumcraft.turret_advanced": "Advanced Automated Crossbow",
-  "button.turretfocus.4.tip": "Turns the choices above around: of those, it only shoots your allies and pets, never you."
+  "button.turretfocus.4.tip": "Turns the choices above around: of those, it only shoots your allies and pets, never you.",
+  "item.thaumcraft.turret_bore": "Arcane Bore",
+  "entity.thaumcraft.arcane_bore": "Arcane Bore",
+  "gui.thaumcraft.bore.width": "Width: %s",
+  "gui.thaumcraft.bore.depth": "Depth: %s",
+  "gui.thaumcraft.bore.speed": "Speed: +%s",
+  "gui.thaumcraft.bore.other": "Other properties:"
 }

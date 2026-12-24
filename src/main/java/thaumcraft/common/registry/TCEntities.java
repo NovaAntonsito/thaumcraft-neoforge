@@ -63,6 +63,11 @@ public final class TCEntities {
             () -> EntityType.Builder.<thaumcraft.common.entities.construct.EntityTurretCrossbowAdvanced>of(thaumcraft.common.entities.construct.EntityTurretCrossbowAdvanced::new, MobCategory.MISC)
                     .sized(0.95f, 1.5f).eyeHeight(1.0f).clientTrackingRange(4).updateInterval(3).build("turret_advanced"));
 
+    /** ConfigEntities: "ArcaneBore", tracked up to 64 blocks, updates every 3 ticks. */
+    public static final Supplier<EntityType<thaumcraft.common.entities.construct.EntityArcaneBore>> ARCANE_BORE = ENTITY_TYPES.register("arcane_bore",
+            () -> EntityType.Builder.<thaumcraft.common.entities.construct.EntityArcaneBore>of(thaumcraft.common.entities.construct.EntityArcaneBore::new, MobCategory.MISC)
+                    .sized(0.9f, 0.9f).eyeHeight(0.8125f).clientTrackingRange(4).updateInterval(3).build("arcane_bore"));
+
     /** ConfigEntities: "GolemDart", tracked up to 64 blocks, updates every 20 ticks. */
     public static final Supplier<EntityType<thaumcraft.common.entities.projectile.EntityGolemDart>> GOLEM_DART = ENTITY_TYPES.register("golem_dart",
             () -> EntityType.Builder.<thaumcraft.common.entities.projectile.EntityGolemDart>of(thaumcraft.common.entities.projectile.EntityGolemDart::new, MobCategory.MISC)
@@ -257,6 +262,7 @@ public final class TCEntities {
         event.put(GOLEM.get(), thaumcraft.common.golems.EntityThaumcraftGolem.createAttributes().build());
         event.put(TURRET_BASIC.get(), thaumcraft.common.entities.construct.EntityTurretCrossbow.createAttributes().build());
         event.put(TURRET_ADVANCED.get(), thaumcraft.common.entities.construct.EntityTurretCrossbowAdvanced.createAttributes().build());
+        event.put(ARCANE_BORE.get(), thaumcraft.common.entities.construct.EntityArcaneBore.createAttributes().build());
         event.put(SPELL_BAT.get(), thaumcraft.common.entities.monster.EntitySpellBat.createAttributes().build());
         event.put(TAINT_SEED.get(), thaumcraft.common.entities.monster.tainted.EntityTaintSeed.createAttributes().build());
         event.put(TAINT_SEED_PRIME.get(), thaumcraft.common.entities.monster.tainted.EntityTaintSeedPrime.createAttributes().build());
