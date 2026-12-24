@@ -22,14 +22,17 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import thaumcraft.Thaumcraft;
 import thaumcraft.common.config.ConfigBlocks;
 import thaumcraft.common.entities.monster.tainted.EntityTaintSeed;
+import thaumcraft.common.entities.monster.tainted.host.EntityTaintedCreeper;
 import thaumcraft.common.entities.monster.tainted.host.EntityTaintedEndermite;
 import thaumcraft.common.entities.monster.tainted.host.EntityTaintedHost;
 import thaumcraft.common.entities.monster.tainted.host.EntityTaintedHusk;
 import thaumcraft.common.entities.monster.tainted.host.EntityTaintedLarva;
 import thaumcraft.common.entities.monster.tainted.host.EntityTaintedSilverfish;
 import thaumcraft.common.entities.monster.tainted.host.EntityTaintedSkeleton;
+import thaumcraft.common.entities.monster.tainted.host.EntityTaintedSlime;
 import thaumcraft.common.entities.monster.tainted.host.EntityTaintedSpider;
 import thaumcraft.common.entities.monster.tainted.host.EntityTaintedZombie;
+import thaumcraft.common.entities.monster.tainted.host.EntityTaintedZombieVillager;
 import thaumcraft.common.entities.monster.tainted.host.TaintedHosts;
 import thaumcraft.common.lib.utils.EntityUtils;
 import thaumcraft.common.registry.TCEntities;
@@ -67,6 +70,31 @@ public class TaintedHostTests {
             convertAndCheck(helper, EntityType.HUSK, TCEntities.TAINTED_HUSK.get(), 25.0f);
             convertAndCheck(helper, EntityType.SKELETON, TCEntities.TAINTED_SKELETON.get(), 25.0f);
             convertAndCheck(helper, EntityType.ENDERMITE, TCEntities.TAINTED_ENDERMITE.get(), 10.0f);
+        });
+    }
+
+    /** The hosts of tier 2 need an infestation of tier 2. */
+    @GameTest(template = ARENA, batch = "taint_near", timeoutTicks = 60)
+    public static void tierTwoHostsWaitForTierTwo(GameTestHelper helper) {
+        withSeed(helper, () -> {
+            for (EntityType<? extends Mob> type : java.util.List.of(EntityType.ZOMBIE_VILLAGER, EntityType.CREEPER)) {
+                Mob mob = helper.spawnWithNoFreeWill(type, new BlockPos(5, 2, 5));
+                EntityUtils.makeTainted(mob);
+                helper.assertTrue(mob.isAlive() && EntityUtils.getChampionMod(mob) == 13, type + " must stay itself at tier 1");
+                mob.discard();
+            }
+            thaumcraft.common.blocks.world.taint.TaintHelper.addTaintSeed(helper.getLevel(), helper.absolutePos(new BlockPos(12, 2, 12)), 2);
+            convertAndCheck(helper, EntityType.ZOMBIE_VILLAGER, TCEntities.TAINTED_ZOMBIE_VILLAGER.get(), 30.0f);
+            convertAndCheck(helper, EntityType.CREEPER, TCEntities.TAINTED_CREEPER.get(), 30.0f);
+            for (int size : new int[] { 1, 2, 4 }) {
+                net.minecraft.world.entity.monster.Slime slime = helper.spawnWithNoFreeWill(EntityType.SLIME, new BlockPos(5, 2, 5));
+                slime.setSize(size, true);
+                EntityUtils.makeTainted(slime);
+                helper.assertTrue(slime.isRemoved() == (size == 4), "only big slimes turn, not one of size " + size);
+                slime.discard();
+            }
+            helper.assertEntitiesPresent(TCEntities.TAINTED_SLIME.get(), 1);
+            helper.assertTrue(helper.getEntities(EntityType.SLIME).isEmpty(), "the slime must not split when it turns");
         });
     }
 
@@ -154,8 +182,12 @@ public class TaintedHostTests {
                 mob.discard();
             }
             helper.assertTrue(seen.equals(java.util.Set.of(TCEntities.TAINTED_SILVERFISH.get(), TCEntities.TAINTED_ENDERMITE.get())), "came out: " + seen);
-            Mob creeper = TaintBrood.create(helper.getLevel(), EntityType.CREEPER, 2);
-            helper.assertTrue(creeper != null && creeper.getType() == EntityType.CREEPER, "a creeper has no host yet");
+            Mob pillager = TaintBrood.create(helper.getLevel(), EntityType.PILLAGER, 2);
+            helper.assertTrue(pillager != null && pillager.getType() == EntityType.PILLAGER, "a pillager has no host yet");
+            for (EntityType<? extends Mob> type : java.util.List.of(EntityType.ZOMBIE_VILLAGER, EntityType.SLIME, EntityType.CREEPER)) {
+                helper.assertTrue(!(TaintBrood.create(helper.getLevel(), type, 1) instanceof EntityTaintedHost), type + " has no host at tier 1");
+                helper.assertTrue(TaintBrood.create(helper.getLevel(), type, 2) instanceof EntityTaintedHost, type + " must be born as a host at tier 2");
+            }
             for (EntityType<? extends Mob> type : java.util.List.of(EntityType.ZOMBIE, EntityType.HUSK, EntityType.SKELETON, EntityType.SPIDER)) {
                 helper.assertTrue(TaintBrood.create(helper.getLevel(), type, 1) instanceof EntityTaintedHost, type + " must be born as a host");
             }
@@ -203,10 +235,7 @@ public class TaintedHostTests {
     private static <T extends EntityTaintedHost> void duel(GameTestHelper helper, EntityType<T> type, Consumer<T> each, LivingEntity victim,
             java.util.function.BiConsumer<T, Watch> check) {
         T host = helper.spawn(type, HOST_AT);
-        // Only the special attack: no bites in between, nor walks out of its reach.
-        host.goalSelector.removeAllGoals(g -> g instanceof net.minecraft.world.entity.ai.goal.MeleeAttackGoal
-                || g instanceof net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal);
-        host.targetSelector.removeAllGoals(g -> true);
+        onlySpecial(host);
         Watch w = new Watch();
         w.lastHealth = victim.getHealth();
         helper.onEachTick(() -> {
@@ -234,6 +263,13 @@ public class TaintedHostTests {
             w.highest = Math.max(w.highest, victim.getY() - helper.absoluteVec(VICTIM_AT).y);
             w.held |= victim.hasEffect(TCMobEffects.TAINT_HOLD);
         });
+    }
+
+    /** Leaves a host with its special attack alone: no bites in between, nor walks out of its reach, nor targets of its own. */
+    private static void onlySpecial(EntityTaintedHost host) {
+        host.goalSelector.removeAllGoals(g -> g instanceof net.minecraft.world.entity.ai.goal.MeleeAttackGoal
+                || g instanceof net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal);
+        host.targetSelector.removeAllGoals(g -> true);
     }
 
     private static Mob victim(GameTestHelper helper) {
@@ -465,8 +501,7 @@ public class TaintedHostTests {
     public static void larvaeDieWithTheirBody(GameTestHelper helper) {
         Mob victim = victim(helper);
         EntityTaintedEndermite body = helper.spawn(TCEntities.TAINTED_ENDERMITE.get(), HOST_AT);
-        body.targetSelector.removeAllGoals(g -> true);
-        body.goalSelector.removeAllGoals(g -> g instanceof net.minecraft.world.entity.ai.goal.MeleeAttackGoal);
+        onlySpecial(body);
         boolean[] killed = new boolean[1];
         helper.onEachTick(() -> {
             body.setTarget(victim);
@@ -478,6 +513,141 @@ public class TaintedHostTests {
                     helper.succeed();
                 });
             }
+        });
+    }
+
+    @GameTest(template = ARENA, batch = "attacks", timeoutTicks = 400)
+    public static void villagerScreamShovesAndCalls(GameTestHelper helper) {
+        Mob victim = victim(helper);
+        victim.teleportTo(victim.getX() - 1.5, victim.getY(), victim.getZ());
+        double start = victim.getX();
+        EntityTaintedZombie friend = helper.spawn(TCEntities.TAINTED_ZOMBIE.get(), new Vec3(3.5, 2.0, 12.5));
+        friend.goalSelector.removeAllGoals(g -> true);
+        friend.targetSelector.removeAllGoals(g -> true);
+        duel(helper, TCEntities.TAINTED_ZOMBIE_VILLAGER.get(), z -> {
+            if (z.getPhase() == EntityTaintedHost.WARN) {
+                helper.assertTrue(friend.getTarget() == null, "nobody has called yet");
+            } else if (z.getPhase() == EntityTaintedZombieVillager.SCREAM && z.getPhaseTicks() == 10) {
+                helper.assertTrue(friend.getTarget() == victim, "the scream must call the others");
+                helper.assertTrue(victim.hasEffect(MobEffects.CONFUSION), "the scream must dizzy");
+            }
+        }, victim, (z, w) -> {
+            near(helper, "villager first damage tick", w.firstDamage, EntityTaintedZombieVillager.WARN_TICKS, 34);
+            near(helper, "villager waves", w.hits, 3, 4);
+            near(helper, "villager damage", 100.0f - victim.getHealth(), 4.5, 7.0);
+            near(helper, "villager push", victim.getX() - start, 2.0, 7.0);
+        });
+    }
+
+    @GameTest(template = ARENA, batch = "attacks", timeoutTicks = 400)
+    public static void aWallStopsTheScream(GameTestHelper helper) {
+        Mob victim = victim(helper);
+        victim.teleportTo(victim.getX() - 1.5, victim.getY(), victim.getZ());
+        duel(helper, TCEntities.TAINTED_ZOMBIE_VILLAGER.get(), z -> {
+            if (z.getPhase() == EntityTaintedHost.WARN && z.getPhaseTicks() == 20) {
+                for (int y = 2; y < 5; y++) {
+                    for (int d = 6; d < 9; d++) {
+                        helper.setBlock(new BlockPos(5, y, d), net.minecraft.world.level.block.Blocks.STONE);
+                    }
+                }
+            }
+        }, victim, (z, w) -> near(helper, "villager hits through a wall", w.hits, 0, 0));
+    }
+
+    @GameTest(template = ARENA, batch = "attacks", timeoutTicks = 400)
+    public static void slimeSwallowsAndSpits(GameTestHelper helper) {
+        Mob victim = victim(helper);
+        int[] air = { 1000 };
+        boolean[] inside = new boolean[1];
+        duel(helper, TCEntities.TAINTED_SLIME.get(), z -> {
+            air[0] = Math.min(air[0], victim.getAirSupply());
+            if (z.getPhase() == EntityTaintedSlime.DIGEST && z.getPhaseTicks() == 20) {
+                inside[0] = z.getBoundingBox().contains(victim.getBoundingBox().getCenter()) && z.distanceTo(victim) < 0.7;
+            }
+        }, victim, (z, w) -> {
+            near(helper, "slime first damage tick", w.firstDamage, EntityTaintedSlime.WARN_TICKS + EntityTaintedSlime.LEAP_TICKS, 45);
+            near(helper, "slime hits", w.hits, 5, 5);
+            near(helper, "slime damage", 100.0f - victim.getHealth(), 8.0, 10.0);
+            near(helper, "slime air left", air[0], 0, 30);
+            helper.assertTrue(inside[0], "the victim must be inside while it is digested");
+            helper.assertTrue(!victim.hasEffect(TCMobEffects.TAINT_HOLD), "and free when spat");
+            near(helper, "slime spit distance", victim.distanceTo(z), 2.0, 9.0);
+        });
+    }
+
+    @GameTest(template = ARENA, batch = "attacks", timeoutTicks = 400)
+    public static void hurtingTheSlimeMakesItSpit(GameTestHelper helper) {
+        Mob victim = victim(helper);
+        int[] digested = new int[1];
+        duel(helper, TCEntities.TAINTED_SLIME.get(), z -> {
+            if (z.getPhase() == EntityTaintedSlime.DIGEST) {
+                digested[0]++;
+                if (z.getPhaseTicks() == 10) {
+                    z.hurt(helper.getLevel().damageSources().generic(), EntityTaintedSlime.LET_GO);
+                }
+            }
+        }, victim, (z, w) -> near(helper, "slime ticks full when hurt", digested[0], 9, 14));
+    }
+
+    @GameTest(template = ARENA, batch = "attacks", timeoutTicks = 400)
+    public static void slimeMissesWhoLeavesTheCircle(GameTestHelper helper) {
+        Mob victim = victim(helper);
+        duel(helper, TCEntities.TAINTED_SLIME.get(), z -> {
+            if (z.getPhase() == EntityTaintedHost.WARN && z.getPhaseTicks() == 20) {
+                victim.teleportTo(victim.getX() + 2.6, victim.getY(), victim.getZ() + 2.0);
+            }
+        }, victim, (z, w) -> near(helper, "slime hits on a dodge", w.hits, 0, 0));
+    }
+
+    /** It hops to who it wants to bite, and bites. */
+    @GameTest(template = ARENA, batch = "attacks", timeoutTicks = 400)
+    public static void slimeHopsToItsTarget(GameTestHelper helper) {
+        Mob victim = victim(helper);
+        EntityTaintedSlime slime = helper.spawn(TCEntities.TAINTED_SLIME.get(), HOST_AT);
+        slime.targetSelector.removeAllGoals(g -> true);
+        helper.onEachTick(() -> {
+            slime.setSpecialCooldown(40);
+            slime.setTarget(victim);
+            if (victim.getHealth() < 100.0f) {
+                helper.succeed();
+            }
+        });
+    }
+
+    /** The blast reaches as far as the mark, spares the tainted, and leaves fibres on infested land. */
+    @GameTest(template = ARENA, batch = "taint_blast", timeoutTicks = 200)
+    public static void creeperBlastStaysInTheMark(GameTestHelper helper) {
+        spawnSeed(helper);
+        Mob near = victim(helper);
+        near.teleportTo(near.getX() - 2.5, near.getY(), near.getZ());
+        Mob far = victim(helper);
+        far.teleportTo(far.getX() + 0.7, far.getY(), far.getZ() + 1.0);
+        EntityTaintedZombie friend = helper.spawn(TCEntities.TAINTED_ZOMBIE.get(), HOST_AT.add(0.0, 0.0, 2.0));
+        friend.setNoAi(true);
+        EntityTaintedCreeper creeper = helper.spawn(TCEntities.TAINTED_CREEPER.get(), HOST_AT);
+        onlySpecial(creeper);
+        int[] fuse = new int[1];
+        helper.onEachTick(() -> {
+            if (creeper.isAlive()) {
+                creeper.setTarget(near);
+                if (creeper.getPhase() == EntityTaintedHost.WARN) {
+                    fuse[0]++;
+                }
+                return;
+            }
+            near(helper, "creeper fuse", fuse[0], EntityTaintedCreeper.WARN_TICKS - 1, EntityTaintedCreeper.WARN_TICKS + 1);
+            near(helper, "creeper damage at 2 blocks", 100.0f - near.getHealth(), 10.0, 45.0);
+            near(helper, "creeper damage out of the mark", 100.0f - far.getHealth(), 0.0, 0.0);
+            helper.assertTrue(friend.getHealth() == friend.getMaxHealth(), "the blast must spare tainted mobs");
+            int fibres = 0;
+            for (BlockPos pos : BlockPos.betweenClosed(new BlockPos(0, 0, 0), new BlockPos(12, 5, 14))) {
+                if (helper.getBlockState(pos).is(ConfigBlocks.taintFibre.get())) {
+                    fibres++;
+                }
+            }
+            near(helper, "creeper fibres", fibres, 1, 60);
+            clear(helper);
+            helper.succeed();
         });
     }
 
@@ -500,8 +670,7 @@ public class TaintedHostTests {
     public static void killingTheHolderFreesTheVictim(GameTestHelper helper) {
         Mob victim = victim(helper);
         EntityTaintedZombie zombie = helper.spawn(TCEntities.TAINTED_ZOMBIE.get(), HOST_AT);
-        zombie.goalSelector.removeAllGoals(g -> g instanceof net.minecraft.world.entity.ai.goal.MeleeAttackGoal);
-        zombie.targetSelector.removeAllGoals(g -> true);
+        onlySpecial(zombie);
         boolean[] killed = new boolean[1];
         helper.onEachTick(() -> {
             zombie.setTarget(victim);

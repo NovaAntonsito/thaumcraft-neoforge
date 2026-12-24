@@ -89,26 +89,13 @@ public class EntityTaintedHusk extends EntityTaintedHost {
     }
 
     private void blow() {
-        for (LivingEntity victim : level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(LENGTH, 1.0, LENGTH), this::canHit)) {
-            if (inCone(victim) && getSensing().hasLineOfSight(victim) && strike(victim, 0.55f)) {
+        for (LivingEntity victim : victimsInCone(dir, LENGTH, FAR_WIDTH)) {
+            if (strike(victim, 0.55f)) {
                 victim.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 35), this);
                 victim.addEffect(new MobEffectInstance(MobEffects.HUNGER, 120), this);
-                // A steady shove along the wind instead of the usual jolt.
-                double push = 0.35 * (1.0 - victim.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
-                victim.setDeltaMovement(dir.x * push, 0.08, dir.z * push);
-                victim.hurtMarked = true;
+                shove(victim, dir, 0.35);
             }
         }
-    }
-
-    /** The same shape the mark draws, widened by half the body of the victim. */
-    private boolean inCone(LivingEntity victim) {
-        Vec3 to = victim.position().subtract(position());
-        double body = victim.getBbWidth() / 2.0;
-        double along = to.x * dir.x + to.z * dir.z;
-        double across = Math.abs(to.x * dir.z - to.z * dir.x);
-        return along > 0.0 && to.horizontalDistance() <= LENGTH + body
-                && across <= PacketFXTelegraph.coneHalfWidth((float) along, LENGTH, FAR_WIDTH) + body;
     }
 
     @Override

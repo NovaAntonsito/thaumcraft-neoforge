@@ -368,6 +368,136 @@ def endermite_gather():
     return mix(0.8, (suck(0.4, 180, 800), 0, 0.9), (bubbles(0.45, 22, [(0, 1), (0.45, 0.3)]), 0.05, 0.6), (slap(100, 0.05, 1.3), 0.42, 0.7), (squelch(0.2, 500), 0.42, 0.5))
 
 
+# ---- The two-faced villager: 28 ticks drawing breath, first one face and then the other, 36 screaming ----
+
+
+NASAL = [(330, 80, 1), (980, 140, 0.8), (2300, 260, 0.35)]
+
+
+def villager_idle():
+    """A villager's hum, twice, the second face late and out of tune."""
+    d = rng_u(0.7, 0.95)
+    p = rng_u(120, 140)
+    hum = [(0, p), (d * 0.3, p * 1.25), (d * 0.6, p * 1.05), (d, p * 0.8)]
+    return mix(d + 0.55, (growl(d, hum, NASAL, rough=0.45, breath=0.5, drive=1.5), 0, 0.7),
+               (growl(d, [(t, q * 1.41) for t, q in hum], NASAL, rough=0.55, breath=0.6, drive=1.5), rng_u(0.12, 0.3), 0.45), (squelch(0.2, 480), 0.4, 0.1))
+
+
+def villager_hurt():
+    p = rng_u(190, 215)
+    f = [(0, p), (0.07, p * 1.45), (0.4, p * 0.75)]
+    return mix(0.65, (growl(0.4, f, NASAL, env=[(0, 0), (0.02, 1), (0.4, 0)]), 0, 0.8),
+               (growl(0.4, [(t, q * 1.43) for t, q in f], NASAL, env=[(0, 0), (0.02, 1), (0.4, 0)]), 0.05, 0.5), (squelch(0.16, 520), 0, 0.3))
+
+
+def villager_death():
+    return mix(1.9, (growl(1.2, [(0, 210), (0.2, 240), (1.2, 70)], NASAL, rough=0.65, env=[(0, 0), (0.04, 1), (0.5, 0.8), (1.2, 0)]), 0, 0.8),
+               (growl(1.3, [(0, 300), (0.3, 330), (1.3, 95)], NASAL, rough=0.7, env=[(0, 0), (0.05, 1), (0.6, 0.7), (1.3, 0)]), 0.12, 0.5),
+               (tear(0.35, 320), 0.5, 0.4), (slap(72, 0.08), 1.2, 0.9))
+
+
+def breath_in(d, a, b, k=1.0):
+    n = N(d)
+    f = gcurve(n, [(0, a), (d, b)])
+    env = curve(n, [(0, 0), (d * 0.2, 0.4), (d * 0.85, 1), (d, 0)])
+    return norm((nb(f, 240, n) + 0.6 * nb(f * 2.3, 420, n)) * env) + 0.5 * k * growl(d, [(0, a * 0.2), (d, b * 0.2)], NASAL, rough=0.7, breath=1.4,
+                                                                                  env=[(0, 0), (d * 0.85, 1), (d, 0)])
+
+
+def villager_warn():
+    return mix(1.55, (tear(0.3, 420), 0, 0.5), (joints(0.3, 5), 0.02, 0.5), (breath_in(0.68, 480, 1050), 0.05, 0.75), (breath_in(0.75, 700, 1600), 0.63, 0.85))
+
+
+def villager_scream():
+    d = 1.8
+    env = [(0, 0), (0.03, 1), (1.5, 0.85), (d, 0)]
+    n = N(d)
+    low = growl(d, [(0, 330), (0.12, 440), (1.2, 415), (d, 300)], GAPE, rough=0.45, breath=0.6, drive=3, env=env)
+    high = growl(d, [(0, 470), (0.15, 655), (1.2, 620), (d, 420)], GAPE, rough=0.5, breath=0.6, drive=3, env=env)
+    # A wave every three ticks, as many as the rings.
+    beat = 0.7 + 0.3 * np.cos(2 * np.pi * np.arange(n) / g.SR / 0.15)
+    return mix(d + 0.5, (verb((low + 0.8 * high)[:n] * beat, 0.7, 0.3), 0, 0.9), (tear(0.2, 520), 0, 0.4))
+
+
+# ---- The digesting slime: 28 ticks trembling, 11 in the air, a bite every 11 while somebody is inside ----
+
+
+def slosh(d, f, m):
+    return mix(d + 0.3, *((squelch(rng_u(0.12, 0.25), f * rng_u(0.7, 1.4)), rng_u(0, d), rng_u(0.4, 1)) for _ in range(m)))
+
+
+def slime_idle():
+    d = rng_u(0.7, 1.0)
+    return mix(d + 0.3, (bubbles(d, 12, [(0, 0.4), (d * 0.5, 0.9), (d, 0.3)], 90, 330), 0, 0.8), (slosh(d, 300, 4), 0, 0.4),
+               (lp(growl(d, [(0, 60), (d, 48)], THROAT, rough=0.8), 700), 0, 0.3))
+
+
+def slime_hurt():
+    return mix(0.5, (slap(rng_u(120, 145), 0.06, 1.6, 2.2), 0, 0.9), (slosh(0.15, 420, 3), 0, 0.7), (bubbles(0.2, 25, [(0, 1), (0.2, 0.3)]), 0.05, 0.4))
+
+
+def slime_death():
+    return mix(1.6, (slap(85, 0.1, 1.6), 0, 1), (slosh(0.8, 300, 10), 0.05, 0.8), (bubbles(0.9, 22, [(0, 1), (0.9, 0.1)], 80, 380), 0.1, 0.7), (bones(0.5, 7, 0.8), 0.45, 0.5))
+
+
+def slime_hop():
+    return mix(0.4, (slap(rng_u(105, 130), 0.05, 1.4, 1.8), 0, 0.8), (squelch(0.2, rng_u(320, 420)), 0.01, 0.7))
+
+
+def slime_warn():
+    d = 1.4
+    n = N(d)
+    up = [(0, 0.2), (0.5, 0.45), (1.3, 1), (d, 0.8)]
+    gargle = growl(d, [(0, 48), (0.5, 66), (d, 165)], THROAT, rough=0.95, breath=0.2, drive=2.6, env=up)
+    # The bubbles climb with it.
+    y = np.zeros(n + N(0.2))
+    t = 0.0
+    while t < d - 0.05:
+        k = t / d
+        put(y, bubble(rng_u(110, 170) * (1 + 2.6 * k * k)), t, 0.4 + 0.6 * k)
+        t += rng_u(0.6, 1.4) * (0.075 - 0.045 * k)
+    return mix(d + 0.2, (slosh(0.3, 260, 4), 0, 0.5), (gargle, 0, 0.6), (y, 0, 0.9))
+
+
+def slime_leap():
+    n = N(0.5)
+    whoosh = nb(gcurve(n, [(0, 220), (0.25, 620), (0.5, 380)]), 340, n) * curve(n, [(0, 0), (0.15, 1), (0.5, 0)])
+    return mix(0.6, (slap(80, 0.07, 1.4), 0, 0.9), (suck(0.2, 160, 700), 0, 0.6), (norm(whoosh), 0.02, 0.5))
+
+
+def slime_swallow():
+    return mix(1.0, (slap(52, 0.13, 1.4, 3), 0, 1.1), (slosh(0.35, 260, 7), 0, 0.8), (suck(0.35, 700, 130), 0.12, 0.8), (bubbles(0.45, 24, [(0, 1), (0.45, 0.3)], 90, 300), 0.3, 0.6))
+
+
+def slime_digest():
+    return mix(0.55, (teeth(0.6), 0, 0.5), (slap(95, 0.05, 1.5), 0, 0.6), (hiss(0.4, 1800, 8000, [(0, 0), (0.05, 1), (0.4, 0)], 0.9), 0.02, 0.3),
+               (bubbles(0.35, 26, [(0, 1), (0.35, 0.3)], 120, 420), 0.03, 0.7))
+
+
+def slime_spit():
+    belch = growl(0.45, [(0, 62), (0.12, 100), (0.45, 55)], THROAT, rough=0.9, drive=3, env=[(0, 0), (0.02, 1), (0.28, 0.8), (0.45, 0)])
+    return mix(0.95, (suck(0.12, 140, 800), 0, 0.6), (belch, 0.05, 0.9), (slap(90, 0.07, 1.6, 2.4), 0.07, 1), (slosh(0.4, 420, 8), 0.1, 0.7))
+
+
+# ---- The flower creeper: 30 ticks of fuse while the petals open; silent until then ----
+
+
+def creeper_hurt():
+    return mix(0.5, (hiss(0.3, 1200, 6000, [(0, 0), (0.02, 1), (0.3, 0)]), 0, 0.7), (tear(0.16, 500), 0, 0.5), (squelch(0.18, 480), 0.01, 0.5))
+
+
+def creeper_death():
+    return mix(1.4, (hiss(0.9, 700, 5200, [(0, 0), (0.05, 1), (0.9, 0)]), 0, 0.7), (tear(0.4, 340), 0.1, 0.6), (slap(80, 0.07), 0.7, 0.9), (slosh(0.3, 340, 4), 0.7, 0.4))
+
+
+def creeper_warn():
+    d = 1.5
+    n = N(d)
+    fuse = hiss(d, 1600, 9000, [(0, 0.25), (0.4, 0.4), (d, 1)], 0.35)
+    whine = osc(gcurve(n, [(0, 90), (0.8, 160), (d, 420)]), n) * curve(n, [(0, 0), (0.6, 0.3), (d, 1)]) * (0.6 + 0.4 * np.abs(noise(n, 12, 34)))
+    return mix(d + 0.05, (tear(0.4, 300), 0, 0.7), (joints(0.5, 6), 0.05, 0.6), (slosh(0.4, 420, 4), 0.1, 0.4), (fuse, 0, 0.7), (lp(sat(whine, 2), 2600), 0, 0.35))
+
+
 # name: (maker, takes, peak). The idle voices sit lower than the attacks; the warnings are among the loudest.
 SOUNDS = {
     "zombie": {"idle": (zombie_idle, 3, 0.5), "hurt": (zombie_hurt, 2, 0.65), "death": (zombie_death, 1, 0.75), "warn": (zombie_warn, 1, 0.9),
@@ -383,6 +513,12 @@ SOUNDS = {
                  "leap": (skeleton_leap, 1, 0.8), "bite": (skeleton_bite, 3, 0.8), "return": (skeleton_return, 1, 0.75)},
     "endermite": {"idle": (endermite_idle, 3, 0.4), "hurt": (endermite_hurt, 2, 0.5), "death": (endermite_death, 1, 0.65), "warn": (endermite_warn, 1, 0.9),
                   "burst": (endermite_burst, 1, 0.95), "bite": (endermite_bite, 3, 0.65), "gather": (endermite_gather, 1, 0.7)},
+    "zombie_villager": {"idle": (villager_idle, 3, 0.45), "hurt": (villager_hurt, 2, 0.6), "death": (villager_death, 1, 0.7),
+                        "warn": (villager_warn, 1, 0.9), "scream": (villager_scream, 1, 0.95)},
+    "slime": {"idle": (slime_idle, 3, 0.45), "hurt": (slime_hurt, 2, 0.6), "death": (slime_death, 1, 0.7), "hop": (slime_hop, 2, 0.5),
+              "warn": (slime_warn, 1, 0.9), "leap": (slime_leap, 1, 0.8), "swallow": (slime_swallow, 1, 0.95), "digest": (slime_digest, 3, 0.75),
+              "spit": (slime_spit, 1, 0.9)},
+    "creeper": {"hurt": (creeper_hurt, 2, 0.55), "death": (creeper_death, 1, 0.65), "warn": (creeper_warn, 1, 0.95)},
 }
 
 

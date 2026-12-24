@@ -250,6 +250,28 @@ public abstract class EntityTaintedHost extends Monster implements ITaintedMob {
                 e -> canHit(e) && e.position().subtract(center).horizontalDistanceSqr() <= Mth.square(radius + e.getBbWidth() / 2.0));
     }
 
+    /** The living things in a cone like the one the mark draws, widened by half the body of each, that no block covers. */
+    protected List<LivingEntity> victimsInCone(Vec3 dir, float length, float farWidth) {
+        return level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(length, 1.0, length), e -> {
+            if (!canHit(e)) {
+                return false;
+            }
+            Vec3 to = e.position().subtract(position());
+            double body = e.getBbWidth() / 2.0;
+            double along = to.x * dir.x + to.z * dir.z;
+            double across = Math.abs(to.x * dir.z - to.z * dir.x);
+            return along > 0.0 && to.horizontalDistance() <= length + body
+                    && across <= PacketFXTelegraph.coneHalfWidth((float) along, length, farWidth) + body && hasLineOfSight(e);
+        });
+    }
+
+    /** A steady push along a direction, instead of the usual jolt of a blow. */
+    protected void shove(LivingEntity victim, Vec3 dir, double speed) {
+        double push = speed * (1.0 - victim.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE));
+        victim.setDeltaMovement(dir.x * push, 0.08, dir.z * push);
+        victim.hurtMarked = true;
+    }
+
     /** A part of this mob's attack damage. Successive blows of one attack all count, past the vanilla half second. */
     protected boolean strike(LivingEntity victim, float part) {
         victim.invulnerableTime = 0;

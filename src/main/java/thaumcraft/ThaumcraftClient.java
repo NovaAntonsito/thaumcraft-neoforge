@@ -189,6 +189,9 @@ public class ThaumcraftClient {
         event.registerEntityRenderer(TCEntities.TAINTED_SKELETON.get(), thaumcraft.client.renderers.entity.mob.RenderTaintedSkeleton::new);
         event.registerEntityRenderer(TCEntities.TAINTED_ENDERMITE.get(), thaumcraft.client.renderers.entity.mob.RenderTaintedEndermite::new);
         event.registerEntityRenderer(TCEntities.TAINTED_LARVA.get(), thaumcraft.client.renderers.entity.mob.RenderTaintedLarva::new);
+        event.registerEntityRenderer(TCEntities.TAINTED_ZOMBIE_VILLAGER.get(), thaumcraft.client.renderers.entity.mob.RenderTaintedZombieVillager::new);
+        event.registerEntityRenderer(TCEntities.TAINTED_SLIME.get(), thaumcraft.client.renderers.entity.mob.RenderTaintedSlime::new);
+        event.registerEntityRenderer(TCEntities.TAINTED_CREEPER.get(), thaumcraft.client.renderers.entity.mob.RenderTaintedCreeper::new);
     }
 
     /** The Outer Lands sky and fog (dimension_type effects "thaumcraft:outer_lands"). */
