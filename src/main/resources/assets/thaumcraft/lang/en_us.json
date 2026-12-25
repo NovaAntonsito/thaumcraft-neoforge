@@ -2583,5 +2583,17 @@
   "subtitles.thaumcraft.taint_tier_up": "The infestation awakens",
   "subtitles.thaumcraft.taint_zone_enter": "Infested land closes in",
   "subtitles.thaumcraft.taint_zone_drip": "Something drips",
-  "subtitles.thaumcraft.taint_zone_moan": "Something moans far away"
+  "subtitles.thaumcraft.taint_zone_moan": "Something moans far away",
+  "block.thaumcraft.activator_rail": "Arcane Activator Rail",
+  "item.thaumcraft.turret_basic": "Automated Crossbow",
+  "item.thaumcraft.turret_advanced": "Advanced Automated Crossbow",
+  "entity.thaumcraft.turret_basic": "Automated Crossbow",
+  "entity.thaumcraft.turret_advanced": "Advanced Automated Crossbow",
+  "button.turretfocus.4.tip": "Turns the choices above around: of those, it only shoots your allies and pets, never you.",
+  "item.thaumcraft.turret_bore": "Arcane Bore",
+  "entity.thaumcraft.arcane_bore": "Arcane Bore",
+  "gui.thaumcraft.bore.width": "Width: %s",
+  "gui.thaumcraft.bore.depth": "Depth: %s",
+  "gui.thaumcraft.bore.speed": "Speed: +%s",
+  "gui.thaumcraft.bore.other": "Other properties:"
 }

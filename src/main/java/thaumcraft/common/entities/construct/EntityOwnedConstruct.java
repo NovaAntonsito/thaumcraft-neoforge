@@ -22,6 +22,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.NameTagItem;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
@@ -102,12 +104,35 @@ public class EntityOwnedConstruct extends PathfinderMob implements OwnableEntity
     @Override
     public void tick() {
         super.tick();
-        if (getTarget() != null && isAlliedTo(getTarget())) {
+        if (getTarget() != null && mustSpare(getTarget())) {
             setTarget(null);
         }
         if (!level().isClientSide && !validSpawn) {
             discard();
         }
+    }
+
+    /** Whether it has to let go of this target. */
+    protected boolean mustSpare(LivingEntity target) {
+        return isAlliedTo(target);
+    }
+
+    /** Called when its item puts it in the world, before it is added. */
+    protected void onPlacedBy(Player player) {
+    }
+
+    /** Sneak-clicked by its owner: back to an item, and what it holds with it. */
+    protected void pickUp(Item placer) {
+        playSound(SoundsTC.ZAP.get(), 1.0f, 1.0f);
+        dropHeldItem();
+        spawnAtLocation(new ItemStack(placer), 0.5f);
+        discard();
+    }
+
+    protected void dropHeldItem() {
+        ItemStack held = getMainHandItem();
+        setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        spawnAtLocation(held, 0.5f);
     }
 
     public void setValidSpawn() {
@@ -142,7 +167,7 @@ public class EntityOwnedConstruct extends PathfinderMob implements OwnableEntity
     }
 
     public boolean isOwner(LivingEntity entityIn) {
-        return entityIn != null && entityIn == getOwnerEntity();
+        return entityIn != null && entityIn.getUUID().equals(getOwnerUUID());
     }
 
     @Nullable

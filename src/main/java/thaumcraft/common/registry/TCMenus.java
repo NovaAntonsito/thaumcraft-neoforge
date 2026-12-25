@@ -68,6 +68,15 @@ public final class TCMenus {
     public static final Supplier<MenuType<thaumcraft.common.container.ContainerInfusionGuide>> INFUSION_GUIDE = MENUS.register("infusion_guide",
             () -> IMenuTypeExtension.create(thaumcraft.common.container.ContainerInfusionGuide::new));
 
+    /** ProxyGUI ids 16 and 17: the automated crossbows. */
+    public static final Supplier<MenuType<thaumcraft.common.container.ContainerTurretBasic>> TURRET_BASIC = MENUS.register("turret_basic",
+            () -> IMenuTypeExtension.create(thaumcraft.common.container.ContainerTurretBasic::new));
+    public static final Supplier<MenuType<thaumcraft.common.container.ContainerTurretAdvanced>> TURRET_ADVANCED = MENUS.register("turret_advanced",
+            () -> IMenuTypeExtension.create(thaumcraft.common.container.ContainerTurretAdvanced::new));
+    /** ProxyGUI id 14: the arcane bore. */
+    public static final Supplier<MenuType<thaumcraft.common.container.ContainerArcaneBore>> ARCANE_BORE = MENUS.register("arcane_bore",
+            () -> IMenuTypeExtension.create(thaumcraft.common.container.ContainerArcaneBore::new));
+
     private TCMenus() {
     }
 

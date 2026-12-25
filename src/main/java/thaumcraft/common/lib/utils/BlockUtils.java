@@ -76,11 +76,11 @@ public final class BlockUtils {
 
     /**
      * Breaks a block as the player would, optionally always dropping it and with silk touch or fortune added.
-     * 1.21: the enchanted_placeholder item is replaced by a stick carrying the enchantments, and the experience
-     * comes from getExpDrop instead of the break event.
+     * 1.21: the enchanted_placeholder item is replaced by a stick carrying the enchantments, and playerDestroy
+     * already drops the experience (BlockDropsEvent).
      */
     public static boolean harvestBlock(Level world, Player p, BlockPos pos, boolean alwaysDrop, boolean silkOverride, int fortuneOverride, boolean skipEvent) {
-        if (world.isClientSide || !(p instanceof ServerPlayer player) || !(world instanceof ServerLevel sl)) {
+        if (world.isClientSide || !(p instanceof ServerPlayer player)) {
             return false;
         }
         BlockState iblockstate = world.getBlockState(pos);
@@ -123,12 +123,6 @@ public final class BlockUtils {
                     });
                 }
                 block.playerDestroy(world, player, pos, iblockstate, tileentity, fakeStack);
-            }
-        }
-        if (!player.isCreative() && flag1) {
-            int exp = iblockstate.getExpDrop(world, pos, tileentity, player, fakeStack);
-            if (exp > 0) {
-                block.popExperience(sl, pos, exp);
             }
         }
         return flag1;

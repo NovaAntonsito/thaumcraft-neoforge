@@ -24,6 +24,7 @@ import thaumcraft.Thaumcraft;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
 import thaumcraft.client.gui.GuiArcaneWorkbench;
+import thaumcraft.client.gui.GuiTurretAdvanced;
 import thaumcraft.common.aspects.ObjectAspects;
 import thaumcraft.common.config.ConfigItems;
 
@@ -72,7 +73,7 @@ public class ThaumcraftJeiPlugin implements IModPlugin {
         registration.addRecipeCatalyst(new ItemStack(ConfigItems.thaumonomicon.get()), AspectCombinationCategory.TYPE);
     }
 
-    /** Keeps the bookmarks out of the arcane workbench's recipe book. */
+    /** Keeps JEI out of the arcane workbench's recipe book and the names of the advanced turret's switches. */
     @Override
     public void registerGuiHandlers(IGuiHandlerRegistration registration) {
         registration.addGuiContainerHandler(GuiArcaneWorkbench.class, new IGuiContainerHandler<GuiArcaneWorkbench>() {
@@ -82,6 +83,12 @@ public class ThaumcraftJeiPlugin implements IModPlugin {
                 if (!book.isVisible()) return List.of();
                 int[] b = book.bounds();
                 return List.of(new Rect2i(b[0], b[1], b[2], b[3]));
+            }
+        });
+        registration.addGuiContainerHandler(GuiTurretAdvanced.class, new IGuiContainerHandler<GuiTurretAdvanced>() {
+            @Override
+            public List<Rect2i> getGuiExtraAreas(GuiTurretAdvanced screen) {
+                return screen.switchAreas();
             }
         });
     }

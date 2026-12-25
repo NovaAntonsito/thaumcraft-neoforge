@@ -31,6 +31,7 @@ public final class SoundsTC {
     public static final Supplier<SoundEvent> WAND = register("wand");
     public static final Supplier<SoundEvent> WANDFAIL = register("wandfail");
     public static final Supplier<SoundEvent> ZAP = register("zap");
+    public static final Supplier<SoundEvent> RUMBLE = register("rumble");
     public static final Supplier<SoundEvent> WIND = register("wind");
     public static final Supplier<SoundEvent> HHON = register("hhon");
     public static final Supplier<SoundEvent> HHOFF = register("hhoff");

@@ -1,6 +1,9 @@
 {
   "values": [
     "thaumcraft:golem",
+    "thaumcraft:turret_basic",
+    "thaumcraft:turret_advanced",
+    "thaumcraft:arcane_bore",
     "thaumcraft:taint_seed",
     "thaumcraft:taint_seed_prime",
     "thaumcraft:taintacle_giant",

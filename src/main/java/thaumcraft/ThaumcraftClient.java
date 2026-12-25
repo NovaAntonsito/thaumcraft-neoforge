@@ -149,6 +149,9 @@ public class ThaumcraftClient {
         event.registerBlockEntityRenderer(TCBlockEntities.GOLEM_BUILDER.get(), thaumcraft.client.renderers.tile.TileGolemBuilderRenderer::new);
         event.registerBlockEntityRenderer(TCBlockEntities.BANNER.get(), thaumcraft.client.renderers.tile.TileBannerRenderer::new);
         event.registerEntityRenderer(TCEntities.GOLEM.get(), thaumcraft.common.golems.client.RenderThaumcraftGolem::new);
+        event.registerEntityRenderer(TCEntities.TURRET_BASIC.get(), thaumcraft.client.renderers.entity.construct.RenderTurretCrossbow::new);
+        event.registerEntityRenderer(TCEntities.TURRET_ADVANCED.get(), thaumcraft.client.renderers.entity.construct.RenderTurretCrossbowAdvanced::new);
+        event.registerEntityRenderer(TCEntities.ARCANE_BORE.get(), thaumcraft.client.renderers.entity.construct.RenderArcaneBore::new);
         event.registerEntityRenderer(TCEntities.GOLEM_DART.get(), thaumcraft.client.renderers.entity.projectile.RenderDart::new);
         event.registerEntityRenderer(TCEntities.FALLING_TAINT.get(), thaumcraft.client.renderers.entity.RenderFallingTaint::new);
         event.registerEntityRenderer(TCEntities.BOTTLE_TAINT.get(), ThrownItemRenderer::new);
@@ -233,6 +236,9 @@ public class ThaumcraftClient {
         event.register(TCMenus.ESSENTIA_TERMINAL.get(), thaumcraft.client.gui.GuiEssentiaTerminal::new);
         event.register(TCMenus.GOLEM_BUILDER.get(), thaumcraft.client.gui.GuiGolemBuilder::new);
         event.register(TCMenus.SEAL.get(), thaumcraft.common.golems.client.gui.SealBaseGUI::new);
+        event.register(TCMenus.TURRET_BASIC.get(), thaumcraft.client.gui.GuiTurretBasic::new);
+        event.register(TCMenus.TURRET_ADVANCED.get(), thaumcraft.client.gui.GuiTurretAdvanced::new);
+        event.register(TCMenus.ARCANE_BORE.get(), thaumcraft.client.gui.GuiArcaneBore::new);
         event.register(TCMenus.LOGISTICS.get(), thaumcraft.client.gui.GuiLogistics::new);
     }
 
