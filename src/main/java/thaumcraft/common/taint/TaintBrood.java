@@ -28,7 +28,8 @@ public final class TaintBrood {
     private static final List<Supplier<? extends EntityType<? extends Mob>>> TIER1 = List.of(() -> EntityType.ZOMBIE, () -> EntityType.HUSK,
             () -> EntityType.SKELETON, () -> EntityType.SPIDER);
     private static final List<Supplier<? extends EntityType<? extends Mob>>> TIER2 = List.of(() -> EntityType.ZOMBIE_VILLAGER,
-            () -> EntityType.SLIME, () -> EntityType.CREEPER, () -> EntityType.PILLAGER, TCEntities.BRAINY_ZOMBIE, TCEntities.INHABITED_ZOMBIE);
+            () -> EntityType.SLIME, () -> EntityType.CREEPER, () -> EntityType.PILLAGER, () -> EntityType.PHANTOM,
+            TCEntities.BRAINY_ZOMBIE, TCEntities.INHABITED_ZOMBIE);
     private static final List<Supplier<? extends EntityType<? extends Mob>>> TIER3 = List.of(() -> EntityType.ENDERMAN, () -> EntityType.EVOKER,
             () -> EntityType.VINDICATOR, TCEntities.CULTIST_KNIGHT, TCEntities.ELDRITCH_CRAB);
     private static final List<Supplier<? extends EntityType<? extends Mob>>> GROUND = List.of(() -> EntityType.SILVERFISH, () -> EntityType.ENDERMITE);

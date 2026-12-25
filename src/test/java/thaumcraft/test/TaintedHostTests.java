@@ -22,11 +22,15 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import thaumcraft.Thaumcraft;
 import thaumcraft.common.config.ConfigBlocks;
 import thaumcraft.common.entities.monster.tainted.EntityTaintSeed;
+import thaumcraft.common.entities.monster.tainted.host.EntityTaintedBrainyZombie;
 import thaumcraft.common.entities.monster.tainted.host.EntityTaintedCreeper;
 import thaumcraft.common.entities.monster.tainted.host.EntityTaintedEndermite;
 import thaumcraft.common.entities.monster.tainted.host.EntityTaintedHost;
 import thaumcraft.common.entities.monster.tainted.host.EntityTaintedHusk;
+import thaumcraft.common.entities.monster.tainted.host.EntityTaintedInhabitedZombie;
 import thaumcraft.common.entities.monster.tainted.host.EntityTaintedLarva;
+import thaumcraft.common.entities.monster.tainted.host.EntityTaintedPhantom;
+import thaumcraft.common.entities.monster.tainted.host.EntityTaintedPillager;
 import thaumcraft.common.entities.monster.tainted.host.EntityTaintedSilverfish;
 import thaumcraft.common.entities.monster.tainted.host.EntityTaintedSkeleton;
 import thaumcraft.common.entities.monster.tainted.host.EntityTaintedSlime;
@@ -77,7 +81,8 @@ public class TaintedHostTests {
     @GameTest(template = ARENA, batch = "taint_near", timeoutTicks = 60)
     public static void tierTwoHostsWaitForTierTwo(GameTestHelper helper) {
         withSeed(helper, () -> {
-            for (EntityType<? extends Mob> type : java.util.List.of(EntityType.ZOMBIE_VILLAGER, EntityType.CREEPER)) {
+            for (EntityType<? extends Mob> type : java.util.List.of(EntityType.ZOMBIE_VILLAGER, EntityType.CREEPER, EntityType.PHANTOM, EntityType.PILLAGER,
+                    TCEntities.BRAINY_ZOMBIE.get(), TCEntities.INHABITED_ZOMBIE.get())) {
                 Mob mob = helper.spawnWithNoFreeWill(type, new BlockPos(5, 2, 5));
                 EntityUtils.makeTainted(mob);
                 helper.assertTrue(mob.isAlive() && EntityUtils.getChampionMod(mob) == 13, type + " must stay itself at tier 1");
@@ -86,6 +91,11 @@ public class TaintedHostTests {
             thaumcraft.common.blocks.world.taint.TaintHelper.addTaintSeed(helper.getLevel(), helper.absolutePos(new BlockPos(12, 2, 12)), 2);
             convertAndCheck(helper, EntityType.ZOMBIE_VILLAGER, TCEntities.TAINTED_ZOMBIE_VILLAGER.get(), 30.0f);
             convertAndCheck(helper, EntityType.CREEPER, TCEntities.TAINTED_CREEPER.get(), 30.0f);
+            convertAndCheck(helper, EntityType.PHANTOM, TCEntities.TAINTED_PHANTOM.get(), 30.0f);
+            convertAndCheck(helper, EntityType.PILLAGER, TCEntities.TAINTED_PILLAGER.get(), 36.0f);
+            convertAndCheck(helper, TCEntities.BRAINY_ZOMBIE.get(), TCEntities.TAINTED_BRAINY_ZOMBIE.get(), 38.0f);
+            convertAndCheck(helper, TCEntities.INHABITED_ZOMBIE.get(), TCEntities.TAINTED_INHABITED_ZOMBIE.get(), 45.0f);
+            helper.assertTrue(helper.getEntities(TCEntities.ELDRITCH_CRAB.get()).isEmpty(), "the crab must not come out when the husk turns");
             for (int size : new int[] { 1, 2, 4 }) {
                 net.minecraft.world.entity.monster.Slime slime = helper.spawnWithNoFreeWill(EntityType.SLIME, new BlockPos(5, 2, 5));
                 slime.setSize(size, true);
@@ -182,9 +192,10 @@ public class TaintedHostTests {
                 mob.discard();
             }
             helper.assertTrue(seen.equals(java.util.Set.of(TCEntities.TAINTED_SILVERFISH.get(), TCEntities.TAINTED_ENDERMITE.get())), "came out: " + seen);
-            Mob pillager = TaintBrood.create(helper.getLevel(), EntityType.PILLAGER, 2);
-            helper.assertTrue(pillager != null && pillager.getType() == EntityType.PILLAGER, "a pillager has no host yet");
-            for (EntityType<? extends Mob> type : java.util.List.of(EntityType.ZOMBIE_VILLAGER, EntityType.SLIME, EntityType.CREEPER)) {
+            Mob evoker = TaintBrood.create(helper.getLevel(), EntityType.EVOKER, 3);
+            helper.assertTrue(evoker != null && evoker.getType() == EntityType.EVOKER, "an evoker has no host yet");
+            for (EntityType<? extends Mob> type : java.util.List.of(EntityType.ZOMBIE_VILLAGER, EntityType.SLIME, EntityType.CREEPER,
+                    EntityType.PHANTOM, EntityType.PILLAGER, TCEntities.BRAINY_ZOMBIE.get(), TCEntities.INHABITED_ZOMBIE.get())) {
                 helper.assertTrue(!(TaintBrood.create(helper.getLevel(), type, 1) instanceof EntityTaintedHost), type + " has no host at tier 1");
                 helper.assertTrue(TaintBrood.create(helper.getLevel(), type, 2) instanceof EntityTaintedHost, type + " must be born as a host at tier 2");
             }
@@ -268,7 +279,8 @@ public class TaintedHostTests {
     /** Leaves a host with its special attack alone: no bites in between, nor walks out of its reach, nor targets of its own. */
     private static void onlySpecial(EntityTaintedHost host) {
         host.goalSelector.removeAllGoals(g -> g instanceof net.minecraft.world.entity.ai.goal.MeleeAttackGoal
-                || g instanceof net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal);
+                || g instanceof net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal
+                || g instanceof EntityTaintedPhantom.SwoopGoal);
         host.targetSelector.removeAllGoals(g -> true);
     }
 
@@ -409,7 +421,7 @@ public class TaintedHostTests {
         boolean[] seen = new boolean[6];
         duel(helper, TCEntities.TAINTED_SKELETON.get(), z -> {
             seen[z.getPhase()] = true;
-            if (z.getPhase() == EntityTaintedSkeleton.BITE && z.getPhaseTicks() == 5) {
+            if (z.getPhase() == EntityTaintedSkeleton.CLING && z.getPhaseTicks() == 5) {
                 double d = z.getParts()[0].position().distanceTo(victim.getEyePosition());
                 helper.assertTrue(d < 1.2, "the skull must be on the face, not " + d + " away");
             }
@@ -436,7 +448,7 @@ public class TaintedHostTests {
         }, player, (z, w) -> {
             player.discard();
             near(helper, "skeleton hits on a duck", w.hits, 0, 0);
-            helper.assertTrue(seen[EntityTaintedSkeleton.LEAP] && seen[EntityTaintedSkeleton.STAGGER], "it must leap, miss and stagger");
+            helper.assertTrue(seen[EntityTaintedSkeleton.THROW] && seen[EntityTaintedSkeleton.STAGGER], "it must leap, miss and stagger");
         });
     }
 
@@ -446,7 +458,7 @@ public class TaintedHostTests {
         boolean[] seen = new boolean[6];
         duel(helper, TCEntities.TAINTED_SKELETON.get(), z -> {
             seen[z.getPhase()] = true;
-            if (z.getPhase() == EntityTaintedSkeleton.BITE && z.getPhaseTicks() == 3) {
+            if (z.getPhase() == EntityTaintedSkeleton.CLING && z.getPhaseTicks() == 3) {
                 float before = z.getHealth();
                 var skull = z.getParts()[0];
                 helper.assertTrue(skull.isPickable() && helper.getLevel().getEntities(victim, victim.getBoundingBox().inflate(0.6)).contains(skull),
@@ -648,6 +660,213 @@ public class TaintedHostTests {
             near(helper, "creeper fibres", fibres, 1, 60);
             clear(helper);
             helper.succeed();
+        });
+    }
+
+    @GameTest(template = ARENA, batch = "attacks", timeoutTicks = 400)
+    public static void phantomCarriesAndDrops(GameTestHelper helper) {
+        Mob victim = victim(helper);
+        double[] apart = new double[1];
+        duel(helper, TCEntities.TAINTED_PHANTOM.get(), z -> {
+            if (z.getPhase() == EntityTaintedPhantom.CAGE && z.getPhaseTicks() > 3) {
+                apart[0] = Math.max(apart[0], victim.position().subtract(z.position()).horizontalDistance());
+            }
+        }, victim, (z, w) -> {
+            near(helper, "phantom first damage tick", w.firstDamage, EntityTaintedPhantom.WARN_TICKS + EntityTaintedPhantom.DIVE_TICKS, 40);
+            near(helper, "phantom hits", w.hits, 4, 5);
+            near(helper, "phantom damage", 100.0f - victim.getHealth(), 6.5, 10.0);
+            near(helper, "phantom height", w.highest, 3.5, 6.0);
+            near(helper, "phantom victim out of the cage", apart[0], 0.0, 0.6);
+            helper.assertTrue(w.held && !victim.hasEffect(TCMobEffects.TAINT_HOLD), "the victim must be held and then let go");
+        });
+    }
+
+    @GameTest(template = ARENA, batch = "attacks", timeoutTicks = 400)
+    public static void phantomMissesWhoLeavesTheCircle(GameTestHelper helper) {
+        Mob victim = victim(helper);
+        boolean[] staggered = new boolean[1];
+        duel(helper, TCEntities.TAINTED_PHANTOM.get(), z -> {
+            if (z.getPhase() == EntityTaintedHost.WARN && z.getPhaseTicks() == 20) {
+                victim.teleportTo(victim.getX(), victim.getY(), victim.getZ() + 2.8);
+            }
+            staggered[0] |= z.getPhase() == EntityTaintedPhantom.STAGGER;
+        }, victim, (z, w) -> {
+            near(helper, "tainted_phantom hits on a dodge", w.hits, 0, 0);
+            helper.assertTrue(staggered[0], "it must stagger after missing");
+        });
+    }
+
+    @GameTest(template = ARENA, batch = "attacks", timeoutTicks = 400)
+    public static void hurtingThePhantomMakesItDrop(GameTestHelper helper) {
+        Mob victim = victim(helper);
+        int[] held = new int[1];
+        duel(helper, TCEntities.TAINTED_PHANTOM.get(), z -> {
+            if (z.getPhase() == EntityTaintedPhantom.CAGE) {
+                held[0]++;
+                if (z.getPhaseTicks() == 5) {
+                    z.hurt(helper.getLevel().damageSources().generic(), EntityTaintedPhantom.LET_GO + 2.0f);
+                }
+            }
+        }, victim, (z, w) -> {
+            near(helper, "tainted_phantom ticks holding when hurt", held[0], 4, 9);
+            helper.assertTrue(!victim.hasEffect(TCMobEffects.TAINT_HOLD), "the victim must be free");
+        });
+    }
+
+    @GameTest(template = ARENA, batch = "attacks", timeoutTicks = 400)
+    public static void phantomSwoopsOnItsTarget(GameTestHelper helper) {
+        Mob victim = victim(helper);
+        EntityTaintedPhantom phantom = helper.spawn(TCEntities.TAINTED_PHANTOM.get(), HOST_AT);
+        phantom.targetSelector.removeAllGoals(g -> true);
+        double[] top = new double[1];
+        helper.onEachTick(() -> {
+            phantom.setSpecialCooldown(40);
+            phantom.setTarget(victim);
+            top[0] = Math.max(top[0], phantom.getY() - victim.getY());
+            if (victim.getHealth() < 100.0f) {
+                near(helper, "phantom flight height", top[0], 2.5, 7.0);
+                helper.succeed();
+            }
+        });
+    }
+
+    @GameTest(template = ARENA, batch = "attacks", timeoutTicks = 400)
+    public static void pillagerDragsAndGrinds(GameTestHelper helper) {
+        Mob victim = victim(helper);
+        double[] nearest = { 100.0 };
+        duel(helper, TCEntities.TAINTED_PILLAGER.get(), z -> nearest[0] = Math.min(nearest[0], z.distanceTo(victim)), victim, (z, w) -> {
+            near(helper, "pillager first damage tick", w.firstDamage, EntityTaintedPillager.WARN_TICKS, 40);
+            near(helper, "pillager hits", w.hits, 4, 4);
+            near(helper, "pillager damage", 100.0f - victim.getHealth(), 8.0, 10.0);
+            near(helper, "pillager drags to", nearest[0], 0.8, 1.6);
+            near(helper, "pillager throws to", z.distanceTo(victim), 2.0, 9.0);
+            helper.assertTrue(w.held && !victim.hasEffect(TCMobEffects.TAINT_HOLD), "the victim must be held and then let go");
+        });
+    }
+
+    @GameTest(template = ARENA, batch = "attacks", timeoutTicks = 400)
+    public static void pillagerMissesWhoStepsAside(GameTestHelper helper) {
+        Mob victim = victim(helper);
+        boolean[] staggered = new boolean[1];
+        duel(helper, TCEntities.TAINTED_PILLAGER.get(), z -> {
+            if (z.getPhase() == EntityTaintedHost.WARN && z.getPhaseTicks() == 20) {
+                victim.teleportTo(victim.getX(), victim.getY(), victim.getZ() + 2.8);
+            }
+            staggered[0] |= z.getPhase() == EntityTaintedPillager.STAGGER;
+        }, victim, (z, w) -> {
+            near(helper, "tainted_pillager hits on a dodge", w.hits, 0, 0);
+            helper.assertTrue(staggered[0], "it must stagger after missing");
+        });
+    }
+
+    @GameTest(template = ARENA, batch = "attacks", timeoutTicks = 400)
+    public static void hurtingThePillagerCutsTheTendon(GameTestHelper helper) {
+        Mob victim = victim(helper);
+        int[] held = new int[1];
+        duel(helper, TCEntities.TAINTED_PILLAGER.get(), z -> {
+            if (z.getPhase() == EntityTaintedPillager.CLING) {
+                held[0]++;
+                if (z.getPhaseTicks() == 5) {
+                    z.hurt(helper.getLevel().damageSources().generic(), EntityTaintedPillager.LET_GO + 2.0f);
+                }
+            }
+        }, victim, (z, w) -> {
+            near(helper, "tainted_pillager ticks holding when hurt", held[0], 4, 7);
+            helper.assertTrue(!victim.hasEffect(TCMobEffects.TAINT_HOLD), "the victim must be free");
+        });
+    }
+
+    @GameTest(template = ARENA, batch = "attacks", timeoutTicks = 400)
+    public static void brainShakesAndSlams(GameTestHelper helper) {
+        Mob victim = victim(helper);
+        double[] sides = new double[2];
+        double z0 = victim.getZ();
+        duel(helper, TCEntities.TAINTED_BRAINY_ZOMBIE.get(), z -> {
+            sides[0] = Math.min(sides[0], victim.getZ() - z0);
+            sides[1] = Math.max(sides[1], victim.getZ() - z0);
+        }, victim, (z, w) -> {
+            near(helper, "brain first damage tick", w.firstDamage, EntityTaintedBrainyZombie.WARN_TICKS + EntityTaintedBrainyZombie.LASH_TICKS, 38);
+            near(helper, "brain hits", w.hits, 4, 4);
+            near(helper, "brain damage", 100.0f - victim.getHealth(), 7.0, 9.0);
+            near(helper, "brain lift", w.highest, 1.0, 2.0);
+            near(helper, "brain swing", sides[1] - sides[0], 1.4, 3.0);
+            helper.assertTrue(w.held && !victim.hasEffect(TCMobEffects.TAINT_HOLD), "the victim must be held and then let go");
+        });
+    }
+
+    @GameTest(template = ARENA, batch = "attacks", timeoutTicks = 400)
+    public static void brainMissesWhoLeavesTheCircle(GameTestHelper helper) {
+        Mob victim = victim(helper);
+        boolean[] staggered = new boolean[1];
+        duel(helper, TCEntities.TAINTED_BRAINY_ZOMBIE.get(), z -> {
+            if (z.getPhase() == EntityTaintedHost.WARN && z.getPhaseTicks() == 20) {
+                victim.teleportTo(victim.getX(), victim.getY(), victim.getZ() + 2.8);
+            }
+            staggered[0] |= z.getPhase() == EntityTaintedBrainyZombie.STAGGER;
+        }, victim, (z, w) -> {
+            near(helper, "tainted_brainy_zombie hits on a dodge", w.hits, 0, 0);
+            helper.assertTrue(staggered[0], "it must stagger after missing");
+        });
+    }
+
+    @GameTest(template = ARENA, batch = "attacks", timeoutTicks = 400)
+    public static void aBlowCutsTheNerves(GameTestHelper helper) {
+        Mob victim = victim(helper);
+        int[] held = new int[1];
+        duel(helper, TCEntities.TAINTED_BRAINY_ZOMBIE.get(), z -> {
+            if (z.getPhase() == EntityTaintedBrainyZombie.PUPPET) {
+                held[0]++;
+                if (z.getPhaseTicks() == 5) {
+                    z.hurt(helper.getLevel().damageSources().generic(), EntityTaintedBrainyZombie.LET_GO + 2.0f);
+                }
+            }
+        }, victim, (z, w) -> {
+            near(helper, "tainted_brainy_zombie ticks holding when hurt", held[0], 4, 7);
+            helper.assertTrue(!victim.hasEffect(TCMobEffects.TAINT_HOLD), "the victim must be free");
+        });
+    }
+
+    @GameTest(template = ARENA, batch = "attacks", timeoutTicks = 400)
+    public static void crabPinsAndBites(GameTestHelper helper) {
+        Mob victim = victim(helper);
+        duel(helper, TCEntities.TAINTED_INHABITED_ZOMBIE.get(), z -> { }, victim, (z, w) -> {
+            near(helper, "crab first damage tick", w.firstDamage, EntityTaintedInhabitedZombie.WARN_TICKS, 40);
+            near(helper, "crab hits", w.hits, 5, 5);
+            near(helper, "crab damage", 100.0f - victim.getHealth(), 9.0, 11.0);
+            helper.assertTrue(w.held && !victim.hasEffect(TCMobEffects.TAINT_HOLD), "the victim must be held and then let go");
+        });
+    }
+
+    @GameTest(template = ARENA, batch = "attacks", timeoutTicks = 400)
+    public static void crabMissesWhoStepsAside(GameTestHelper helper) {
+        Mob victim = victim(helper);
+        boolean[] staggered = new boolean[1];
+        duel(helper, TCEntities.TAINTED_INHABITED_ZOMBIE.get(), z -> {
+            if (z.getPhase() == EntityTaintedHost.WARN && z.getPhaseTicks() == 20) {
+                victim.teleportTo(victim.getX(), victim.getY(), victim.getZ() + 2.8);
+            }
+            staggered[0] |= z.getPhase() == EntityTaintedInhabitedZombie.STAGGER;
+        }, victim, (z, w) -> {
+            near(helper, "tainted_inhabited_zombie hits on a dodge", w.hits, 0, 0);
+            helper.assertTrue(staggered[0], "it must stagger after missing");
+        });
+    }
+
+    @GameTest(template = ARENA, batch = "attacks", timeoutTicks = 400)
+    public static void hittingTheCrabSendsItBack(GameTestHelper helper) {
+        Mob victim = victim(helper);
+        int[] held = new int[1];
+        duel(helper, TCEntities.TAINTED_INHABITED_ZOMBIE.get(), z -> {
+            if (z.getPhase() == EntityTaintedInhabitedZombie.CLING) {
+                held[0]++;
+                if (z.getPhaseTicks() == 5) {
+                    helper.assertTrue(z.getParts()[0].isPickable(), "the crab must be within reach");
+                    z.getParts()[0].hurt(helper.getLevel().damageSources().generic(), 1.0f);
+                }
+            }
+        }, victim, (z, w) -> {
+            near(helper, "tainted_inhabited_zombie ticks holding when hurt", held[0], 4, 7);
+            helper.assertTrue(!victim.hasEffect(TCMobEffects.TAINT_HOLD), "the victim must be free");
         });
     }
 

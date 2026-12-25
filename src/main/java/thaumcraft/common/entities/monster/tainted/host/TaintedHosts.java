@@ -32,6 +32,10 @@ public final class TaintedHosts {
         HOSTS.put(EntityType.ZOMBIE_VILLAGER, new Host(TCEntities.TAINTED_ZOMBIE_VILLAGER, 2));
         HOSTS.put(EntityType.SLIME, new Host(TCEntities.TAINTED_SLIME, 2));
         HOSTS.put(EntityType.CREEPER, new Host(TCEntities.TAINTED_CREEPER, 2));
+        HOSTS.put(EntityType.PHANTOM, new Host(TCEntities.TAINTED_PHANTOM, 2));
+        HOSTS.put(EntityType.PILLAGER, new Host(TCEntities.TAINTED_PILLAGER, 2));
+        HOSTS.put(TCEntities.BRAINY_ZOMBIE.get(), new Host(TCEntities.TAINTED_BRAINY_ZOMBIE, 2));
+        HOSTS.put(TCEntities.INHABITED_ZOMBIE.get(), new Host(TCEntities.TAINTED_INHABITED_ZOMBIE, 2));
     }
 
     /** Vanilla slimes are born with size 1, 2 or 4. */

@@ -256,6 +256,18 @@ public final class TCEntities {
     public static final Supplier<EntityType<thaumcraft.common.entities.monster.tainted.host.EntityTaintedCreeper>> TAINTED_CREEPER = ENTITY_TYPES.register("tainted_creeper",
             () -> EntityType.Builder.<thaumcraft.common.entities.monster.tainted.host.EntityTaintedCreeper>of(thaumcraft.common.entities.monster.tainted.host.EntityTaintedCreeper::new, MobCategory.MONSTER)
                     .sized(0.6f, 1.7f).clientTrackingRange(8).build("tainted_creeper"));
+    public static final Supplier<EntityType<thaumcraft.common.entities.monster.tainted.host.EntityTaintedPhantom>> TAINTED_PHANTOM = ENTITY_TYPES.register("tainted_phantom",
+            () -> EntityType.Builder.<thaumcraft.common.entities.monster.tainted.host.EntityTaintedPhantom>of(thaumcraft.common.entities.monster.tainted.host.EntityTaintedPhantom::new, MobCategory.MONSTER)
+                    .sized(0.9f, 0.9f).eyeHeight(0.4f).clientTrackingRange(8).build("tainted_phantom"));
+    public static final Supplier<EntityType<thaumcraft.common.entities.monster.tainted.host.EntityTaintedPillager>> TAINTED_PILLAGER = ENTITY_TYPES.register("tainted_pillager",
+            () -> EntityType.Builder.<thaumcraft.common.entities.monster.tainted.host.EntityTaintedPillager>of(thaumcraft.common.entities.monster.tainted.host.EntityTaintedPillager::new, MobCategory.MONSTER)
+                    .sized(0.6f, 1.95f).eyeHeight(1.74f).passengerAttachments(2.0f).ridingOffset(-0.6f).clientTrackingRange(8).build("tainted_pillager"));
+    public static final Supplier<EntityType<thaumcraft.common.entities.monster.tainted.host.EntityTaintedBrainyZombie>> TAINTED_BRAINY_ZOMBIE = ENTITY_TYPES.register("tainted_brainy_zombie",
+            () -> EntityType.Builder.<thaumcraft.common.entities.monster.tainted.host.EntityTaintedBrainyZombie>of(thaumcraft.common.entities.monster.tainted.host.EntityTaintedBrainyZombie::new, MobCategory.MONSTER)
+                    .sized(0.6f, 1.95f).eyeHeight(1.74f).passengerAttachments(2.0125f).ridingOffset(-0.7f).clientTrackingRange(8).build("tainted_brainy_zombie"));
+    public static final Supplier<EntityType<thaumcraft.common.entities.monster.tainted.host.EntityTaintedInhabitedZombie>> TAINTED_INHABITED_ZOMBIE = ENTITY_TYPES.register("tainted_inhabited_zombie",
+            () -> EntityType.Builder.<thaumcraft.common.entities.monster.tainted.host.EntityTaintedInhabitedZombie>of(thaumcraft.common.entities.monster.tainted.host.EntityTaintedInhabitedZombie::new, MobCategory.MONSTER)
+                    .sized(0.6f, 1.95f).eyeHeight(1.74f).passengerAttachments(2.0125f).ridingOffset(-0.7f).clientTrackingRange(8).build("tainted_inhabited_zombie"));
 
     /** Attributes of the living entities above. */
     public static void registerAttributes(net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent event) {
@@ -299,6 +311,10 @@ public final class TCEntities {
         event.put(TAINTED_ZOMBIE_VILLAGER.get(), thaumcraft.common.entities.monster.tainted.host.EntityTaintedZombieVillager.createAttributes().build());
         event.put(TAINTED_SLIME.get(), thaumcraft.common.entities.monster.tainted.host.EntityTaintedSlime.createAttributes().build());
         event.put(TAINTED_CREEPER.get(), thaumcraft.common.entities.monster.tainted.host.EntityTaintedCreeper.createAttributes().build());
+        event.put(TAINTED_PHANTOM.get(), thaumcraft.common.entities.monster.tainted.host.EntityTaintedPhantom.createAttributes().build());
+        event.put(TAINTED_PILLAGER.get(), thaumcraft.common.entities.monster.tainted.host.EntityTaintedPillager.createAttributes().build());
+        event.put(TAINTED_BRAINY_ZOMBIE.get(), thaumcraft.common.entities.monster.tainted.host.EntityTaintedBrainyZombie.createAttributes().build());
+        event.put(TAINTED_INHABITED_ZOMBIE.get(), thaumcraft.common.entities.monster.tainted.host.EntityTaintedInhabitedZombie.createAttributes().build());
     }
 
     /** Where the mobs that spawn on their own may appear (getCanSpawnHere of the original). */

@@ -10,6 +10,7 @@ import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.resources.ResourceLocation;
+import org.jetbrains.annotations.Nullable;
 import thaumcraft.Thaumcraft;
 import thaumcraft.client.renderers.models.entity.ModelTaintedHost;
 import thaumcraft.common.entities.monster.tainted.host.EntityTaintedHost;
@@ -21,6 +22,11 @@ public abstract class RenderTaintedHost<T extends EntityTaintedHost, M extends M
     private final ResourceLocation skin;
 
     protected RenderTaintedHost(EntityRendererProvider.Context context, M model, float shadow, ResourceLocation skin) {
+        this(context, model, shadow, skin, null);
+    }
+
+    /** @param second the texture of the other creature in the model, if any */
+    protected RenderTaintedHost(EntityRendererProvider.Context context, M model, float shadow, ResourceLocation skin, @Nullable ResourceLocation second) {
         super(context, model, shadow);
         this.skin = skin;
         addLayer(new RenderLayer<>(this) {
@@ -36,6 +42,10 @@ public abstract class RenderTaintedHost<T extends EntityTaintedHost, M extends M
                 M m = getParentModel();
                 m.show(ModelTaintedHost.Pass.FLESH);
                 m.renderToBuffer(pose, buffer.getBuffer(RenderType.entityCutoutNoCull(FLESH)), lit, overlay, -1);
+                if (second != null) {
+                    m.show(ModelTaintedHost.Pass.SECOND);
+                    m.renderToBuffer(pose, buffer.getBuffer(RenderType.entityCutoutNoCull(second)), lit, overlay, -1);
+                }
                 m.show(ModelTaintedHost.Pass.GLOW);
                 m.renderToBuffer(pose, buffer.getBuffer(RenderType.entityCutoutNoCull(FLESH)), LightTexture.FULL_BRIGHT, overlay, -1);
                 m.show(ModelTaintedHost.Pass.SKIN);

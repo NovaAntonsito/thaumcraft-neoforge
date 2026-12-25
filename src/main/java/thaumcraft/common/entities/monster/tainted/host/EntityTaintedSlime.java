@@ -42,7 +42,6 @@ public class EntityTaintedSlime extends EntityTaintedHost {
     private Vec3 from = Vec3.ZERO;
     private Vec3 spot = Vec3.ZERO;
     private LivingEntity victim;
-    private float hurtWhileFull;
 
     /** Client only: how flat (below 0) or tall (above 0) it is, as in the vanilla slime. */
     private float squish;
@@ -105,7 +104,6 @@ public class EntityTaintedSlime extends EntityTaintedHost {
     protected void startSpecial(LivingEntity target) {
         spot = target.position();
         victim = null;
-        hurtWhileFull = 0.0f;
         face(spot);
         mark(PacketFXTelegraph.Shape.CIRCLE, spot, 0.0f, RADIUS, RADIUS, WARN_TICKS + LEAP_TICKS);
         playSound(SoundsTC.TAINTED_SLIME_WARN.get(), 1.5f, 1.0f);
@@ -160,6 +158,7 @@ public class EntityTaintedSlime extends EntityTaintedHost {
         }
         if (victim != null && distanceToSqr(victim) < 9.0) {
             hold(victim, false);
+            resetSuffered();
             setPhase(DIGEST);
         } else {
             victim = null;
@@ -181,7 +180,7 @@ public class EntityTaintedSlime extends EntityTaintedHost {
             setPhase(STAGGER);
             return;
         }
-        if (ticks >= DIGEST_TICKS || hurtWhileFull >= LET_GO) {
+        if (ticks >= DIGEST_TICKS || getSuffered() >= LET_GO) {
             spit();
             return;
         }
@@ -207,16 +206,6 @@ public class EntityTaintedSlime extends EntityTaintedHost {
         victim = null;
         setPhase(SPIT);
         playSound(SoundsTC.TAINTED_SLIME_SPIT.get(), 1.2f, 1.0f);
-    }
-
-    @Override
-    public boolean hurt(DamageSource source, float amount) {
-        float before = getHealth();
-        boolean hit = super.hurt(source, amount);
-        if (hit && getPhase() == DIGEST) {
-            hurtWhileFull += before - getHealth();
-        }
-        return hit;
     }
 
     /** With somebody inside, or on the way out, bodies do not push each other. */
