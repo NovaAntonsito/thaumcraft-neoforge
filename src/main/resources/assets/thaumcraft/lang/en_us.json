@@ -1562,6 +1562,7 @@
   "commands.thaumcraft.research.list": "§5Research for %s",
   "commands.thaumcraft.research.all_given": "§5%s has given you all research.",
   "commands.thaumcraft.research.reset": "§5%s has reset all your research.",
+  "commands.thaumcraft.reset": "§5%s has reset all your Thaumcraft progress.",
   "commands.thaumcraft.aspects.invalid": "Invalid aspect name",
   "commands.thaumcraft.aspects.researched": "Successfully researched %s aspects",
   "commands.thaumcraft.aspects.done": "Successfully",
