@@ -4,6 +4,10 @@ Usage: python3 tools/gen_taint_mob_sounds.py [host...]   (needs numpy, scipy and
 
 All are mono, so the game fades them with distance. The warnings last as long as the WARN phase of each mob and swell
 towards its end, so that the blow can be timed by ear.
+
+The split zombie is the exception: its files are cut from recordings, so it is only synthesised when named, which
+replaces them. All the recordings are CC0, from freesound.org: 133974 MrPokephile, 323819 adharca, 555414 tonsil5,
+414296 ThefitzyG, 646981 huw2k8, 445993 and 445994 Breviceps, 463721 EricsSoundschmiede.
 """
 
 import sys
@@ -1009,9 +1013,13 @@ SOUNDS = {
 }
 
 
+# Hosts whose files come from recordings: skipped unless named. They stay in SOUNDS because its order sets the seeds.
+RECORDED = {"zombie"}
+
+
 def main():
     for h, host in enumerate(SOUNDS):
-        if sys.argv[1:] and host not in sys.argv[1:]:
+        if host not in sys.argv[1:] if sys.argv[1:] else host in RECORDED:
             continue
         for s, (name, (make, takes, peak)) in enumerate(SOUNDS[host].items()):
             for i in range(1, takes + 1):
