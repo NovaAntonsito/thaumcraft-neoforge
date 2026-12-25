@@ -232,9 +232,14 @@ public abstract class EntityTaintedHost extends Monster implements ITaintedMob {
         return Mth.lerp(partialTick, openO, open);
     }
 
+    /** Whether it is about to strike. An attack may warn again before its later blows. */
+    public boolean isWarning() {
+        return getPhase() == WARN;
+    }
+
     /** 0 to 1 in the last ticks of the warning. */
     public float getFlash(float partialTick) {
-        if (getPhase() != WARN) {
+        if (!isWarning()) {
             return 0.0f;
         }
         return Mth.clamp((phaseTicks + partialTick - (getWarnTicks() - FLASH)) / FLASH, 0.0f, 1.0f);
@@ -325,6 +330,12 @@ public abstract class EntityTaintedHost extends Monster implements ITaintedMob {
         return level().getEntitiesOfClass(LivingEntity.class,
                 new net.minecraft.world.phys.AABB(center.x - radius, center.y - 1.0, center.z - radius, center.x + radius, center.y + 2.0, center.z + radius),
                 e -> canHit(e) && e.position().subtract(center).horizontalDistanceSqr() <= Mth.square(radius + e.getBbWidth() / 2.0));
+    }
+
+    /** The point where the way from one place to another ends: the second one, or the first block in between. */
+    protected Vec3 reach(Vec3 from, Vec3 to) {
+        return level().clip(new net.minecraft.world.level.ClipContext(from, to, net.minecraft.world.level.ClipContext.Block.COLLIDER,
+                net.minecraft.world.level.ClipContext.Fluid.NONE, this)).getLocation();
     }
 
     /** The living things in a cone like the one the mark draws, widened by half the body of each, that no block covers. */

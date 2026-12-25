@@ -156,6 +156,7 @@ public class ThaumcraftClient {
         event.registerEntityRenderer(TCEntities.FALLING_TAINT.get(), thaumcraft.client.renderers.entity.RenderFallingTaint::new);
         event.registerEntityRenderer(TCEntities.BOTTLE_TAINT.get(), ThrownItemRenderer::new);
         event.registerEntityRenderer(TCEntities.TAINT_SPORE.get(), thaumcraft.client.renderers.entity.projectile.RenderTaintSpore::new);
+        event.registerEntityRenderer(TCEntities.CRAB_SPORE.get(), thaumcraft.client.renderers.entity.projectile.RenderTaintSpore::new);
         event.registerEntityRenderer(TCEntities.TAINT_HEART.get(), thaumcraft.client.renderers.entity.mob.RenderTaintHeart::new);
         event.registerEntityRenderer(TCEntities.TAINT_SEED.get(), thaumcraft.client.renderers.entity.mob.RenderTaintSeed::new);
         event.registerEntityRenderer(TCEntities.TAINT_SEED_PRIME.get(), thaumcraft.client.renderers.entity.mob.RenderTaintSeed::new);
@@ -199,6 +200,12 @@ public class ThaumcraftClient {
         event.registerEntityRenderer(TCEntities.TAINTED_PILLAGER.get(), thaumcraft.client.renderers.entity.mob.RenderTaintedPillager::new);
         event.registerEntityRenderer(TCEntities.TAINTED_BRAINY_ZOMBIE.get(), thaumcraft.client.renderers.entity.mob.RenderTaintedBrainyZombie::new);
         event.registerEntityRenderer(TCEntities.TAINTED_INHABITED_ZOMBIE.get(), thaumcraft.client.renderers.entity.mob.RenderTaintedInhabitedZombie::new);
+        event.registerEntityRenderer(TCEntities.TAINTED_ENDERMAN.get(), thaumcraft.client.renderers.entity.mob.RenderTaintedEnderman::new);
+        event.registerEntityRenderer(TCEntities.TAINTED_EVOKER.get(), thaumcraft.client.renderers.entity.mob.RenderTaintedEvoker::new);
+        event.registerEntityRenderer(TCEntities.TAINTED_VEX.get(), thaumcraft.client.renderers.entity.mob.RenderTaintedVex::new);
+        event.registerEntityRenderer(TCEntities.TAINTED_VINDICATOR.get(), thaumcraft.client.renderers.entity.mob.RenderTaintedVindicator::new);
+        event.registerEntityRenderer(TCEntities.TAINTED_CULTIST.get(), thaumcraft.client.renderers.entity.mob.RenderTaintedCultist::new);
+        event.registerEntityRenderer(TCEntities.TAINTED_ELDRITCH_CRAB.get(), thaumcraft.client.renderers.entity.mob.RenderTaintedEldritchCrab::new);
     }
 
     /** The Outer Lands sky and fog (dimension_type effects "thaumcraft:outer_lands"). */

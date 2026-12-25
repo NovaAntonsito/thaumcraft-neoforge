@@ -714,6 +714,257 @@ def inhabited_return():
     return mix(0.85, (suck(0.4, 260, 1000), 0, 0.7), (slosh(0.35, 320, 5), 0, 0.5), (chitter(0.4, 1000, 28), 0, 0.5), (slap(85, 0.06), 0.46, 0.8), (rock(0.05, 300, 0.7), 0.47, 0.5))
 
 
+# ---- The torn enderman: 34 ticks of portal hum, a blow every 9 ----
+
+
+def warble(d, f, rate=9, depth=0.25):
+    """The voice of something that speaks backwards: a throat whose pitch jumps about."""
+    n = N(d)
+    k = 1 + depth * np.sign(noise(n, rate * 0.6, rate * 1.4)) * np.abs(noise(n, 2, 8))
+    p = gcurve(n, f) * lp(k, 60)
+    return norm(sat(voice(p, n, THROAT, 40, False, 0.4), 1.6) + 0.5 * osc(p * 2.76, n) * np.abs(noise(n, 5, 16)))
+
+
+def portal(d, a, b, env):
+    n = N(d)
+    f = gcurve(n, [(0, a), (d, b)])
+    y = osc(f, n) + 0.8 * osc(f * 1.012, n) + 0.6 * osc(f * 1.498 * (1 + 0.02 * noise(n, 3, 9)), n) + 0.7 * nb(f * 4, 220, n)
+    return norm(y * (0.7 + 0.3 * np.abs(noise(n, 4, 12))) * curve(n, env))
+
+
+def enderman_idle():
+    d = rng_u(0.7, 1.1)
+    p = rng_u(88, 120)
+    return mix(d + 0.3, (warble(d, [(0, p), (d * 0.5, p * 1.4), (d, p * 0.8)]) * curve(N(d), [(0, 0), (0.08, 1), (d, 0)]), 0, 0.7), (tear(0.2, 420), 0.2, 0.2))
+
+
+def enderman_hurt():
+    p = rng_u(210, 250)
+    return mix(0.6, (warble(0.4, [(0, p), (0.07, p * 1.7), (0.4, p * 0.7)], 16) * curve(N(0.4), [(0, 0), (0.02, 1), (0.4, 0)]), 0, 0.8), (squelch(0.18, 460), 0, 0.4))
+
+
+def enderman_death():
+    return mix(1.9, (warble(1.3, [(0, 260), (0.2, 300), (1.3, 48)], 12) * curve(N(1.3), [(0, 0), (0.03, 1), (0.7, 0.8), (1.3, 0)]), 0, 0.8), (tear(0.5, 260), 0.3, 0.5),
+               (slap(62, 0.1), 1.1, 0.9))
+
+
+def enderman_warn():
+    d = 1.7
+    y = portal(d, 62, 148, [(0, 0), (0.4, 0.4), (1.4, 0.95), (1.62, 1), (d, 0)])
+    return mix(d + 0.4, (tear(0.4, 260), 0, 0.5), (verb(y, 0.7, 0.3), 0, 0.85), (chitter(d, 760, 14, [(0, 0), (1.0, 0.4), (d, 1)]), 0, 0.35),
+               (suck(0.5, 160, 900), 1.1, 0.4))
+
+
+def enderman_strike():
+    n = N(0.25)
+    whip = nb(gcurve(n, [(0, 1600), (0.25, 500)]), 700, n) * ad(n, 0.01, 0.07)
+    return mix(0.6, (norm(whip), 0, 0.6), (slap(76, 0.06, 1.3), 0.03, 1), (bones(0.1, 3), 0.03, 0.6), (squelch(0.2, 420), 0.04, 0.6), (portal(0.3, 190, 120, [(0, 0.6), (0.3, 0)]), 0, 0.3))
+
+
+def enderman_close():
+    return mix(1.0, (portal(0.8, 150, 48, [(0, 0), (0.05, 1), (0.8, 0)]), 0, 0.8), (suck(0.35, 700, 160), 0.1, 0.5), (slap(90, 0.04), 0.6, 0.5))
+
+
+# ---- The evoker of maws: 28 ticks of chant, a bite every 9 ----
+
+
+def chant(d, notes, env, rough=0.25):
+    """Several low throats on the same vowel, none quite in tune."""
+    y = 0
+    for i, k in enumerate((1, 1.006, 1.498, 0.5)):
+        y = y + growl(d, [(t, f * k) for t, f in notes], [(520 + 30 * i, 90, 1), (900, 130, 0.7), (2400, 300, 0.15)], rough=rough, breath=0.15, drive=1.4, env=env)
+    return norm(y)
+
+
+def evoker_idle():
+    d = rng_u(0.8, 1.1)
+    p = rng_u(92, 108)
+    return mix(d + 0.3, (growl(d, [(0, p), (d * 0.3, p * 1.15), (d * 0.6, p * 0.9), (d, p)], NASAL, rough=0.7, breath=0.5), 0, 0.8), (teeth(1.1), 0.3, 0.25))
+
+
+def evoker_hurt():
+    p = rng_u(150, 170)
+    return mix(0.6, (growl(0.4, [(0, p), (0.06, p * 1.4), (0.4, p * 0.7)], NASAL, env=[(0, 0), (0.02, 1), (0.4, 0)]), 0, 0.8), (squelch(0.18, 520), 0, 0.5))
+
+
+def evoker_death():
+    return mix(2.0, (chant(1.5, [(0, 150), (0.3, 165), (1.5, 52)], [(0, 0), (0.05, 1), (0.8, 0.8), (1.5, 0)], 0.6), 0, 0.8), (tear(0.5, 300), 0.4, 0.5), (slap(70, 0.09), 1.2, 0.9))
+
+
+def evoker_warn():
+    d = 1.4
+    return mix(d + 0.6, (verb(chant(d, [(0, 82), (0.5, 98), (1.0, 123), (d, 147)], [(0, 0), (0.25, 0.5), (1.3, 1), (d, 0)]), 0.9, 0.35), 0, 0.85),
+               (earth(d, [(0, 0), (0.7, 0.4), (d, 1)]), 0, 0.5))
+
+
+def evoker_open():
+    return mix(1.0, (earth(0.6, [(0, 1), (0.6, 0)]), 0, 0.9), (slap(46, 0.12, 1.3, 2), 0, 1), (tear(0.4, 220), 0, 0.8), (growl(0.7, [(0, 60), (0.2, 84), (0.7, 48)], GAPE, rough=0.8, drive=3), 0.05, 0.8))
+
+
+def evoker_bite():
+    return mix(0.55, (teeth(0.6), 0, 0.8), (slap(64, 0.07, 1.3), 0.02, 1), (ribs(4, 0.008), 0.03, 0.8), (squelch(0.22, 380), 0.05, 0.5))
+
+
+def evoker_spit():
+    return mix(0.9, (suck(0.12, 180, 900), 0, 0.6), (growl(0.45, [(0, 62), (0.14, 90), (0.45, 52)], GAPE, rough=0.9, drive=3), 0.08, 0.9), (slap(74, 0.07, 1.3), 0.1, 1),
+               (earth(0.5, [(0, 1), (0.5, 0)]), 0.1, 0.6))
+
+
+def evoker_summon():
+    d = 1.6
+    return mix(d + 0.6, (verb(chant(d, [(0, 147), (0.5, 131), (1.0, 156), (d, 196)], [(0, 0), (0.2, 0.7), (1.4, 1), (d, 0)], 0.15), 0.9, 0.35), 0, 0.8),
+               (chitter(d, 1500, 22, [(0, 0), (0.8, 0.3), (d, 1)]), 0, 0.5), (squeal(0.3, 760), 1.25, 0.35), (squeal(0.3, 880), 1.38, 0.35))
+
+
+# ---- The larva vex: 28 ticks winding up, 9 going through ----
+
+
+def whirr(d, a, b, env, teeth_rate=1.0):
+    """A drill of bone: a buzz that climbs, chopped by its own turns."""
+    n = N(d)
+    f = gcurve(n, [(0, a), (d, b)])
+    y = sat(osc(f, n), 4) * 0.7 + nb(f * 6, 900, n)
+    return norm(hp(y, 180) * (0.45 + 0.55 * np.abs(osc(f * 0.11 * teeth_rate, n))) * curve(n, env))
+
+
+def vex_idle():
+    d = rng_u(0.35, 0.6)
+    return mix(d + 0.25, (squeal(d, rng_u(640, 820)), 0, 0.4), (chitter(d, 1900, 30), 0, 0.5), (teeth(1.5), d * 0.5, 0.3))
+
+
+def vex_hurt():
+    return mix(0.4, (squeal(0.22, rng_u(980, 1150)), 0, 0.6), (squelch(0.12, 760), 0, 0.5))
+
+
+def vex_death():
+    return mix(1.0, (squeal(0.6, 1050), 0, 0.6), (whirr(0.6, 300, 70, [(0, 0.6), (0.6, 0)]), 0.05, 0.3), (squelch(0.25, 520), 0.5, 0.6), (bones(0.2, 4, 1.4), 0.52, 0.4))
+
+
+def vex_warn():
+    d = 1.4
+    return mix(d + 0.15, (whirr(d, 55, 330, [(0, 0), (0.3, 0.3), (1.3, 1), (d, 0.2)]), 0, 0.85), (joints(0.5, 6), 0, 0.5), (squeal(0.35, 620), 1.0, 0.3))
+
+
+def vex_drill():
+    d = 0.5
+    return mix(d + 0.2, (whirr(d, 360, 240, [(0, 1), (0.35, 0.9), (d, 0)], 1.6), 0, 0.9), (nb(gcurve(N(d), [(0, 500), (0.2, 1900), (d, 500)]), 600, N(d)) * curve(N(d), [(0, 0), (0.2, 1), (d, 0)]), 0, 0.6))
+
+
+def vex_hit():
+    return mix(0.5, (slap(120, 0.04, 1.3), 0, 1), (tear(0.2, 520), 0, 0.7), (squelch(0.2, 560), 0.01, 0.7), (whirr(0.2, 300, 200, [(0, 1), (0.2, 0)]), 0, 0.3))
+
+
+# ---- The guillotine vindicator: 32 ticks of tendons, then four turns of 9 ----
+
+
+def vindicator_idle():
+    d = rng_u(0.6, 0.9)
+    p = rng_u(84, 98)
+    return mix(d + 0.3, (growl(d, [(0, p), (d * 0.3, p * 1.25), (d, p * 0.8)], NASAL, rough=0.75, breath=0.4, drive=2.4), 0, 0.8), (bones(0.25, 3, 0.8), 0.25, 0.3))
+
+
+def vindicator_hurt():
+    p = rng_u(135, 155)
+    return mix(0.6, (growl(0.4, [(0, p), (0.06, p * 1.4), (0.4, p * 0.7)], NASAL, drive=2.6, env=[(0, 0), (0.02, 1), (0.4, 0)]), 0, 0.8), (bones(0.12, 3, 0.8), 0, 0.5))
+
+
+def vindicator_death():
+    return mix(1.9, (growl(1.1, [(0, 160), (0.2, 180), (1.1, 50)], NASAL, rough=0.8, drive=2.6, env=[(0, 0), (0.04, 1), (0.5, 0.8), (1.1, 0)]), 0, 0.8),
+               (sinew(0.4, 420, 160), 0.5, 0.5), (slap(66, 0.09), 1.0, 1), (bones(0.4, 6, 0.7), 1.15, 0.6))
+
+
+def vindicator_warn():
+    d = 1.6
+    return mix(d + 0.2, (sinew(d, 90, 460), 0, 0.9), (joints(1.4, 12), 0.03, 0.8), (growl(d, [(0, 62), (d, 150)], NASAL, rough=0.8, drive=2.6, env=[(0, 0), (1.45, 1), (d, 0)]), 0, 0.5))
+
+
+def vindicator_spin():
+    d = 1.9
+    n = N(d)
+    parts = []
+    # Two axes go by each turn: they gather speed and lose it.
+    t, i = 0.0, 0
+    while t < 1.75:
+        m = N(0.2)
+        whoosh = nb(gcurve(m, [(0, 420), (0.08, 1300), (0.2, 480)]), 500, m) * curve(m, [(0, 0), (0.08, 1), (0.2, 0)])
+        parts.append((norm(whoosh), t, 0.75 if i % 2 else 1.0))
+        t += 0.225 * (1.25 - 0.35 * np.sin(np.pi * t / 1.8))
+        i += 1
+    return mix(d + 0.3, *parts, (growl(d, [(0, 150), (0.4, 175), (d, 90)], GAPE, rough=0.7, drive=2.6, env=[(0, 1), (1.2, 0.8), (d, 0)]), 0, 0.5),
+               (noise(n, 40, 140, -3) * 0.3 * curve(n, [(0, 0), (0.3, 1), (d, 0)]), 0, 0.5))
+
+
+def vindicator_cut():
+    return mix(0.5, (slap(88, 0.05, 1.4), 0, 1), (bones(0.08, 3, 0.8), 0, 0.8), (tear(0.2, 380), 0.01, 0.7), (squelch(0.2, 440), 0.02, 0.6))
+
+
+# ---- The devout cultist: 30 ticks of a rising chant, 26 of beam ----
+
+
+def cultist_idle():
+    d = rng_u(0.9, 1.2)
+    p = rng_u(105, 125)
+    return mix(d + 0.4, (verb(growl(d, [(0, p), (d * 0.5, p * 0.9), (d, p * 1.05)], GAPE, rough=0.4, breath=1.2), 0.5, 0.25), 0, 0.7), (squelch(0.15, 420), d * 0.6, 0.2))
+
+
+def cultist_hurt():
+    p = rng_u(170, 195)
+    return mix(0.6, (growl(0.4, [(0, p), (0.06, p * 1.35), (0.4, p * 0.75)], GAPE, rough=0.6, env=[(0, 0), (0.02, 1), (0.4, 0)]), 0, 0.8), (teeth(1.0), 0.02, 0.4))
+
+
+def cultist_death():
+    return mix(2.0, (chant(1.4, [(0, 196), (0.3, 208), (1.4, 65)], [(0, 0), (0.04, 1), (0.8, 0.7), (1.4, 0)], 0.6), 0, 0.8), (squelch(0.4, 300), 0.9, 0.6), (slap(70, 0.09), 1.2, 0.9))
+
+
+def cultist_warn():
+    d = 1.5
+    n = N(d)
+    f = gcurve(n, [(0, 220), (d, 880)])
+    glass = (osc(f, n) + 0.6 * osc(f * 1.503, n) + 0.4 * osc(f * 2.01, n)) * curve(n, [(0, 0), (0.6, 0.2), (1.42, 1), (d, 0)]) * (0.75 + 0.25 * np.abs(noise(n, 9, 24)))
+    return mix(d + 0.6, (verb(chant(d, [(0, 110), (0.5, 131), (1.0, 165), (d, 220)], [(0, 0), (0.25, 0.6), (1.4, 1), (d, 0)]), 0.9, 0.35), 0, 0.8), (norm(glass), 0, 0.3))
+
+
+def cultist_beam():
+    d = 1.4
+    n = N(d)
+    f = np.full(n, 92.0) * (1 + 0.012 * noise(n, 5, 20))
+    e = curve(n, [(0, 0), (0.02, 1), (1.2, 0.85), (d, 0)])
+    core = sat(osc(f, n) + 0.8 * osc(f * 2.005, n) + 0.7 * osc(f * 3.02, n) + 0.5 * nb(f * 12, 500, n), 2.5)
+    sizzle = crackle(n, 260, 1800, 8000, e)
+    return mix(d + 0.5, (slap(58, 0.1, 1.4, 2), 0, 0.9), (verb(norm(core * e * (0.7 + 0.3 * np.abs(noise(n, 14, 40)))), 0.5, 0.2), 0, 0.9), (sizzle, 0, 0.45))
+
+
+# ---- The broken-shell crab: 26 ticks of pressure, a shot every 8 ----
+
+
+def eldritch_crab_idle():
+    d = rng_u(0.5, 0.8)
+    return mix(d + 0.3, *((crab_click(rng_u(0.7, 0.9)), rng_u(0, d), rng_u(0.4, 0.8)) for _ in range(5)), (slosh(d, 300, 3), 0, 0.35))
+
+
+def eldritch_crab_hurt():
+    return mix(0.45, (rock(0.06, 300, 0.8), 0, 0.8), (crab_click(0.7), 0, 0.8), (squeal(0.2, 560), 0.01, 0.4), (squelch(0.15, 480), 0, 0.4))
+
+
+def eldritch_crab_death():
+    return mix(1.4, (squeal(0.6, 600), 0, 0.5), (chitter(0.8, 820, 26, [(0, 1), (0.8, 0.1)]), 0.1, 0.7), (rock(0.1, 220, 0.8), 0.6, 0.9), (slosh(0.4, 300, 6), 0.62, 0.7))
+
+
+def eldritch_crab_warn():
+    d = 1.3
+    n = N(d)
+    gas = noise(n, 900, 5200, -2) * curve(n, [(0, 0), (0.5, 0.3), (1.25, 1), (d, 0)])
+    return mix(d + 0.2, *((rock(0.06, rng_u(200, 380), 0.8), 0.07 * i, 0.8) for i in range(4)), (norm(gas), 0, 0.5), (sinew(d, 110, 380), 0, 0.5),
+               (slosh(d, 360, 9), 0, 0.6))
+
+
+def eldritch_crab_shoot():
+    n = N(0.4)
+    hiss_out = noise(n, 700, 4200, -3) * ad(n, 0.01, 0.08)
+    whistle = osc(gcurve(n, [(0, 700), (0.4, 1500)]), n) * curve(n, [(0, 0), (0.1, 0.6), (0.4, 0)])
+    return mix(0.6, (slap(82, 0.06, 1.4), 0, 1), (suck(0.1, 200, 1000), 0, 0.6), (norm(hiss_out), 0.01, 0.6), (norm(whistle), 0.05, 0.16), (squelch(0.18, 380), 0.02, 0.6))
+
+
 # name: (maker, takes, peak). The idle voices sit lower than the attacks; the warnings are among the loudest.
 SOUNDS = {
     "zombie": {"idle": (zombie_idle, 3, 0.5), "hurt": (zombie_hurt, 2, 0.65), "death": (zombie_death, 1, 0.75), "warn": (zombie_warn, 1, 0.9),
@@ -743,6 +994,18 @@ SOUNDS = {
         "lash": (brain_lash, 1, 0.85), "jerk": (brain_jerk, 3, 0.7), "slam": (brain_slam, 1, 0.95)},
     "inhabited_zombie": {"idle": (inhabited_idle, 3, 0.45), "hurt": (inhabited_hurt, 2, 0.6), "death": (inhabited_death, 1, 0.7), "warn": (inhabited_warn, 1, 0.9),
         "throw": (inhabited_throw, 1, 0.85), "bite": (inhabited_bite, 3, 0.8), "return": (inhabited_return, 1, 0.75)},
+    "enderman": {"idle": (enderman_idle, 3, 0.45), "hurt": (enderman_hurt, 2, 0.6), "death": (enderman_death, 1, 0.7),
+        "warn": (enderman_warn, 1, 0.9), "strike": (enderman_strike, 3, 0.9), "close": (enderman_close, 1, 0.7)},
+    "evoker": {"idle": (evoker_idle, 3, 0.45), "hurt": (evoker_hurt, 2, 0.6), "death": (evoker_death, 1, 0.7),
+        "warn": (evoker_warn, 1, 0.9), "open": (evoker_open, 1, 0.95), "bite": (evoker_bite, 3, 0.85), "spit": (evoker_spit, 1, 0.85), "summon": (evoker_summon, 1, 0.9)},
+    "vex": {"idle": (vex_idle, 3, 0.4), "hurt": (vex_hurt, 2, 0.5), "death": (vex_death, 1, 0.65),
+        "warn": (vex_warn, 1, 0.9), "drill": (vex_drill, 1, 0.85), "hit": (vex_hit, 2, 0.8)},
+    "vindicator": {"idle": (vindicator_idle, 3, 0.45), "hurt": (vindicator_hurt, 2, 0.6), "death": (vindicator_death, 1, 0.7),
+        "warn": (vindicator_warn, 1, 0.9), "spin": (vindicator_spin, 1, 0.95), "cut": (vindicator_cut, 3, 0.8)},
+    "cultist": {"idle": (cultist_idle, 3, 0.45), "hurt": (cultist_hurt, 2, 0.6), "death": (cultist_death, 1, 0.7),
+        "warn": (cultist_warn, 1, 0.9), "beam": (cultist_beam, 1, 0.95)},
+    "eldritch_crab": {"idle": (eldritch_crab_idle, 3, 0.4), "hurt": (eldritch_crab_hurt, 2, 0.5), "death": (eldritch_crab_death, 1, 0.65),
+        "warn": (eldritch_crab_warn, 1, 0.9), "shoot": (eldritch_crab_shoot, 3, 0.85)},
 }
 
 

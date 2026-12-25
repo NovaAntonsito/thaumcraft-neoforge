@@ -24,7 +24,12 @@ import thaumcraft.common.config.ConfigBlocks;
 import thaumcraft.common.entities.monster.tainted.EntityTaintSeed;
 import thaumcraft.common.entities.monster.tainted.host.EntityTaintedBrainyZombie;
 import thaumcraft.common.entities.monster.tainted.host.EntityTaintedCreeper;
+import thaumcraft.common.entities.monster.tainted.host.EntityTaintedCultist;
+import thaumcraft.common.entities.monster.tainted.host.EntityTaintedEldritchCrab;
+import thaumcraft.common.entities.monster.tainted.host.EntityTaintedEnderman;
 import thaumcraft.common.entities.monster.tainted.host.EntityTaintedEndermite;
+import thaumcraft.common.entities.monster.tainted.host.EntityTaintedEvoker;
+import thaumcraft.common.entities.monster.tainted.host.EntityTaintedFlier;
 import thaumcraft.common.entities.monster.tainted.host.EntityTaintedHost;
 import thaumcraft.common.entities.monster.tainted.host.EntityTaintedHusk;
 import thaumcraft.common.entities.monster.tainted.host.EntityTaintedInhabitedZombie;
@@ -35,6 +40,8 @@ import thaumcraft.common.entities.monster.tainted.host.EntityTaintedSilverfish;
 import thaumcraft.common.entities.monster.tainted.host.EntityTaintedSkeleton;
 import thaumcraft.common.entities.monster.tainted.host.EntityTaintedSlime;
 import thaumcraft.common.entities.monster.tainted.host.EntityTaintedSpider;
+import thaumcraft.common.entities.monster.tainted.host.EntityTaintedVex;
+import thaumcraft.common.entities.monster.tainted.host.EntityTaintedVindicator;
 import thaumcraft.common.entities.monster.tainted.host.EntityTaintedZombie;
 import thaumcraft.common.entities.monster.tainted.host.EntityTaintedZombieVillager;
 import thaumcraft.common.entities.monster.tainted.host.TaintedHosts;
@@ -107,6 +114,31 @@ public class TaintedHostTests {
             helper.assertTrue(helper.getEntities(EntityType.SLIME).isEmpty(), "the slime must not split when it turns");
         });
     }
+
+    /** Those of tier 3 need an infestation of tier 3. Both cultists turn into the same one. */
+    @GameTest(template = ARENA, batch = "taint_near", timeoutTicks = 60)
+    public static void tierThreeHostsWaitForTierThree(GameTestHelper helper) {
+        withSeed(helper, () -> {
+            BlockPos at = helper.absolutePos(new BlockPos(12, 2, 12));
+            thaumcraft.common.blocks.world.taint.TaintHelper.addTaintSeed(helper.getLevel(), at, 2);
+            for (EntityType<? extends Mob> type : TIER_THREE) {
+                Mob mob = helper.spawnWithNoFreeWill(type, new BlockPos(5, 2, 5));
+                helper.assertTrue(!TaintedHosts.canConvert(mob), type + " must stay itself at tier 2");
+                mob.discard();
+            }
+            thaumcraft.common.blocks.world.taint.TaintHelper.addTaintSeed(helper.getLevel(), at, 3);
+            convertAndCheck(helper, EntityType.ENDERMAN, TCEntities.TAINTED_ENDERMAN.get(), 80.0f);
+            convertAndCheck(helper, EntityType.EVOKER, TCEntities.TAINTED_EVOKER.get(), 48.0f);
+            convertAndCheck(helper, EntityType.VEX, TCEntities.TAINTED_VEX.get(), 28.0f);
+            convertAndCheck(helper, EntityType.VINDICATOR, TCEntities.TAINTED_VINDICATOR.get(), 48.0f);
+            convertAndCheck(helper, TCEntities.CULTIST_KNIGHT.get(), TCEntities.TAINTED_CULTIST.get(), 60.0f);
+            convertAndCheck(helper, TCEntities.CULTIST_CLERIC.get(), TCEntities.TAINTED_CULTIST.get(), 60.0f);
+            convertAndCheck(helper, TCEntities.ELDRITCH_CRAB.get(), TCEntities.TAINTED_ELDRITCH_CRAB.get(), 40.0f);
+        });
+    }
+
+    private static final java.util.List<EntityType<? extends Mob>> TIER_THREE = java.util.List.of(EntityType.ENDERMAN, EntityType.EVOKER, EntityType.VEX,
+            EntityType.VINDICATOR, TCEntities.CULTIST_KNIGHT.get(), TCEntities.CULTIST_CLERIC.get(), TCEntities.ELDRITCH_CRAB.get());
 
     private static void convertAndCheck(GameTestHelper helper, EntityType<? extends Mob> from, EntityType<? extends EntityTaintedHost> to, float health) {
         Mob mob = helper.spawnWithNoFreeWill(from, new BlockPos(5, 2, 5));
@@ -192,8 +224,10 @@ public class TaintedHostTests {
                 mob.discard();
             }
             helper.assertTrue(seen.equals(java.util.Set.of(TCEntities.TAINTED_SILVERFISH.get(), TCEntities.TAINTED_ENDERMITE.get())), "came out: " + seen);
-            Mob evoker = TaintBrood.create(helper.getLevel(), EntityType.EVOKER, 3);
-            helper.assertTrue(evoker != null && evoker.getType() == EntityType.EVOKER, "an evoker has no host yet");
+            for (EntityType<? extends Mob> type : TIER_THREE) {
+                helper.assertTrue(!(TaintBrood.create(helper.getLevel(), type, 2) instanceof EntityTaintedHost), type + " has no host at tier 2");
+                helper.assertTrue(TaintBrood.create(helper.getLevel(), type, 3) instanceof EntityTaintedHost, type + " must be born as a host at tier 3");
+            }
             for (EntityType<? extends Mob> type : java.util.List.of(EntityType.ZOMBIE_VILLAGER, EntityType.SLIME, EntityType.CREEPER,
                     EntityType.PHANTOM, EntityType.PILLAGER, TCEntities.BRAINY_ZOMBIE.get(), TCEntities.INHABITED_ZOMBIE.get())) {
                 helper.assertTrue(!(TaintBrood.create(helper.getLevel(), type, 1) instanceof EntityTaintedHost), type + " has no host at tier 1");
@@ -280,7 +314,7 @@ public class TaintedHostTests {
     private static void onlySpecial(EntityTaintedHost host) {
         host.goalSelector.removeAllGoals(g -> g instanceof net.minecraft.world.entity.ai.goal.MeleeAttackGoal
                 || g instanceof net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal
-                || g instanceof EntityTaintedPhantom.SwoopGoal);
+                || g instanceof EntityTaintedFlier.SwoopGoal);
         host.targetSelector.removeAllGoals(g -> true);
     }
 
@@ -867,6 +901,216 @@ public class TaintedHostTests {
         }, victim, (z, w) -> {
             near(helper, "tainted_inhabited_zombie ticks holding when hurt", held[0], 4, 7);
             helper.assertTrue(!victim.hasEffect(TCMobEffects.TAINT_HOLD), "the victim must be free");
+        });
+    }
+
+    // ---- Tier 3 ----
+
+    @GameTest(template = ARENA, batch = "attacks", timeoutTicks = 400)
+    public static void endermanStrikesThroughThePortal(GameTestHelper helper) {
+        Mob victim = victim(helper);
+        double from = victim.getX();
+        duel(helper, TCEntities.TAINTED_ENDERMAN.get(), z -> { }, victim, (z, w) -> {
+            near(helper, "enderman first damage tick", w.firstDamage, EntityTaintedEnderman.WARN_TICKS, 42);
+            near(helper, "enderman hits", w.hits, 3, 3);
+            near(helper, "enderman damage", 100.0f - victim.getHealth(), 9, 13);
+            near(helper, "enderman pushes towards itself", from - victim.getX(), 0.3, 2.0);
+        });
+    }
+
+    @GameTest(template = ARENA, batch = "attacks", timeoutTicks = 400)
+    public static void endermanMissesWhoLeavesTheCircle(GameTestHelper helper) {
+        Mob victim = victim(helper);
+        duel(helper, TCEntities.TAINTED_ENDERMAN.get(), z -> {
+            if (z.getPhase() == EntityTaintedHost.WARN && z.getPhaseTicks() == 20) {
+                victim.teleportTo(victim.getX(), victim.getY(), victim.getZ() + 2.8);
+            }
+        }, victim, (z, w) -> {
+            near(helper, "enderman hits on a dodge", w.hits, 0, 0);
+        });
+    }
+
+    @GameTest(template = ARENA, batch = "attacks", timeoutTicks = 400)
+    public static void evokerMawChewsAndSpits(GameTestHelper helper) {
+        Mob victim = victim(helper);
+        duel(helper, TCEntities.TAINTED_EVOKER.get(), z -> keepLarva(helper, z), victim, (z, w) -> {
+            near(helper, "evoker first damage tick", w.firstDamage, EntityTaintedEvoker.WARN_TICKS, 42);
+            near(helper, "evoker hits", w.hits, 3, 4);
+            near(helper, "evoker damage", 100.0f - victim.getHealth(), 7, 11);
+            near(helper, "evoker spits up", w.highest, 1.5, 5.0);
+            helper.assertTrue(w.held && !victim.hasEffect(TCMobEffects.TAINT_HOLD), "the victim must be held and then let go");
+        });
+    }
+
+    @GameTest(template = ARENA, batch = "attacks", timeoutTicks = 400)
+    public static void evokerMissesWhoLeavesTheCircle(GameTestHelper helper) {
+        Mob victim = victim(helper);
+        duel(helper, TCEntities.TAINTED_EVOKER.get(), z -> {
+            keepLarva(helper, z);
+            if (z.getPhase() == EntityTaintedHost.WARN && z.getPhaseTicks() == 20) {
+                victim.teleportTo(victim.getX(), victim.getY(), victim.getZ() + 2.8);
+            }
+        }, victim, (z, w) -> {
+            near(helper, "evoker hits on a dodge", w.hits, 0, 0);
+        });
+    }
+
+    @GameTest(template = ARENA, batch = "attacks", timeoutTicks = 400)
+    public static void hurtingTheEvokerMakesTheMawSpit(GameTestHelper helper) {
+        Mob victim = victim(helper);
+        int[] held = new int[1];
+        duel(helper, TCEntities.TAINTED_EVOKER.get(), z -> {
+            keepLarva(helper, z);
+            if (z.getPhase() == EntityTaintedEvoker.MAW) {
+                held[0]++;
+                if (z.getPhaseTicks() == 5) {
+                    z.hurt(helper.getLevel().damageSources().generic(), EntityTaintedEvoker.LET_GO + 2.0f);
+                }
+            }
+        }, victim, (z, w) -> {
+            near(helper, "evoker ticks chewing when hurt", held[0], 4, 8);
+            helper.assertTrue(!victim.hasEffect(TCMobEffects.TAINT_HOLD), "the victim must be free");
+        });
+    }
+
+    /** With a larva of its own around the evoker calls no more: it uses the maw. */
+    private static void keepLarva(GameTestHelper helper, EntityTaintedEvoker evoker) {
+        if (helper.getEntities(TCEntities.TAINTED_VEX.get()).isEmpty()) {
+            helper.spawnWithNoFreeWill(TCEntities.TAINTED_VEX.get(), new BlockPos(2, 2, 2)).setOwner(evoker);
+        }
+    }
+
+    /** With none around it calls two larvae, which go for its target and wither after a while. */
+    @GameTest(template = ARENA, batch = "attacks", timeoutTicks = 1200)
+    public static void evokerCallsLarvae(GameTestHelper helper) {
+        Mob victim = victim(helper);
+        EntityTaintedEvoker evoker = helper.spawn(TCEntities.TAINTED_EVOKER.get(), HOST_AT);
+        onlySpecial(evoker);
+        helper.onEachTick(() -> {
+            evoker.setTarget(victim);
+            victim.setHealth(100.0f);
+            if (evoker.getPhase() == EntityTaintedHost.IDLE) {
+                evoker.setSpecialCooldown(0);
+            }
+        });
+        helper.succeedWhen(() -> {
+            java.util.List<EntityTaintedVex> larvae = helper.getEntities(TCEntities.TAINTED_VEX.get());
+            near(helper, "larvae", larvae.size(), 2, 2);
+            helper.assertTrue(larvae.stream().allMatch(v -> evoker.getUUID().equals(v.getOwnerId()) && v.getTarget() == victim), "they are its own, after its target");
+        });
+    }
+
+    @GameTest(template = ARENA, batch = "attacks", timeoutTicks = 400)
+    public static void vexDrillsThereAndBack(GameTestHelper helper) {
+        Mob victim = victim(helper);
+        duel(helper, TCEntities.TAINTED_VEX.get(), z -> { }, victim, (z, w) -> {
+            near(helper, "vex first damage tick", w.firstDamage, EntityTaintedVex.WARN_TICKS, 38);
+            near(helper, "vex hits", w.hits, 2, 2);
+            near(helper, "vex damage", 100.0f - victim.getHealth(), 8, 10);
+        });
+    }
+
+    @GameTest(template = ARENA, batch = "attacks", timeoutTicks = 400)
+    public static void vexMissesWhoStepsAsideTwice(GameTestHelper helper) {
+        Mob victim = victim(helper);
+        boolean[] turned = new boolean[1];
+        duel(helper, TCEntities.TAINTED_VEX.get(), z -> {
+            if (z.getPhase() == EntityTaintedHost.WARN && z.getPhaseTicks() == 20 || z.getPhase() == EntityTaintedVex.TURN && z.getPhaseTicks() == 14) {
+                // It flies around: aside is across its way, wherever it comes from.
+                Vec3 way = victim.position().subtract(z.position()).multiply(1.0, 0.0, 1.0).normalize();
+                victim.teleportTo(victim.getX() - way.z * 2.0, victim.getY(), victim.getZ() + way.x * 2.0);
+            }
+            turned[0] |= z.getPhase() == EntityTaintedVex.TURN;
+        }, victim, (z, w) -> {
+            near(helper, "vex hits on a dodge", w.hits, 0, 0);
+            helper.assertTrue(turned[0], "it must come back");
+        });
+    }
+
+    @GameTest(template = ARENA, batch = "attacks", timeoutTicks = 400)
+    public static void vindicatorSawsDownTheLane(GameTestHelper helper) {
+        Mob victim = victim(helper);
+        double[] from = new double[1];
+        duel(helper, TCEntities.TAINTED_VINDICATOR.get(), z -> {
+            if (z.getPhase() == EntityTaintedHost.WARN) {
+                from[0] = z.getX();
+            }
+        }, victim, (z, w) -> {
+            near(helper, "vindicator first damage tick", w.firstDamage, EntityTaintedVindicator.WARN_TICKS, 60);
+            near(helper, "vindicator hits", w.hits, 2, 4);
+            near(helper, "vindicator damage", 100.0f - victim.getHealth(), 8, 17);
+            near(helper, "vindicator advance", z.getX() - from[0], 4.0, 7.0);
+        });
+    }
+
+    @GameTest(template = ARENA, batch = "attacks", timeoutTicks = 400)
+    public static void vindicatorMissesWhoStepsAside(GameTestHelper helper) {
+        Mob victim = victim(helper);
+        duel(helper, TCEntities.TAINTED_VINDICATOR.get(), z -> {
+            if (z.getPhase() == EntityTaintedHost.WARN && z.getPhaseTicks() == 20) {
+                victim.teleportTo(victim.getX(), victim.getY(), victim.getZ() + 2.8);
+            }
+        }, victim, (z, w) -> {
+            near(helper, "vindicator hits on a dodge", w.hits, 0, 0);
+        });
+    }
+
+    @GameTest(template = ARENA, batch = "attacks", timeoutTicks = 400)
+    public static void cultistBurnsWhoStaysInTheLine(GameTestHelper helper) {
+        Mob victim = victim(helper);
+        duel(helper, TCEntities.TAINTED_CULTIST.get(), z -> { }, victim, (z, w) -> {
+            near(helper, "cultist first damage tick", w.firstDamage, EntityTaintedCultist.WARN_TICKS, 34);
+            near(helper, "cultist damage", 100.0f - victim.getHealth(), 9, 15);
+            helper.assertTrue(victim.hasEffect(TCMobEffects.FLUX_TAINT), "it must infect");
+        });
+    }
+
+    @GameTest(template = ARENA, batch = "attacks", timeoutTicks = 400)
+    public static void cultistMissesWhoLeavesTheLine(GameTestHelper helper) {
+        Mob victim = victim(helper);
+        duel(helper, TCEntities.TAINTED_CULTIST.get(), z -> {
+            if (z.getPhase() == EntityTaintedHost.WARN && z.getPhaseTicks() == 20) {
+                victim.teleportTo(victim.getX(), victim.getY(), victim.getZ() + 1.6);
+            }
+        }, victim, (z, w) -> {
+            near(helper, "cultist hits on a dodge", w.hits, 0, 0);
+        });
+    }
+
+    @GameTest(template = ARENA, batch = "attacks", timeoutTicks = 400)
+    public static void blocksStopTheGaze(GameTestHelper helper) {
+        Mob victim = victim(helper);
+        duel(helper, TCEntities.TAINTED_CULTIST.get(), z -> {
+            if (z.getPhase() == EntityTaintedHost.WARN && z.getPhaseTicks() == 20) {
+                helper.setBlock(new BlockPos(6, 2, 7), net.minecraft.world.level.block.Blocks.STONE);
+                helper.setBlock(new BlockPos(6, 3, 7), net.minecraft.world.level.block.Blocks.STONE);
+            }
+        }, victim, (z, w) -> {
+            near(helper, "cultist hits through a wall", w.hits, 0, 0);
+        });
+    }
+
+    @GameTest(template = ARENA, batch = "attacks", timeoutTicks = 400)
+    public static void crabMortarHitsWhoStandsStill(GameTestHelper helper) {
+        Mob victim = victim(helper);
+        duel(helper, TCEntities.TAINTED_ELDRITCH_CRAB.get(), z -> { }, victim, (z, w) -> {
+            near(helper, "mortar first damage tick", w.firstDamage, EntityTaintedEldritchCrab.WARN_TICKS + 20, 56);
+            near(helper, "mortar damage", 100.0f - victim.getHealth(), 12, 18);
+        });
+    }
+
+    @GameTest(template = ARENA, batch = "attacks", timeoutTicks = 400)
+    public static void crabMortarMissesWhoKeepsMoving(GameTestHelper helper) {
+        Mob victim = victim(helper);
+        int[] tick = new int[1];
+        duel(helper, TCEntities.TAINTED_ELDRITCH_CRAB.get(), z -> {
+            if (z.getPhase() != EntityTaintedHost.IDLE) {
+                // As fast as a player walks, round in a square.
+                int side = tick[0]++ / 20 % 4;
+                victim.teleportTo(victim.getX() + (side == 0 ? 0.2 : side == 2 ? -0.2 : 0.0), victim.getY(), victim.getZ() + (side == 1 ? 0.2 : side == 3 ? -0.2 : 0.0));
+            }
+        }, victim, (z, w) -> {
+            near(helper, "mortar damage on the move", 100.0f - victim.getHealth(), 0, 0);
         });
     }
 

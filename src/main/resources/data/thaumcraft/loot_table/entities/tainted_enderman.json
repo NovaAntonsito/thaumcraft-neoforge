@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:entity",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:loot_table",
+          "value": "minecraft:entities/enderman"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "thaumcraft:entities/tainted_enderman"
+}
