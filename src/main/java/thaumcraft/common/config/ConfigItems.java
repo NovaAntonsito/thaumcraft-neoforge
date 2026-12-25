@@ -247,6 +247,18 @@ public final class ConfigItems {
             p -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(thaumcraft.common.registry.TCEntities.TAINTED_BRAINY_ZOMBIE, 4885050, 10618530, p));
     public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> taintedInhabitedZombieSpawnEgg = ITEMS.registerItem("tainted_inhabited_zombie_spawn_egg",
             p -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(thaumcraft.common.registry.TCEntities.TAINTED_INHABITED_ZOMBIE, 3811882, 10618530, p));
+    public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> taintedEndermanSpawnEgg = ITEMS.registerItem("tainted_enderman_spawn_egg",
+            p -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(thaumcraft.common.registry.TCEntities.TAINTED_ENDERMAN, 1447446, 10618530, p));
+    public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> taintedEvokerSpawnEgg = ITEMS.registerItem("tainted_evoker_spawn_egg",
+            p -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(thaumcraft.common.registry.TCEntities.TAINTED_EVOKER, 9804699, 10618530, p));
+    public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> taintedVexSpawnEgg = ITEMS.registerItem("tainted_vex_spawn_egg",
+            p -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(thaumcraft.common.registry.TCEntities.TAINTED_VEX, 8032420, 10618530, p));
+    public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> taintedVindicatorSpawnEgg = ITEMS.registerItem("tainted_vindicator_spawn_egg",
+            p -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(thaumcraft.common.registry.TCEntities.TAINTED_VINDICATOR, 2580065, 10618530, p));
+    public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> taintedCultistSpawnEgg = ITEMS.registerItem("tainted_cultist_spawn_egg",
+            p -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(thaumcraft.common.registry.TCEntities.TAINTED_CULTIST, 5509136, 10618530, p));
+    public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> taintedEldritchCrabSpawnEgg = ITEMS.registerItem("tainted_eldritch_crab_spawn_egg",
+            p -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(thaumcraft.common.registry.TCEntities.TAINTED_ELDRITCH_CRAB, 2760752, 10618530, p));
 
     // Stage 8a.
     public static final DeferredItem<thaumcraft.common.golems.ItemGolemPlacer> golemPlacer =

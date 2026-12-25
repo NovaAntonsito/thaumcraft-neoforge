@@ -1,25 +1,16 @@
 package thaumcraft.common.entities.monster.tainted.host;
 
-import java.util.EnumSet;
 
-import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.goal.Goal;
-import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
-import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Monster;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import thaumcraft.common.lib.SoundsTC;
 import thaumcraft.common.lib.network.fx.PacketFXTelegraph;
@@ -30,7 +21,7 @@ import thaumcraft.common.lib.network.fx.PacketFXTelegraph;
  * ribs around whoever is there, carries them up and drops them. Enough damage makes it let go, and if it misses it lies
  * on the ground for a while.
  */
-public class EntityTaintedPhantom extends EntityTaintedHost {
+public class EntityTaintedPhantom extends EntityTaintedFlier {
     public static final int DIVE = 2;
     public static final int CAGE = 3;
     public static final int DROP = 4;
@@ -50,11 +41,9 @@ public class EntityTaintedPhantom extends EntityTaintedHost {
 
     private Vec3 from = Vec3.ZERO;
     private Vec3 spot = Vec3.ZERO;
-    private Vec3 home;
 
     public EntityTaintedPhantom(EntityType<? extends EntityTaintedPhantom> type, Level world) {
         super(type, world);
-        setNoGravity(true);
         xpReward = 10;
     }
 
@@ -63,126 +52,14 @@ public class EntityTaintedPhantom extends EntityTaintedHost {
         return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 30.0).add(Attributes.ATTACK_DAMAGE, 5.0).add(Attributes.FOLLOW_RANGE, 32.0);
     }
 
-    // ---- Flight ----
-
     @Override
-    protected void registerGoals() {
-        goalSelector.addGoal(2, specialAttackGoal());
-        goalSelector.addGoal(3, new SwoopGoal());
-        goalSelector.addGoal(4, new CircleGoal());
-        targetSelector.addGoal(1, new HurtByTargetGoal(this));
-        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
-    }
-
-    /** Turns gently towards a place, nose first. */
-    private void steer(Vec3 to, double speed) {
-        Vec3 way = to.subtract(position());
-        Vec3 want = way.lengthSqr() < 1.0E-4 ? Vec3.ZERO : way.normalize().scale(speed);
-        Vec3 motion = getDeltaMovement().lerp(want, 0.15);
-        setDeltaMovement(motion);
-        if (motion.horizontalDistanceSqr() > 1.0E-4) {
-            faceYaw(Mth.approachDegrees(getYRot(), (float) (Mth.atan2(motion.z, motion.x) * Mth.RAD_TO_DEG) - 90.0f, 12.0f));
-            setXRot((float) (-Mth.atan2(motion.y, motion.horizontalDistance()) * Mth.RAD_TO_DEG) * 0.6f);
-        }
-    }
-
-    /** Rounds over the target, or over the place it was born in. */
-    private class CircleGoal extends Goal {
-        private float angle = random.nextFloat() * Mth.TWO_PI;
-
-        CircleGoal() {
-            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
-        }
-
-        @Override
-        public boolean canUse() {
-            return true;
-        }
-
-        @Override
-        public boolean requiresUpdateEveryTick() {
-            return true;
-        }
-
-        @Override
-        public void tick() {
-            if (home == null) {
-                home = position();
-            }
-            LivingEntity target = getTarget();
-            Vec3 center = target != null ? target.position().add(0.0, 4.5, 0.0) : home.add(0.0, 3.0, 0.0);
-            angle += 0.05f;
-            steer(center.add(5.0 * Mth.cos(angle), Mth.sin(angle * 0.7f), 5.0 * Mth.sin(angle)), 0.3);
-        }
-    }
-
-    /** A bite in passing. */
-    public class SwoopGoal extends Goal {
-        private int rest = 60;
-        private int time;
-
-        SwoopGoal() {
-            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
-        }
-
-        @Override
-        public boolean canUse() {
-            return getTarget() != null && --rest <= 0;
-        }
-
-        @Override
-        public boolean canContinueToUse() {
-            return time > 0 && getTarget() != null && getTarget().isAlive();
-        }
-
-        @Override
-        public boolean requiresUpdateEveryTick() {
-            return true;
-        }
-
-        @Override
-        public void start() {
-            time = 50;
-        }
-
-        @Override
-        public void stop() {
-            rest = 40 + random.nextInt(30);
-        }
-
-        @Override
-        public void tick() {
-            LivingEntity target = getTarget();
-            steer(target.position().add(0.0, target.getBbHeight() * 0.5, 0.0), 0.55);
-            time--;
-            if (getBoundingBox().inflate(0.3).intersects(target.getBoundingBox())) {
-                doHurtTarget(target);
-                time = 0;
-            }
-        }
+    protected double circleHeight() {
+        return 4.5;
     }
 
     @Override
-    public void travel(Vec3 input) {
-        if (isControlledByLocalInstance()) {
-            move(MoverType.SELF, getDeltaMovement());
-            setDeltaMovement(getDeltaMovement().scale(0.95));
-        }
-        calculateEntityAnimation(true);
-    }
-
-    @Override
-    public boolean onClimbable() {
-        return false;
-    }
-
-    @Override
-    public boolean causeFallDamage(float distance, float multiplier, DamageSource source) {
-        return false;
-    }
-
-    @Override
-    protected void checkFallDamage(double y, boolean onGround, BlockState state, BlockPos pos) {
+    protected double circleRadius() {
+        return 5.0;
     }
 
     @Override

@@ -268,6 +268,28 @@ public final class TCEntities {
     public static final Supplier<EntityType<thaumcraft.common.entities.monster.tainted.host.EntityTaintedInhabitedZombie>> TAINTED_INHABITED_ZOMBIE = ENTITY_TYPES.register("tainted_inhabited_zombie",
             () -> EntityType.Builder.<thaumcraft.common.entities.monster.tainted.host.EntityTaintedInhabitedZombie>of(thaumcraft.common.entities.monster.tainted.host.EntityTaintedInhabitedZombie::new, MobCategory.MONSTER)
                     .sized(0.6f, 1.95f).eyeHeight(1.74f).passengerAttachments(2.0125f).ridingOffset(-0.7f).clientTrackingRange(8).build("tainted_inhabited_zombie"));
+    public static final Supplier<EntityType<thaumcraft.common.entities.monster.tainted.host.EntityTaintedEnderman>> TAINTED_ENDERMAN = ENTITY_TYPES.register("tainted_enderman",
+            () -> EntityType.Builder.<thaumcraft.common.entities.monster.tainted.host.EntityTaintedEnderman>of(thaumcraft.common.entities.monster.tainted.host.EntityTaintedEnderman::new, MobCategory.MONSTER)
+                    .sized(0.6f, 2.9f).eyeHeight(2.55f).passengerAttachments(2.80625f).clientTrackingRange(8).build("tainted_enderman"));
+    public static final Supplier<EntityType<thaumcraft.common.entities.monster.tainted.host.EntityTaintedEvoker>> TAINTED_EVOKER = ENTITY_TYPES.register("tainted_evoker",
+            () -> EntityType.Builder.<thaumcraft.common.entities.monster.tainted.host.EntityTaintedEvoker>of(thaumcraft.common.entities.monster.tainted.host.EntityTaintedEvoker::new, MobCategory.MONSTER)
+                    .sized(0.6f, 1.95f).eyeHeight(1.74f).passengerAttachments(2.0f).ridingOffset(-0.6f).clientTrackingRange(8).build("tainted_evoker"));
+    public static final Supplier<EntityType<thaumcraft.common.entities.monster.tainted.host.EntityTaintedVex>> TAINTED_VEX = ENTITY_TYPES.register("tainted_vex",
+            () -> EntityType.Builder.<thaumcraft.common.entities.monster.tainted.host.EntityTaintedVex>of(thaumcraft.common.entities.monster.tainted.host.EntityTaintedVex::new, MobCategory.MONSTER)
+                    .sized(0.5f, 0.8f).eyeHeight(0.52f).clientTrackingRange(8).build("tainted_vex"));
+    public static final Supplier<EntityType<thaumcraft.common.entities.monster.tainted.host.EntityTaintedVindicator>> TAINTED_VINDICATOR = ENTITY_TYPES.register("tainted_vindicator",
+            () -> EntityType.Builder.<thaumcraft.common.entities.monster.tainted.host.EntityTaintedVindicator>of(thaumcraft.common.entities.monster.tainted.host.EntityTaintedVindicator::new, MobCategory.MONSTER)
+                    .sized(0.6f, 1.95f).eyeHeight(1.74f).passengerAttachments(2.0f).ridingOffset(-0.6f).clientTrackingRange(8).build("tainted_vindicator"));
+    public static final Supplier<EntityType<thaumcraft.common.entities.monster.tainted.host.EntityTaintedCultist>> TAINTED_CULTIST = ENTITY_TYPES.register("tainted_cultist",
+            () -> EntityType.Builder.<thaumcraft.common.entities.monster.tainted.host.EntityTaintedCultist>of(thaumcraft.common.entities.monster.tainted.host.EntityTaintedCultist::new, MobCategory.MONSTER)
+                    .sized(0.6f, 1.8f).clientTrackingRange(8).build("tainted_cultist"));
+    public static final Supplier<EntityType<thaumcraft.common.entities.monster.tainted.host.EntityTaintedEldritchCrab>> TAINTED_ELDRITCH_CRAB = ENTITY_TYPES.register("tainted_eldritch_crab",
+            () -> EntityType.Builder.<thaumcraft.common.entities.monster.tainted.host.EntityTaintedEldritchCrab>of(thaumcraft.common.entities.monster.tainted.host.EntityTaintedEldritchCrab::new, MobCategory.MONSTER)
+                    .sized(1.0f, 0.8f).clientTrackingRange(8).build("tainted_eldritch_crab"));
+    /** The spore of the tainted eldritch crab. */
+    public static final Supplier<EntityType<thaumcraft.common.entities.projectile.EntityCrabSpore>> CRAB_SPORE = ENTITY_TYPES.register("crab_spore",
+            () -> EntityType.Builder.<thaumcraft.common.entities.projectile.EntityCrabSpore>of(thaumcraft.common.entities.projectile.EntityCrabSpore::new, MobCategory.MISC)
+                    .sized(0.5f, 0.5f).noSave().clientTrackingRange(6).updateInterval(10).build("crab_spore"));
 
     /** Attributes of the living entities above. */
     public static void registerAttributes(net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent event) {
@@ -315,6 +337,12 @@ public final class TCEntities {
         event.put(TAINTED_PILLAGER.get(), thaumcraft.common.entities.monster.tainted.host.EntityTaintedPillager.createAttributes().build());
         event.put(TAINTED_BRAINY_ZOMBIE.get(), thaumcraft.common.entities.monster.tainted.host.EntityTaintedBrainyZombie.createAttributes().build());
         event.put(TAINTED_INHABITED_ZOMBIE.get(), thaumcraft.common.entities.monster.tainted.host.EntityTaintedInhabitedZombie.createAttributes().build());
+        event.put(TAINTED_ENDERMAN.get(), thaumcraft.common.entities.monster.tainted.host.EntityTaintedEnderman.createAttributes().build());
+        event.put(TAINTED_EVOKER.get(), thaumcraft.common.entities.monster.tainted.host.EntityTaintedEvoker.createAttributes().build());
+        event.put(TAINTED_VEX.get(), thaumcraft.common.entities.monster.tainted.host.EntityTaintedVex.createAttributes().build());
+        event.put(TAINTED_VINDICATOR.get(), thaumcraft.common.entities.monster.tainted.host.EntityTaintedVindicator.createAttributes().build());
+        event.put(TAINTED_CULTIST.get(), thaumcraft.common.entities.monster.tainted.host.EntityTaintedCultist.createAttributes().build());
+        event.put(TAINTED_ELDRITCH_CRAB.get(), thaumcraft.common.entities.monster.tainted.host.EntityTaintedEldritchCrab.createAttributes().build());
     }
 
     /** Where the mobs that spawn on their own may appear (getCanSpawnHere of the original). */

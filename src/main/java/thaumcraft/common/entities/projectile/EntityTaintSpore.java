@@ -33,7 +33,7 @@ import thaumcraft.common.taint.TaintTerrain;
 public class EntityTaintSpore extends Projectile {
     private static final double GRAVITY = 0.05;
     private static final int FLIGHT = 40;
-    private static final DustParticleOptions TRAIL = new DustParticleOptions(new Vector3f(0.7f, 0.35f, 0.85f), 2.0f);
+    protected static final DustParticleOptions TRAIL = new DustParticleOptions(new Vector3f(0.7f, 0.35f, 0.85f), 2.0f);
 
     @Nullable
     private BlockPos seedPos;
@@ -45,11 +45,16 @@ public class EntityTaintSpore extends Projectile {
     /** A spore on a high arc that comes down on to after 2 seconds. */
     public static EntityTaintSpore lob(Level world, Vec3 from, Vec3 to, @Nullable BlockPos seedPos) {
         EntityTaintSpore e = new EntityTaintSpore(TCEntities.TAINT_SPORE.get(), world);
-        e.moveTo(from.x, from.y, from.z);
-        // Each tick it moves and then gravity pulls, so it falls g * n * (n - 1) / 2 in n ticks.
-        e.setDeltaMovement((to.x - from.x) / FLIGHT, (to.y - from.y) / FLIGHT + GRAVITY * (FLIGHT - 1) / 2.0, (to.z - from.z) / FLIGHT);
+        e.launch(from, to, FLIGHT);
         e.seedPos = seedPos;
         return e;
+    }
+
+    /** Sends it on the arc that comes down on to after the given ticks. */
+    protected void launch(Vec3 from, Vec3 to, int flight) {
+        moveTo(from.x, from.y, from.z);
+        // Each tick it moves and then gravity pulls, so it falls g * n * (n - 1) / 2 in n ticks.
+        setDeltaMovement((to.x - from.x) / flight, (to.y - from.y) / flight + GRAVITY * (flight - 1) / 2.0, (to.z - from.z) / flight);
     }
 
     @Override
@@ -82,7 +87,7 @@ public class EntityTaintSpore extends Projectile {
         applyGravity();
     }
 
-    private void burst(ServerLevel world, Vec3 at) {
+    protected void burst(ServerLevel world, Vec3 at) {
         discard();
         BlockPos pos = BlockPos.containing(at.x, at.y + 0.1, at.z);
         world.playSound(null, pos, SoundsTC.TAINT_SPORE_BURST.get(), SoundSource.HOSTILE, 1.5f, 0.85f + random.nextFloat() * 0.3f);
