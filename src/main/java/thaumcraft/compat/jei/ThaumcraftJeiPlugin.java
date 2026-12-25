@@ -8,18 +8,28 @@ import java.util.Map;
 
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
+import mezz.jei.api.constants.RecipeTypes;
 import mezz.jei.api.gui.handlers.IGuiContainerHandler;
+import mezz.jei.api.ingredients.subtypes.ISubtypeInterpreter;
+import mezz.jei.api.ingredients.subtypes.UidContext;
 import mezz.jei.api.registration.IGuiHandlerRegistration;
 import mezz.jei.api.registration.IModIngredientRegistration;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
+import mezz.jei.api.registration.ISubtypeRegistration;
 import net.minecraft.client.renderer.Rect2i;
+import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.CraftingBookCategory;
+import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.ShapelessRecipe;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
@@ -42,6 +52,23 @@ public class ThaumcraftJeiPlugin implements IModPlugin {
         return UID;
     }
 
+    /** Crystals of different aspects are different items, so the recipe transfer button does not mix them up. */
+    @Override
+    public void registerItemSubtypes(ISubtypeRegistration registration) {
+        registration.registerSubtypeInterpreter(ConfigItems.crystalEssence.get(), new ISubtypeInterpreter<ItemStack>() {
+            @Override
+            public Object getSubtypeData(ItemStack stack, UidContext context) {
+                AspectList aspects = ConfigItems.crystalEssence.get().getAspects(stack);
+                return aspects == null ? null : aspects.getAspects()[0].getTag();
+            }
+
+            @Override
+            public String getLegacyStringSubtypeInfo(ItemStack stack, UidContext context) {
+                return getSubtypeData(stack, context) instanceof String tag ? tag : "";
+            }
+        });
+    }
+
     @Override
     public void registerIngredients(IModIngredientRegistration registration) {
         registration.register(AspectIngredient.TYPE, List.copyOf(Aspect.aspects.values()), new AspectIngredient.Helper(),
@@ -56,6 +83,7 @@ public class ThaumcraftJeiPlugin implements IModPlugin {
 
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
+        registration.addRecipes(RecipeTypes.CRAFTING, salisMundus());
         registration.addRecipes(AspectSourcesCategory.TYPE, sources());
         List<AspectCombinationCategory.Combination> combos = new ArrayList<>();
         for (Aspect a : Aspect.getCompoundAspects()) {
@@ -65,6 +93,31 @@ public class ThaumcraftJeiPlugin implements IModPlugin {
             }
         }
         registration.addRecipes(AspectCombinationCategory.TYPE, combos);
+    }
+
+    /** Pairs of primal aspects, by index. Every choice of three primals takes one from each pair of some row. */
+    private static final int[][][] CRYSTAL_PAIRS = {{{0, 1}, {2, 3}, {4, 5}}, {{0, 2}, {1, 4}, {3, 5}}, {{0, 5}, {1, 3}, {2, 4}}};
+
+    /**
+     * Salis mundus on the crafting table. JEI leaves out special recipes, so it gets plain shapeless ones. The three
+     * crystals must differ: no two slots of a recipe share an aspect, so whatever it shows or transfers works.
+     */
+    private static List<RecipeHolder<CraftingRecipe>> salisMundus() {
+        List<Aspect> primals = Aspect.getPrimalAspects();
+        List<RecipeHolder<CraftingRecipe>> recipes = new ArrayList<>();
+        for (int[][] pairs : CRYSTAL_PAIRS) {
+            NonNullList<Ingredient> inputs = NonNullList.create();
+            for (int[] pair : pairs) {
+                inputs.add(Ingredient.of(ConfigItems.crystalEssence.get().makeCrystal(primals.get(pair[0]), 1),
+                        ConfigItems.crystalEssence.get().makeCrystal(primals.get(pair[1]), 1)));
+            }
+            inputs.add(Ingredient.of(Items.REDSTONE));
+            inputs.add(Ingredient.of(Items.BOWL));
+            inputs.add(Ingredient.of(Items.FLINT));
+            recipes.add(new RecipeHolder<>(Thaumcraft.id("jei/salismundus_" + (recipes.size() + 1)),
+                    new ShapelessRecipe("", CraftingBookCategory.MISC, new ItemStack(ConfigItems.salisMundus.get()), inputs)));
+        }
+        return recipes;
     }
 
     @Override

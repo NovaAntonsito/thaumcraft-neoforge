@@ -18,6 +18,7 @@ import thaumcraft.common.taint.TaintTerrain;
 import thaumcraft.common.lib.network.playerdata.PacketSyncKnowledge;
 import thaumcraft.common.lib.research.ResearchManager;
 import thaumcraft.common.lib.research.ResearchNoteManager;
+import thaumcraft.common.world.voidrealm.VoidDim;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
@@ -32,6 +33,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -71,6 +73,7 @@ import thaumcraft.common.lib.network.playerdata.PacketAspectPool;
  * <li>/thaumcraft taint info: the infestation of the nearest taint seed (not in the original)</li>
  * <li>/thaumcraft taint tier &lt;1-3&gt;: brings it to that tier at once, structures included; plants a seed if there is none near</li>
  * <li>/thaumcraft taint grow &lt;structure&gt;: grows one structure around it at once</li>
+ * <li>/thaumcraft reset [player]: everything Thaumcraft remembers about the player, as if new (not in the original)</li>
  * <li>/thaumcraft reload: re-reads the research files (original)</li>
  * <li>/thaumcraft maze export: the maze cells as structure templates (not in the original)</li>
  * <li>/thaumcraft aspects &lt;player&gt; research &lt;aspect|all&gt; | add|set &lt;aspect|all&gt; &lt;amount&gt;: the aspect pool (Reborn's /oldresearch)</li>
@@ -162,6 +165,11 @@ public final class ThaumcraftCommand {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("thaumcraft")
+                .then(Commands.literal("reset")
+                        .requires(src -> src.hasPermission(2))
+                        .executes(ctx -> resetAll(ctx.getSource(), ctx.getSource().getPlayerOrException()))
+                        .then(Commands.argument("player", EntityArgument.player())
+                                .executes(ctx -> resetAll(ctx.getSource(), EntityArgument.getPlayer(ctx, "player")))))
                 .then(Commands.literal("maze")
                         .requires(src -> src.hasPermission(2))
                         .then(Commands.literal("export").executes(ctx -> exportMaze(ctx.getSource()))))
@@ -386,13 +394,41 @@ public final class ThaumcraftCommand {
         }
     }
 
-    private static int resetResearch(CommandSourceStack source, ServerPlayer player) {
+    /** Research, knowledge points and scans, back to the research every player starts with. */
+    private static void clearResearch(ServerPlayer player) {
         ThaumcraftCapabilities.getKnowledge(player).clear();
         for (ResearchCategory cat : ResearchCategories.researchCategories.values()) {
             for (ResearchEntry ri : cat.research.values()) {
                 if (ri.hasMeta(ResearchEntry.EnumResearchMeta.AUTOUNLOCK)) ResearchManager.completeResearch(player, ri.getKey(), false);
             }
         }
+    }
+
+    /** Research, aspect pool, warp, and the maps, exchange times and void encounters of the player. Items stay. */
+    public static void resetPlayer(ServerPlayer player) {
+        clearResearch(player);
+        PlayerAspects pool = ThaumcraftCapabilities.getAspects(player);
+        pool.clear();
+        ResearchNoteManager.topUpPrimals(pool);
+        player.getData(TCAttachments.WARP).clear();
+        CompoundTag dream = player.getData(TCAttachments.DREAM);
+        // Inside the void it holds the way home.
+        boolean inVoid = VoidDim.is(player.level());
+        dream.getAllKeys().removeIf(key -> !(inVoid && key.equals("Void")));
+        PacketSyncKnowledge.sync(player);
+        player.syncData(TCAttachments.ASPECTS);
+        player.syncData(TCAttachments.WARP);
+    }
+
+    private static int resetAll(CommandSourceStack source, ServerPlayer player) {
+        resetPlayer(player);
+        player.sendSystemMessage(Component.translatable("commands.thaumcraft.reset", source.getTextName()));
+        source.sendSuccess(() -> Component.translatable("commands.thaumcraft.success"), true);
+        return 1;
+    }
+
+    private static int resetResearch(CommandSourceStack source, ServerPlayer player) {
+        clearResearch(player);
         player.sendSystemMessage(Component.translatable("commands.thaumcraft.research.reset", source.getTextName()));
         source.sendSuccess(() -> Component.translatable("commands.thaumcraft.success"), true);
         PacketSyncKnowledge.sync(player);

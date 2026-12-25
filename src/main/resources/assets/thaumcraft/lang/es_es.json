@@ -2296,6 +2296,7 @@
   "commands.thaumcraft.research.list": "§5Investigaciones de %s",
   "commands.thaumcraft.research.all_given": "§5%s te dio todas las investigaciones.",
   "commands.thaumcraft.research.reset": "§5%s reinició todas tus investigaciones.",
+  "commands.thaumcraft.reset": "§5%s reinició todo tu progreso de Thaumcraft.",
   "commands.thaumcraft.aspects.invalid": "Nombre de aspecto no válido",
   "commands.thaumcraft.aspects.researched": "Se investigaron %s aspectos",
   "commands.thaumcraft.aspects.done": "Hecho",
