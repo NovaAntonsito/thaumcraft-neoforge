@@ -1,17 +1,11 @@
 package thaumcraft.common.lib.events;
 
-import java.util.List;
-
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.Style;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.network.Filterable;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.component.WrittenBookContent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent;
@@ -222,25 +216,9 @@ public final class PlayerEvents {
         PlayerKnowledge knowledge = ThaumcraftCapabilities.getKnowledge(player);
         knowledge.addResearch("!gotdream");
         PacketSyncKnowledge.sync(player);
-        ItemStack book = startBook(player);
+        ItemStack book = new ItemStack(thaumcraft.common.config.ConfigItems.dreamJournal.get());
         if (!player.getInventory().add(book)) player.drop(book, false);
         player.sendSystemMessage(Component.translatable("got.dream").withStyle(ChatFormatting.DARK_PURPLE));
-    }
-
-    /**
-     * ConfigItems.startBook: a tattered written book with the dream. The original translated the text on the
-     * server; here the pages and name stay translatable, so each client reads them in its own language.
-     */
-    private static ItemStack startBook(Player player) {
-        ItemStack book = new ItemStack(Items.WRITTEN_BOOK);
-        List<Filterable<Component>> pages = List.of(
-                Filterable.passThrough(Component.translatable("book.start.1")),
-                Filterable.passThrough(Component.translatable("book.start.2")),
-                Filterable.passThrough(Component.translatable("book.start.3")));
-        book.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(Filterable.passThrough(""),
-                player.getName().getString(), 3, pages, true));
-        book.set(DataComponents.CUSTOM_NAME, Component.translatable("book.start.title").setStyle(Style.EMPTY.withItalic(false)));
-        return book;
     }
 
     /** playerJoin: the client gets its knowledge (also after respawning and changing dimension). */

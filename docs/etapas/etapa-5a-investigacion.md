@@ -17,6 +17,7 @@ El Thaumonomicon y el sistema de investigación del original. Ahora las recetas 
   1. Al levantar un cristal de vis aparece un mensaje y se registra `!gotcrystals`.
   2. Al despertarte después de eso recibís el **diario de sueños**.
      - Con `noSleep` activado lo recibís al levantar el cristal.
+     - Es un objeto propio (`dream_journal`) que se lee con el estilo del Thaumonomicon y muestra la receta del salis mundus.
   3. Con **salis mundus** sobre una biblioteca obtenés el Thaumonomicon.
   4. Al levantarlo se desbloquea **First Steps**.
 - **Recetas con investigación**:

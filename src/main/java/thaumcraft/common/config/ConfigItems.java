@@ -118,6 +118,9 @@ public final class ConfigItems {
     public static final DeferredItem<ItemThaumonomicon> thaumonomiconCheat = ITEMS.registerItem("thaumonomicon_cheat",
             p -> new ItemThaumonomicon(true, p.rarity(Rarity.EPIC)));
 
+    public static final DeferredItem<thaumcraft.common.items.curios.ItemDreamJournal> dreamJournal = ITEMS.registerItem("dream_journal",
+            p -> new thaumcraft.common.items.curios.ItemDreamJournal(p.rarity(Rarity.UNCOMMON)));
+
     public static final DeferredItem<ItemCrystalEssence> crystalEssence = ITEMS.registerItem("crystal_essence", ItemCrystalEssence::new);
 
     // Stage 6b.
