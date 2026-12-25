@@ -10,8 +10,10 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CustomRecipe;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.Level;
+import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
 import thaumcraft.common.config.ConfigItems;
 import thaumcraft.common.registry.TCRecipes;
@@ -60,6 +62,20 @@ public class RecipeMagicDust extends CustomRecipe {
     @Override
     public boolean canCraftInDimensions(int width, int height) {
         return width * height >= 6;
+    }
+
+    /** For the pages that show it, in the thaumonomicon and the dream journal (the original's fake shapeless recipe). */
+    @Override
+    public ItemStack getResultItem(HolderLookup.Provider registries) {
+        return new ItemStack(ConfigItems.salisMundus.get());
+    }
+
+    /** Three crystals first: the pages cycle each slot one step ahead of the last, so they always differ. */
+    @Override
+    public NonNullList<Ingredient> getIngredients() {
+        Ingredient crystal = Ingredient.of(Aspect.getPrimalAspects().stream().map(a -> ConfigItems.crystalEssence.get().makeCrystal(a, 1)));
+        return NonNullList.of(Ingredient.EMPTY, crystal, crystal, crystal,
+                Ingredient.of(Items.REDSTONE), Ingredient.of(Items.BOWL), Ingredient.of(Items.FLINT));
     }
 
     /** The flint and the bowl are kept. */

@@ -37,6 +37,13 @@ public final class ClientPacketHandlers {
         Minecraft.getInstance().setScreen(new GuiResearchBrowser());
     }
 
+    /** ItemDreamJournal.use on the client. */
+    public static void openDreamJournal() {
+        Player player = Minecraft.getInstance().player;
+        if (player != null) player.playSound(thaumcraft.common.lib.SoundsTC.PAGE.get(), 1.0f, 1.0f);
+        Minecraft.getInstance().setScreen(new thaumcraft.client.gui.GuiDreamJournal());
+    }
+
     private static long lastSound;
 
     /** PacketAspectPool.onMessage: sets the new total; a gain shows a notification and flying icons. */
